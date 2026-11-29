@@ -336,7 +336,7 @@
   41+ 8327
   42+ 8327              ;	Sprites.
   43+ 8327
-  44+ 8327 CD DF 9B     	call Actualiza_pantalla
+  44+ 8327 CD 8C 99     	call Actualiza_pantalla
   45+ 832A
   46+ 832A              ; 	Actualiza marcadores.
   47+ 832A
@@ -379,7 +379,7 @@
   84+ 8351 CB 5E        	bit 3,(hl)
   85+ 8353 28 14        	jr z,2F
   86+ 8355
-  87+ 8355 CD BB 9B     	call Inicia_Shield
+  87+ 8355 CD 68 99     	call Inicia_Shield
   88+ 8358
   89+ 8358 CD F1 C1     	call Play_Shield_sound_effect	; v2. Ok.
   90+ 835B
@@ -3269,2057 +3269,2060 @@
  499+ 96FE 20           Move_SHIELD db $20
  500+ 96FF
 # file closed: Variables_de_programa.asm
-  16  96FF
-  17  96FF              ; 	INICIO  *************************************************************************************************************************************************************************
-  18  96FF              ;
-  19  96FF              ;	19/7/25
-  20  96FF
-  21  96FF              START:
-  22  96FF
-  23  96FF 31 00 00     	ld sp,0													; Situamos el inicio de Stack.
-  24  9702 3E FE        	ld a,$fe 												; IM2 ON. Vector de interrupciones a $fcff, (defw debajo de la pila).
-  25  9704 ED 47        	ld i,a 													; Byte alto de la dirección donde se encuentra el vector de interrupciones.
-  26  9706 ED 5E        	IM 2 											   		; Habilitamos el modo 2 de INTERRUPCIONES.
-  27  9708
-  28  9708 F3           	di
-  29  9709
-  30  9709              Main_menu:
-  31  9709
-  32  9709 CD 14 A9     	call Clean_and_logo	; v2. Ok.
-  33  970C CD 7B C5     	call Print_Main_menu	; v2. Ok.
-  34  970F CD 9B AD     	call Firma	; v2. Ok.
-  35  9712
-  36  9712              ;	Print Best Score if it exist.
-  37  9712
-  38  9712 3A DA 96     	ld a,(Ctrl_7)
-  39  9715 CB 47        	bit 0,a
-  40  9717
-  41  9717 C4 25 C2     	call nz,Print_new_best_score	; v2. Ok. 				; Hemos superado la puntuación máxima. Imprimimos la nueva puntuación.
-  42  971A
-  43  971A CD FE A0     	call Main_menu_key	; v2. Ok.							; Bucle cerrado de escaneo del teclado buscando: "K", "E", "S" y "D".
-  44  971D
-  45  971D 3A 7E 96     	ld a,(Ctrl_6)
-  46  9720 CB 4F        	bit 1,a
-  47  9722 20 E5        	jr nz,Main_menu 										; No hemos pulsado "FIRE" en los menús: KEYBOARD, KEMPSTON, SINCLAIR o hemos definido teclas.
-  48  9724
-  49  9724              INICIALIZACION:
-  50  9724
-  51  9724              ;	Marcadores. -------------------------------------
-  52  9724
-  53  9724              ;	Clean screen.
-  54  9724
-  55  9724 3E 45        	ld a,%01000101											; Attrs.: BRIGHT, BLACK PAPER, CYAN INK.
-  56  9726 CD E8 9E     	call Cls	; v2. Ok.
-  57  9729
-  58  9729              ;	Print Lives and Shields.
-  59  9729
-  60  9729 CD 00 B0     	call Pinta_Vida	; v2. Ok.
-  61  972C CD 00 B0     	call Pinta_Vida
-  62  972F CD 00 B0     	call Pinta_Vida
-  63  9732
-  64  9732 CD 33 B0     	call Pinta_Escudo	; v2. Ok.
-  65  9735 CD 33 B0     	call Pinta_Escudo
-  66  9738 CD 33 B0     	call Pinta_Escudo
-  67  973B
-  68  973B              ;	Imprime el logo "Score:" en el marcador.
-  69  973B
-  70  973B CD E1 AE     	call Print_SCORE_Logo	; v2. Ok.
-  71  973E
-  72  973E              ;	Make Stars & moon.
-  73  973E
-  74  973E CD 04 AF     	call Print_Moon	; v2. Ok.
-  75  9741 CD A7 A9     	call make_stars	; v2. Ok.
-  76  9744
-  77  9744              Init_level:
-  78  9744
-  79  9744              ;	Fabrica 7 n° pseudo aleatorios.
-  80  9744
-  81  9744 06 07        	ld b,7
-  82  9746 21 8B 92     	ld hl,Numeros_aleatorios 								; Dirección de mem. donde almacenamos los nº generados.
-  83  9749
-  84  9749 CD 8D 9E     	call Derivando_RND	; v2. Ok.
-  85  974C
-  86  974C CD FB A3     	call Extrae_numero_aleatorio_y_avanza	; v2. Ok.
-  87  974F 32 94 96     	ld (Clock_next_entity),a 								; El 1er nº aleatorio define cuando aparece la 1ª entidad en pantalla.
-  88  9752
-  89  9752 CD 2F A6     	call Inicializa_Nivel	; v2. Ok.
-  90  9755
-  91  9755              ; 	After [Inicializa_Nivel], BC contains:
-  92  9755
-  93  9755              ;					B contain (Numero_de_entidades).
-  94  9755              ;					C contain (Tipo), (first level's entity).
-  95  9755              ;
-  96  9755              ; 					HL apunta al .db que define la (Clase) de la primera entidad de este nivel.
-  97  9755
-  98  9755 E5           	push hl 												; PUSH (Puntero_de_entidades).
-  99  9756
- 100  9756 CD 14 AF     	call Print_enemy_counter	; v2. Ok. 					; Imprime Contador de entidades
- 101  9759
- 102  9759              ;	Imprime Puntuación.
- 103  9759
- 104  9759 C5           	push bc 												; PUSH (Numero_de_entidades) / (Clase).
- 105  975A
- 106  975A              ;	jr $
- 107  975A
- 108  975A CD E0 AD     	call Print_Score_Counter
- 109  975D
- 110  975D 01 FF FF     	ld bc,$ffff
- 111  9760 CD B5 9B         call DELAY
- 112  9763 01 FF AF     	ld bc,$afff
- 113  9766 CD B5 9B         call DELAY
- 114  9769
- 115  9769              ;	Imprime mensaje de nivel.
- 116  9769
- 117  9769 CD F5 C2     	call Print_level_msg
- 118  976C CD DC A4     	call No_zeros
- 119  976F
- 120  976F C1           	pop bc 													; POP (Numero_de_entidades) / (Clase).
- 121  9770 E1           	pop hl 													; POP (Puntero_de_entidades).
- 122  9771
- 123  9771              ;	Prepara cajas.
- 124  9771
- 125  9771 CD 2F A4     	call Prepara_Cajas_Master	 							; Generamos las distintas coreografías de la entidades que componen el nivel. También se inicializan las cajas "Master".
- 126  9774 CD B5 A6     	call Prepara_Cajas_de_Entidades
- 127  9777
- 128  9777              ;	Inicia Amadeus. -----------------------------------------------------------------------------------------------------------
- 129  9777
- 130  9777 CD EC A6     	call Inicia_Amadeus
- 131  977A              ;														 	; La rutina [Genera_datos_de_impresion] habilita las interrupciones antes del RET.
- 132  977A              ;														 	; DI nos asegura que no vamos a ejecutar FRAME hasta que no tengamos todas las entidades iniciadas.
- 133  977A              ;														 	; La rutina [Genera_datos_de_impresion] activa las interrupciones antes del RET.
- 134  977A
- 135  977A 11 EE 91     	ld de,Amadeus_BOX
- 136  977D CD EF A7     	call Parametros_de_Variables_a_Caja_Master	 		; Volcamos Amadeus en (Amadeus_BOX).
- 137  9780
- 138  9780              ;	Limpiamos la bandeja DRAW.
- 139  9780
- 140  9780 01 24 00     	ld bc,Perfiles_de_velocidad-Clase-1
- 141  9783 21 08 96     	ld hl,Clase
- 142  9786 CD 3F 9F     	call Clean_mem
- 143  9789
- 144  9789              ; 	Situamos a Amadeus en el centro de la pantalla.
- 145  9789
- 146  9789 06 3C        	ld b,60
- 147  978B CD 5E BA     2 call Amadeus_a_izquierda
- 148  978E 10 FB        	djnz 2B
- 149  9790
- 150  9790 CD 56 AB     	call Genera_datos_de_impresion_Amadeus
- 151  9793
- 152  9793              ;! ------------------
- 153  9793
- 154  9793 CD 7B 9B     	call Inicia_punteros_de_cajas						 	; Situa (Puntero_store_caja) en el 1er .db de la 1ª caja del índice de entidades.
- 155  9796 CD BB 9B     	call Inicia_Shield
- 156  9799
- 157  9799 2A 57 96     	ld hl,(Scanlines_album_SP)
- 158  979C 22 6E 96     	ld (Techo_Scanlines_album),hl
- 159  979F
- 160  979F 2A 59 96     	ld hl,(Album_de_borrado)
- 161  97A2 22 57 96     	ld (Scanlines_album_SP),hl
- 162  97A5
- 163  97A5 21 30 91     	ld hl,Tabla_de_pintado
- 164  97A8 22 75 96     	ld (India_SP),hl
- 165  97AB
- 166  97AB 21 7B 96     	ld hl,Ctrl_3
- 167  97AE CB C6        	set 0,(hl) 												; Indica Frame completo.
- 168  97B0 CB D6        	set 2,(hl)
- 169  97B2 CB EE        	set 5,(hl)												; Imprimimos Amadeus.
- 170  97B4
- 171  97B4 CD 12 C3     	call Clear_level_msg
- 172  97B7
- 173  97B7              ;	Transicion_de_entrada
- 174  97B7
- 175  97B7 CD 2D AA     	call Transicion_de_entrada
- 176  97BA
- 177  97BA              ;	Borramos el mensaje de nivel.
- 178  97BA
- 179  97BA 3E 04        	ld a,4
- 180  97BC 32 29 96     	ld (Cuad_objeto),a 										; Retardo, (transición de salida de Amadeus cuando superamos un nivel).
- 181  97BF
- 182  97BF FB           	ei
- 183  97C0
- 184  97C0 76           	halt
- 185  97C1
- 186  97C1              ; ------------------------------------
- 187  97C1              ;
- 188  97C1              ;	02/12/25
- 189  97C1
- 190  97C1              Main:
- 191  97C1
- 192  97C1 21 7C 96     	ld hl,Ctrl_4
- 193  97C4 CB 6E        	bit 5,(hl)
- 194  97C6 C2 53 9E     	jp nz,Next_level 										; Nivel Superado !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
- 195  97C9
- 196  97C9              ; 	Gestión de disparos.
- 197  97C9
- 198  97C9 CD F2 99     	call Change_Disparos									; Intercambiamos los álbumes de disparos.
- 199  97CC CD 1A BC     	call Motor_de_disparos_entidades
- 200  97CF CD 84 BE     	call Motor_Disparos_Amadeus								; Mueve y detecta colisión de los disparos de Amadeus.
- 201  97D2
- 202  97D2              ; 	En el FRAME que acabamos de pintar puede existir una posible colisión entre alguna entidad y Amadeus.
- 203  97D2              ; 	Si alguna de las coordenadas_X de alguna entidad que esté en zona de Amadeus coincide con alguna de las coordenadas_X de Amadeus, habrá que comprobar si existe colisión.
- 204  97D2              ; 	Este hecho lo indica el bit2 de (Impacto2).
- 205  97D2
- 206  97D2 CD F7 BF     	call Detecta_colision_nave_entidad 						; La rutina verifica la colisión entre una entidad y Amadeus, (RES 2 Impacto2).
- 207  97D5
- 208  97D5              ; 	TEMPORIZACIONES !!!!!!!!!!!!!!!!
- 209  97D5
- 210  97D5 3A 6C 96     	ld a,(Permiso_de_disparo_Amadeus)
- 211  97D8 A7           	and a
- 212  97D9 28 04        	jr z,8F
- 213  97DB
- 214  97DB 3D           	dec a
- 215  97DC 32 6C 96     	ld (Permiso_de_disparo_Amadeus),a
- 216  97DF
- 217  97DF 21 96 96     8 ld hl,CLOCK_disparos_de_entidades
- 218  97E2 35           	dec (hl)
- 219  97E3
- 220  97E3              ;>  *****************************************************************************
- 221  97E3              ;>	*****************************************************************************
- 222  97E3              ;>	***** Comentando la siguiente línea eliminamos los disparos de las entidades.
- 223  97E3 CC F5 BB     	call z,Autoriza_disparo_de_entidades
- 224  97E6              ;>  *****************************************************************************
- 225  97E6              ;>	*****************************************************************************
- 226  97E6
- 227  97E6              ;	(Clock_next_entity) contiene un nº de 16 bits. El 1er nº aleatorio de los 7 generados define su valor inicial, ($0000 - $00ff).
- 228  97E6              ;	Si en el FRAME anterior hemos eliminado a una entidad, programamos la salida de una nueva entidad para dentro de 0,8 segundos.
- 229  97E6
- 230  97E6              ; 	GESTIÓN DE ENTIDADES.
- 231  97E6
- 232  97E6              ;	Si aún quedan entidades por aparecer del bloque de entidades, (4 cajas), incrementaremos (Entidades_en_curso) y calcularemos_
- 233  97E6              ;	_ (Clock_next_entity) para la siguiente entidad.
- 234  97E6
- 235  97E6              ;	--- Numero_de_entidades db 0							; Nº total de entidades maliciosas que contiene el nivel.
- 236  97E6              ; 	--- Numero_parcial_de_entidades db 5					; Nº de cajas que contiene un bloque de entidades. (5 Cajas).
- 237  97E6              ; 	--- Entidades_en_curso db 0								; Entidades en pantalla.
- 238  97E6
- 239  97E6 21 4B 96     	ld hl,Numero_parcial_de_entidades
- 240  97E9 46           	ld b,(hl)
- 241  97EA
- 242  97EA              ; ----------------------------------------------------------------
- 243  97EA
- 244  97EA 3A 4C 96     	ld a,(Entidades_en_curso)									; Entidades que hay en pantalla.
- 245  97ED B8           	cp b
- 246  97EE
- 247  97EE 28 19        	jr z,1F
- 248  97F0
- 249  97F0 3A 78 5C     	ld a,(FRAMES)
- 250  97F3 47           	ld b,a
- 251  97F4 3A 94 96     	ld a,(Clock_next_entity)
- 252  97F7 90           	sub b
- 253  97F8 20 0F        	jr nz,1F
- 254  97FA
- 255  97FA              ; - Define el tiempo que ha de transcurrir para que aparezca la siguiente entidad. ----------------------------
- 256  97FA
- 257  97FA CD FB A3     	call Extrae_numero_aleatorio_y_avanza 					; A contiene un nº aleatorio (0-255). De 0 a 5 segundos, aproximadamente.
- 258  97FD CD 1D 9A     	call Define_Clock_next_entity
- 259  9800
- 260  9800              ;	Incrementamos (Entidades_en_curso) y DEC (Numero_parcial_de_entidades) y (Numero_de_entidades).
- 261  9800
- 262  9800 21 4C 96     	ld hl,Entidades_en_curso
- 263  9803 34           	inc (hl)
- 264  9804
- 265  9804 21 7C 96     	ld hl,Ctrl_4
- 266  9807 CB C6        	set 0,(hl)												; Permiso para activar a una entidad "dormida".
- 267  9809
- 268  9809 3A 4C 96     1 ld a,(Entidades_en_curso)
- 269  980C A7           	and a
- 270  980D CA 9B 98     	jp z,Gestion_de_Amadeus									; Si no hay entidades en curso saltamos a [Avanza_puntero_de_Scanlines_album_de_entidades].
- 271  9810
- 272  9810 47           	ld b,a													; No hay entidades que gestionar.
- 273  9811
- 274  9811              ; ( Código que ejecutamos con cada entidad: ).
- 275  9811
- 276  9811              ; --------------------------------------- GESTIÓN DE ENTIDADES. !!!!!!!!!!
- 277  9811
- 278  9811 21 30 91     	ld hl,Tabla_de_pintado 									; Inicializa `Tabla_de_pintado?.
- 279  9814 22 75 96     	ld (India_SP),hl
- 280  9817
- 281  9817 21 7B 96     	ld hl,Ctrl_3 											; Indica que se produce movimiento.
- 282  981A CB D6        	set 2,(hl)
- 283  981C
- 284  981C CD C7 99     	call Change 											; Intercambio `Album_de_pintado - Album_de_borrado?.
- 285  981F              ;															; `Album_de_pintado' pasa a ser ahora `Album_de_borrado' y_
- 286  981F              ;	 														; _viceversa.
- 287  981F AF           	xor a
- 288  9820 32 2B 96     	ld (Sprite_completo),a 									; Inicializa el contador de entidades "visibles" en pantalla, (se cargan en la Tabla_de_pintado).
- 289  9823
- 290  9823              Bucle_de_entidades:
- 291  9823
- 292  9823 C5           	push bc 												; Nº de entidades en curso.
- 293  9824
- 294  9824              ;	En primer lugar vamos a crear un puntero para ir almacenando las columnas de las distintas unidades.
- 295  9824              ;	Utilizamos (Puntero_indice_mov) como puntero e Indice_Sprite_der como primer .db de almacenamiento.
- 296  9824
- 297  9824 DD 2A 42 96  6 ld ix,(Puntero_store_caja)								; A partir de ahora IX apunta al 1er .db (Clase) de la entidad, (caja de entidades correspondiente).
- 298  9828 CD 91 9B     	call Salta_caja_de_entidades_vacia
- 299  982B
- 300  982B              ; Esta caja contiene datos. Es una entidad "dormida"???. Si no es así gestionamos esta entidad, (jr 5F).
- 301  982B
- 302  982B DD 7E 01     	ld a,(ix+1)
- 303  982E CB 7F        	bit 7,a
- 304  9830 28 11        	jr z,5F
- 305  9832
- 306  9832              ; Esta entidad esta "dormida", tenemos permiso para despertarla. ???
- 307  9832
- 308  9832 21 7C 96     	ld hl,Ctrl_4
- 309  9835 CB 46        	bit 0,(hl)
- 310  9837 CC A0 9B     	call z,Incrementa_punteros_de_cajas 					; Si no tenemos permiso para despertarla saltaremos a la siguiente entidad activa.
- 311  983A
- 312  983A 28 E8        	jr z,6B
- 313  983C
- 314  983C CB 86        	res 0,(hl)												; Restaura bit "despertador".
- 315  983E CB BF        	res 7,a
- 316  9840 DD 77 01     	ld (ix+1),a												; Convierte esta entidad dormilona en una entidad ACTIVA.
- 317  9843
- 318  9843              ; En 1er lugar, ... existe (Impacto) de un disparo de Amadeus en esta entidad ???
- 319  9843              ; Si es así, comprobamos si es la entidad en curso la alcanzada por nuestro disparo.
- 320  9843
- 321  9843 3A 83 96     5 ld a,(Impacto2)
- 322  9846 CB 5F        	bit 3,a
- 323  9848
- 324  9848 C4 13 BE     	call nz,Compara_con_coordenadas_de_disparo
- 325  984B
- 326  984B              ; Existe colisión en esta entidad por un disparo de Amadeus ???
- 327  984B
- 328  984B DD 7E 03     	ld a,(ix+3)												; (ix+3) - (Impacto)
- 329  984E CB 4F        	bit 1,a
- 330  9850 C4 CF 9C     	call nz,Genera_explosion
- 331  9853 20 22        	jr nz,Gestiona_siguiente_entidad
- 332  9855
- 333  9855 DD 7E 03     	ld a,(ix+3)												; ld a,(Impacto)
- 334  9858 A7           	and a
- 335  9859 28 0C        	jr z,3F
- 336  985B
- 337  985B              ; IMPACTO en entidad por colisión con Amadeus.
- 338  985B
- 339  985B              ; 5/7/24
- 340  985B              ; Nota importante:
- 341  985B              ; Dos entidades pueden chocar entre ellas en zona de Amadeus. La rutina [Detecta_colision_nave_entidad] comprobará si existe colisión con la última entidad gestionada, (colisionada) y _
- 342  985B              ;	_en caso de no existir colisión pondrá su .db (Impacto) a "0" pero esa 1ª entidad "colisionada" seguirá manteniendo su .db (Impacto) a "1" por lo que para considerarse "colisión",_
- 343  985B              ;	_es requisito imprescindible que Amadeus tenga su .db (Impacto) también a "1"; en caso contrario colocaremos el .db (Impacto) de la entidad a "0" para que se vuelva a gestionar.
- 344  985B
- 345  985B 3A F1 91     	ld a,(Impacto_Amadeus)
- 346  985E A7           	and a
- 347  985F C4 CF 9C     	call nz,Genera_explosion
- 348  9862 20 13        	jr nz,Gestiona_siguiente_entidad
- 349  9864
- 350  9864              ; 	Falsa colisión !!!
- 351  9864
- 352  9864 32 0B 96     	ld (Impacto),a											; Colocamos el .db (Impacto) de la entidad en curso a "0".
- 353  9867
- 354  9867              ; -------------------------------------------
- 355  9867
- 356  9867              ; 	Movement !!!
- 357  9867
- 358  9867 CD 8B 99     3 call Ajusta_velocidad_entidad								; Ajusta el perfil de velocidad de la entidad en función de (Contader_de_vueltas).
- 359  986A CD E0 AA     	call Scanlines_generator
- 360  986D
- 361  986D              ; -------------------------------------------
- 362  986D
- 363  986D              ;	TODO: Generamos disparo ???
- 364  986D
- 365  986D 3A 6D 96     	ld a,(Permiso_de_disparo_Entidades)
- 366  9870 A7           	and a
- 367  9871 C4 10 BC     	call nz,Entidad_genera_disparo_si_procede
- 368  9874
- 369  9874 CD 72 BF     4 call Colision_Entidad_Amadeus								; Si hay posibilidad de COLISION, set 2,(Impacto2) y (Impacto) de entidad en curso a "1".
- 370  9877
- 371  9877              Gestiona_siguiente_entidad:
- 372  9877
- 373  9877 CD A0 9B     	call Incrementa_punteros_de_cajas
- 374  987A
- 375  987A C1           	pop bc
- 376  987B
- 377  987B 05           	dec b
- 378  987C C2 23 98     	jp nz,Bucle_de_entidades
- 379  987F
- 380  987F 21 83 96     	ld hl,Impacto2 											; Inicializamos el FLAG de impacto.
- 381  9882 CB 9E        	res 3,(hl)
- 382  9884
- 383  9884              ; 	Hemos gestionado todas las entidades.					--------------------------------------------------------------------------------------------------
- 384  9884
- 385  9884 CD 86 9A     	call Inicializa_India_y_limpia_Tabla_de_impresion 		; Inicializa el puntero (India_SP) y sanea la (Tabla_para_ordenar_entidades_antes_de_pintar).
- 386  9887 CD 9D 9A     	call Ordena_tabla_de_pintado
- 387  988A CD 7B 9B     	call Inicia_punteros_de_cajas 							; Hemos terminado de mover todas las entidades. Nos situamos al principio del índice de entidades.
- 388  988D
- 389  988D CD 35 9A     	call Borra_diferencia
- 390  9890
- 391  9890 3A 7B 96     	ld a,(Ctrl_3)
- 392  9893 CB 5F        	bit 3,a
- 393  9895 20 04        	jr nz,Gestion_de_Amadeus
- 394  9897
- 395  9897 EB           	ex de,hl
- 396  9898 71           	ld (hl),c
- 397  9899 23           	inc hl
- 398  989A 70           	ld (hl),b												; Nuevo techo, mayor que el anterior.
- 399  989B
- 400  989B              ;	! GESTIONA AMADEUS !!!!!!!!!!
- 401  989B
- 402  989B              Gestion_de_Amadeus:
- 403  989B
- 404  989B 21 7D 96     	ld hl,Ctrl_5
- 405  989E CB 76        	bit 6,(hl)
- 406  98A0 28 2E        	jr z,7F
- 407  98A2
- 408  98A2              ;	El bit 6 de (Ctrl_5) indica que la partida ha terminado. Ahora el .defw (Entidad_sospechosa_de_colision) es un temporizador_
- 409  98A2              ;	_de 16 bits que determina cuanto tiempo va a estar el mensaje "GAME OVER" en pantalla.
- 410  98A2
- 411  98A2              ;	GAME OVER !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
- 412  98A2
- 413  98A2              ;	Desactiva controles KEMPSTON.
- 414  98A2              ;	Reponemos los controles KEYBOARD en caso de haber seleccionado joystick SINCLAIR.
- 415  98A2              ;	Si la caja de 4 bytes (Sinclair_db_box) está vacía no habrá transvase de datos.
- 416  98A2
- 417  98A2 CD 64 C0     	call Game_over_noise	; v2. Ok.
- 418  98A5
- 419  98A5 21 DA 96     	ld hl,Ctrl_7
- 420  98A8 CB 8E        	res 1,(hl)
- 421  98AA
- 422  98AA 21 6F 92     	ld hl,Keyboard_db_box
- 423  98AD 7E           	ld a,(hl)
- 424  98AE A7           	and a
- 425  98AF 28 0E        	jr z,Game_over_00
- 426  98B1
- 427  98B1              ;	Restaura los controles de teclado. Partida anterior con SINCLAIR JOYSTICK..
- 428  98B1
- 429  98B1 06 04        	ld b,4
- 430  98B3 2B           	dec hl
- 431  98B4 11 FA 96     	ld de,Move_LEFT-1
- 432  98B7
- 433  98B7              Restore_keyboard_controls
- 434  98B7
- 435  98B7 23           	inc hl
- 436  98B8 13           	inc de
- 437  98B9
- 438  98B9 7E           	ld a,(hl)
- 439  98BA 12           	ld (de),a
- 440  98BB AF           	xor a
- 441  98BC 77           	ld (hl),a
- 442  98BD
- 443  98BD 10 F8        	djnz Restore_keyboard_controls
- 444  98BF
- 445  98BF              Game_over_00
- 446  98BF
- 447  98BF 2A 84 96     	ld hl,(Entidad_sospechosa_de_colision)
- 448  98C2 2B           	dec hl
- 449  98C3
- 450  98C3 7C           	ld a,h
- 451  98C4 B5           	or l
- 452  98C5 CC 29 A9     	call z,Enter_name_screen
- 453  98C8 CA 09 97     	jp z,Main_menu
- 454  98CB
- 455  98CB 22 84 96     	ld (Entidad_sospechosa_de_colision),hl
- 456  98CE 18 55        	jr End_frame
- 457  98D0
- 458  98D0 21 7B 96     7 ld hl,Ctrl_3
- 459  98D3 CB 76        	bit 6,(hl)
- 460  98D5 28 14        	jr z,Amadeus_vivo
- 461  98D7
- 462  98D7              ; 	Amadeus ha sido destruido.
- 463  98D7              ; 	Decrementa (Temp_new_live).
- 464  98D7
- 465  98D7 21 90 96     	ld hl,Temp_new_live
- 466  98DA 35           	dec (hl)
- 467  98DB 20 48        	jr nz,End_frame
- 468  98DD
- 469  98DD              ; 	Una vida menos. Reinicia Amadeus, reinicia Shield. (aparece nueva nave).
- 470  98DD
- 471  98DD 21 BB 96     	ld hl,Lives
- 472  98E0 35           	dec (hl)
- 473  98E1
- 474  98E1 CC 01 AA     	call z,game_over	; v2. Ok.
- 475  98E4 28 3F        	jr z,End_frame
- 476  98E6
- 477  98E6              New_Amadeus:
- 478  98E6
- 479  98E6 CD 52 99     	call Reinicia_Amadeus
- 480  98E9 18 3A        	jr End_frame
- 481  98EB
- 482  98EB              ; 	Hay Impacto???, Existe movimiento???, Disparamos???, Pausamos el juego???
- 483  98EB
- 484  98EB              Amadeus_vivo:
- 485  98EB
- 486  98EB 3A F1 91     	ld a,(Impacto_Amadeus)
- 487  98EE A7           	and a
- 488  98EF C4 A2 9D     	call nz,Genera_explosion_Amadeus
- 489  98F2 20 31        	jr nz,End_frame
- 490  98F4
- 491  98F4 3A 4B 96     	ld a,(Numero_parcial_de_entidades)
- 492  98F7 A7           	and a
- 493  98F8 CC 0D AA     	call z,Dispara_salida_de_amadeus
- 494  98FB
- 495  98FB              ;	Control.
- 496  98FB
- 497  98FB CD 72 A1     	call Main_keyboard_routine
- 498  98FE CD 2E A1     	call Kempston_control
- 499  9901
- 500  9901 21 14 96     	ld hl,Ctrl_2
- 501  9904 CB 76        	bit 6,(hl)
- 502  9906 28 10        	jr z,2F
- 503  9908
- 504  9908              ;	Se ha iniciado la salida de Amadeus por la parte baja de la pantalla, NIVEL SUPERADO.
- 505  9908
- 506  9908 21 29 96     	ld hl,Cuad_objeto                                       ; 2ª Función de (Cuad_objeto).
- 507  990B 35           	dec (hl)												; DEC temporizador, (FRAME rate) de la transición de salida.
- 508  990C 20 0A        	jr nz,2F												; No forzamos la impresión de Amadeus si no ha habido pulsación de teclas.
- 509  990E
- 510  990E              ;	Forzamos la impresión de Amadeus e inicializamos el temporizador.
- 511  990E
- 512  990E 3E 02        	ld a,2
- 513  9910 77           	ld (hl),a												; INICIALIZA el temporizador, (FRAME/rate) de la transición de salida.
- 514  9911
- 515  9911 21 7B 96     	ld hl,Ctrl_3
- 516  9914 CB EE        	set 5,(hl)
- 517  9916
- 518  9916 18 07        	jr Vivo_y_coleando
- 519  9918
- 520  9918 21 7B 96     2 ld hl,Ctrl_3
- 521  991B CB 6E        	bit 5,(hl)
- 522  991D 28 06        	jr z,End_frame											; NO hemos pulsado tecla, NO hay transición.
- 523  991F
- 524  991F              Vivo_y_coleando
- 525  991F
- 526  991F CD E2 99     	call Change_Amadeus
- 527  9922 CD 56 AB     	call Genera_datos_de_impresion_Amadeus					; Genera los datos de impresión de la nave.
- 528  9925
- 529  9925              End_frame:
- 530  9925
- 531  9925              ; 	23/08/24 Llegados a este punto: NO HAY POSIBILIDAD DE GENERAR MÁS DISPAROS.
- 532  9925              ; 	Generamos los datos de impresión en el álbum_de_pintado y limpiamos el sobrante de datos del anterior FRAME si toca.
- 533  9925
- 534  9925 CD 88 AC     	call Genera_datos_de_impresion_disparos_Entidades
- 535  9928 CD D3 BE     	call Genera_datos_de_impresion_disparos_Amadeus			; Genera los datos de impresión de los disparos de Amadeus y entidades.
- 536  992B CD 60 BE     	call Calcula_bytes_pintado_disparos
- 537  992E CD 6D BE     	call Limpia_album_de_pintado_disparos_entidades
- 538  9931
- 539  9931              ; ------------ ------------- --------------
- 540  9931
- 541  9931 2A 59 96     	ld hl,(Album_de_borrado)
- 542  9934 22 57 96     	ld (Scanlines_album_SP),hl
- 543  9937
- 544  9937 21 4E 91     	ld hl,Tabla_de_borrado
- 545  993A 22 79 96     	ld (India_3_SP),hl
- 546  993D
- 547  993D 21 7B 96     	ld hl,Ctrl_3
- 548  9940 CB C6        	set 0,(hl) 												; Indica Frame completo.
- 549  9942
- 550  9942 CB 9E        	res 3,(hl)
- 551  9944 CB A6        	res 4,(hl)
- 552  9946
- 553  9946 21 7C 96     	ld hl,Ctrl_4
- 554  9949 CB 86        	res 0,(hl)
- 555  994B
- 556  994B AF           	xor a
- 557  994C D3 FE        	out ($fe),a
- 558  994E
- 559  994E 76           	halt
- 560  994F
- 561  994F C3 C1 97     	jp Main
- 562  9952
- 563  9952              ; 	------------------------------------------------------------------------
- 564  9952              ; 	------------------------------------------------------------------------
- 565  9952              ; 	------------------------------------------------------------------------
- 566  9952
- 567  9952              ; 	----- ----- ----- ----- ----- ----- ----- ----- -----
- 568  9952              ;
- 569  9952              ;	24/07/24
- 570  9952
- 571  9952              Reinicia_Amadeus:
- 572  9952
- 573  9952              ;	Reinicia posición y estado.
- 574  9952
- 575  9952 21 DE 50     	ld hl,$50de
- 576  9955 22 F2 91     	ld (p.imp.amadeus),hl									; Inicializa el puntero de impresión.
- 577  9958 21 F0 C8     	ld hl,Almacen_de_movimientos_masticados_Amadeus + $f0
- 578  995B 22 F4 91     	ld (Pamm_Amadeus),hl									; Inicializa el puntero de almacén de movimientos masticados.
- 579  995E 21 3D 00     	ld hl,$003d
- 580  9961 22 F6 91     	ld (Comm_Amadeus),hl									; Inicializa el contador de movimientos masticados.
- 581  9964 3E 45        	ld a,%01000101
- 582  9966 32 F9 91     	ld (Attr_Amadeus),a 									; Tras la explosión volvemos a ser azules.
- 583  9969
- 584  9969              ;	limpiamos el álbum de borrado.
- 585  9969
- 586  9969 2A 5D 96     	ld hl,(Album_de_borrado_Amadeus)
- 587  996C
- 588  996C AF           	xor a
- 589  996D 77           	ld (hl),a
- 590  996E 23           	inc hl
- 591  996F 77           	ld (hl),a
- 592  9970
- 593  9970              ; 	Restauramos el FLAG: Amadeus vivo.
- 594  9970
- 595  9970 21 7B 96     	ld hl,Ctrl_3
- 596  9973 CB B6        	res 6,(hl)
- 597  9975
- 598  9975 CD 56 AB     	call Genera_datos_de_impresion_Amadeus
- 599  9978
- 600  9978              ;	Reinicia temporizaciones.
- 601  9978
- 602  9978 CD BB 9B     	call Inicia_Shield
- 603  997B
- 604  997B 3E 5A        	ld a,90
- 605  997D 32 A4 96     	ld (Shield),a 											; Hemos iniciado SHIELD, inicializamos el temporizador SHIELD.
- 606  9980
- 607  9980 3E 64        	ld a,100
- 608  9982 32 90 96     	ld (Temp_new_live),a
- 609  9985
- 610  9985              ;	Fuerza la impresión de la nave en el siguiente frame.
- 611  9985
- 612  9985 21 7B 96     	ld hl,Ctrl_3
- 613  9988 CB EE        	set 5,(hl)
- 614  998A
- 615  998A C9           	ret
- 616  998B
- 617  998B              ; --------------------------------------------------------------------------------------------------------------
- 618  998B              ;
- 619  998B              ;	13/9/26
- 620  998B
- 621  998B              Ajusta_velocidad_entidad:
- 622  998B
- 623  998B DD 7E 0A     	ld a,(ix+10)											; ld a,(Velocidad)
- 624  998E A7           	and a
- 625  998F C8           	ret z 													; En la 1ª vuelta (Contador_de_vueltas) será "1" o "2", dependiendo de si queremos_
- 626  9990              	;									  					_ una o dos vueltas "lentas" iniciales. En ambos casos, (Velocidad)="0", pues:
- 627  9990              	;									  					_ (Velocidad)=(Contador_de_vueltas)/4.
- 628  9990
- 629  9990
- 630  9990              ; Incrementa (Contador_de_vueltas)x2.
- 631  9990              ; (Velocidad) de la entidad será: (Contador_de_vueltas)/4.
- 632  9990
- 633  9990              ;	1ª vuelta: (Contador_de_vueltas)="$02" --- (Velocidad)="0".
- 634  9990              ;	2ª vuelta: 	""	""	""	""	""  ="$04" ---   ""	 ""	  ="1".
- 635  9990              ;	3ª vuelta: 	""	""	""	""	""  ="$08" ---   ""	 ""	  ="2".
- 636  9990              ;	4ª vuelta: 	""	""	""	""	""  ="$10" ---   ""	 ""	  ="4".
- 637  9990              ;	5ª vuelta: 	""	""	""	""	""  ="$20" ---   ""	 ""	  ="8".
- 638  9990
- 639  9990 CB 27        	sla a 													; Multiplica x2 (Velocidad) en cada FRAME.
- 640  9992 DD 77 0A     	ld (ix+10),a											; ld (Velocidad),a
- 641  9995 E6 10        	and $10
- 642  9997 C8           	ret z
- 643  9998
- 644  9998
- 645  9998              ; Restaura (Velocidad) a razón del nº de vueltas. Se ha superado (Velocidad)x8.
- 646  9998
- 647  9998              ;	Decrementa (Contador_de_mov_masticados), (SI SU CONTENIDO NO ES "0").
- 648  9998
- 649  9998 DD 6E 08     	ld l,(ix+8)
- 650  999B DD 66 09     	ld h,(ix+9)
- 651  999E
- 652  999E 7C           	ld a,h
- 653  999F A7           	and a
- 654  99A0 20 03        	jr nz,1F
- 655  99A2
- 656  99A2 2C           	inc l
- 657  99A3 2D           	dec l
- 658  99A4
- 659  99A4 C8           	ret z													; RET. Hay que REINICIAR LA ENTIDAD. (Contador_de_mov_masticados) = "0".
- 660  99A5
- 661  99A5 2B           1 dec hl
- 662  99A6
- 663  99A6 DD 75 08     	ld (ix+8),l
- 664  99A9 DD 74 09     	ld (ix+9),h
- 665  99AC
- 666  99AC DD 7E 02     	ld a,(ix+2)												; ld a,(Contador_de_vueltas)
- 667  99AF CB 2F        	sra a
- 668  99B1 CB 2F        	sra a
- 669  99B3 DD 77 0A     	ld (ix+10),a
- 670  99B6
- 671  99B6 DD 6E 06     	ld l,(ix+6)
- 672  99B9 DD 66 07     	ld h,(ix+7)												; HL contiene (Puntero_de_almacen_de_mov_masticados)
- 673  99BC
- 674  99BC 23           	inc hl
- 675  99BD 23           	inc hl
- 676  99BE 23           	inc hl
- 677  99BF 23           	inc hl
- 678  99C0
- 679  99C0 DD 75 06     	ld (ix+6),l
- 680  99C3 DD 74 07     	ld (ix+7),h												; (Puntero_de_almacen_de_mov_masticados) actualizado.
- 681  99C6
- 682  99C6 C9           	ret
- 683  99C7
- 684  99C7              ; --------------------------------------------------------------------------------------------------------------
- 685  99C7              ;
- 686  99C7              ;	25/08/24
- 687  99C7
- 688  99C7              Change:
- 689  99C7
- 690  99C7 3A 72 96     	ld a,(Switch)
- 691  99CA EE 01        	xor 1
- 692  99CC 32 72 96     	ld (Switch),a
- 693  99CF
- 694  99CF 2A 55 96     	ld hl,(Album_de_pintado)
- 695  99D2 ED 5B 59 96  	ld de,(Album_de_borrado)
- 696  99D6
- 697  99D6 EB           	ex de,hl
- 698  99D7
- 699  99D7 22 55 96     	ld (Album_de_pintado),hl
- 700  99DA 22 57 96     	ld (Scanlines_album_SP),hl
- 701  99DD ED 53 59 96  	ld (Album_de_borrado),de
- 702  99E1
- 703  99E1 C9           	ret
- 704  99E2
- 705  99E2              Change_Amadeus:
- 706  99E2
- 707  99E2 2A 5B 96     	ld hl,(Album_de_pintado_Amadeus)
- 708  99E5 ED 5B 5D 96  	ld de,(Album_de_borrado_Amadeus)
- 709  99E9
- 710  99E9 EB           	ex de,hl
- 711  99EA
- 712  99EA 22 5B 96     	ld (Album_de_pintado_Amadeus),hl
- 713  99ED ED 53 5D 96  	ld (Album_de_borrado_Amadeus),de
- 714  99F1
- 715  99F1 C9           	ret
- 716  99F2
- 717  99F2              Change_Disparos:
- 718  99F2
- 719  99F2              ; Álbumes de Amadeus.
- 720  99F2
- 721  99F2 2A 5F 96     1 ld hl,(Album_de_pintado_disparos_Amadeus)
- 722  99F5 ED 5B 61 96  	ld de,(Album_de_borrado_disparos_Amadeus)
- 723  99F9
- 724  99F9 EB           	ex de,hl
- 725  99FA
- 726  99FA 22 5F 96     	ld (Album_de_pintado_disparos_Amadeus),hl
- 727  99FD ED 53 61 96  	ld (Album_de_borrado_disparos_Amadeus),de
- 728  9A01
- 729  9A01 CD 55 BE     	call Limpia_album_de_pintado_disparos_Amadeus
- 730  9A04
- 731  9A04              ; Álbumes de entidades.
- 732  9A04
- 733  9A04 2A 63 96     	ld hl,(Album_de_pintado_disparos_Entidades)
- 734  9A07 ED 5B 67 96  	ld de,(Album_de_borrado_disparos_Entidades)
- 735  9A0B
- 736  9A0B EB           	ex de,hl
- 737  9A0C
- 738  9A0C 22 63 96     	ld (Album_de_pintado_disparos_Entidades),hl
- 739  9A0F ED 53 67 96  	ld (Album_de_borrado_disparos_Entidades),de
- 740  9A13 22 65 96     	ld (Nivel_scan_disparos_album_de_pintado),hl
- 741  9A16
- 742  9A16 3A 69 96     	ld a,(Num_de_bytes_album_de_disparos)
- 743  9A19 32 6A 96     	ld (Num_de_bytes_album_de_disparos_borrado),a
- 744  9A1C
- 745  9A1C C9           	ret
- 746  9A1D
- 747  9A1D              ; ------------------------------------
- 748  9A1D              ;
- 749  9A1D              ; 	3/7/26
- 750  9A1D              ;
- 751  9A1D              ;	INPUTS: A contiene un nº aleatorio comprendido entre ($00 y $ff).
- 752  9A1D              ;
- 753  9A1D              ;			La rutina sumará este valor a (FRAMES) siendo este nuevo valor el tiempo que tardará en aparecer una nueva entidad, (Clock_next_entity).
- 754  9A1D              ;
- 755  9A1D              ;			Antes de sumar el valor de (A) a (FRAMES), la rutina "filtra" esa cantidad manteniéndola entre 2 valores:
- 756  9A1D              ;			(Max_time_to_appear_entities) ... Valor máximo de tiempo. (A) no podrá superar nunca este valor.
- 757  9A1D              ;			(Min_time_to_appear_entities) ... Valor mínimo. (A) no podrá tener un valor más bajo que este.
- 758  9A1D              ;
- 759  9A1D              ;			Nota: Se puede dar el caso de que (Max_time_to_appear_entities) y (Min_time_to_appear_entities) contengan el mismo valor debido a que_
- 760  9A1D              ;				  _la rutina [Decrementa_techo] irá decrementando el valor de (Max_time_to_appear_entities) un nº de unidades definido por:
- 761  9A1D              ;				  _(Decrease_top_time_entities) cada vez que eliminamos a una entidad. De esta manera iremos aumentando la dificultad del nivel a_
- 762  9A1D              ;				  _medida que transcurre el tiempo.
- 763  9A1D              ;
- 764  9A1D              ;	OUTPUT: Define (Clock_next_entity).
- 765  9A1D
- 766  9A1D              Define_Clock_next_entity:
- 767  9A1D
- 768  9A1D 21 B2 96     	ld hl,Max_time_to_appear_entities
- 769  9A20 BE           	cp (hl)
- 770  9A21
- 771  9A21 4F           	ld c,a 												; Nº aleatorio ($00 - $ff) en A.
- 772  9A22
- 773  9A22 38 03        	jr c,1F
- 774  9A24
- 775  9A24              ;	Por encima o igual que (Max_time_to_appear_entities).
- 776  9A24
- 777  9A24 4E           	ld c,(hl)
- 778  9A25 18 06        	jr 2F
- 779  9A27
- 780  9A27              ;	El nº aleatorio no supera el valor de (Max_time_to_appear_entities).
- 781  9A27              ;	Por debajo del mínimo?, (Min_time_to_appear_entities)??.
- 782  9A27
- 783  9A27 23           1 inc hl
- 784  9A28 23           	inc hl
- 785  9A29
- 786  9A29 BE           	cp (hl)
- 787  9A2A
- 788  9A2A 30 01        	jr nc,2F
- 789  9A2C
- 790  9A2C              ;	Por DEBAJO de (Min_time_to_appear_entities).
- 791  9A2C
- 792  9A2C 4E           	ld c,(hl)
- 793  9A2D
- 794  9A2D 3A 78 5C     2 ld a,(FRAMES)
- 795  9A30 81           	add c
- 796  9A31 32 94 96     	ld (Clock_next_entity),a
- 797  9A34
- 798  9A34 C9           	ret
- 799  9A35
- 800  9A35              ; ------------------------------------
- 801  9A35              ;
- 802  9A35              ; 	13/9/26
- 803  9A35
- 804  9A35              Borra_diferencia:
- 805  9A35
- 806  9A35 ED 4B 57 96  	ld bc,(Scanlines_album_SP)
- 807  9A39
- 808  9A39 3A 72 96     	ld a,(Switch)
- 809  9A3C A7           	and a
- 810  9A3D 28 08        	jr z,2F
- 811  9A3F
- 812  9A3F 2A 70 96     	ld hl,(Techo_Scanlines_album_2)
- 813  9A42 11 70 96     	ld de,Techo_Scanlines_album_2
- 814  9A45 18 06        	jr 3F
- 815  9A47
- 816  9A47 2A 6E 96     2 ld hl,(Techo_Scanlines_album)
- 817  9A4A 11 6E 96     	ld de,Techo_Scanlines_album
- 818  9A4D
- 819  9A4D              ; Diferencia.
- 820  9A4D
- 821  9A4D ED 42        3 sbc hl,bc
- 822  9A4F
- 823  9A4F C8           	ret z
- 824  9A50 D8           	ret c
- 825  9A51
- 826  9A51              ; Nuevo techo, (más bajo que el anterior).
- 827  9A51              ; Fijamos nuevo techo y borramos bytes sobrantes.
- 828  9A51
- 829  9A51 EB           	ex de,hl
- 830  9A52
- 831  9A52 71           	ld (hl),c
- 832  9A53 23           	inc hl
- 833  9A54 70           	ld (hl),b
- 834  9A55
- 835  9A55 AF           	xor a
- 836  9A56 43           	ld b,e
- 837  9A57
- 838  9A57 2A 57 96     	ld hl,(Scanlines_album_SP)
- 839  9A5A
- 840  9A5A 77           1 ld (hl),a
- 841  9A5B 23           	inc hl
- 842  9A5C 10 FC        	djnz 1B
- 843  9A5E
- 844  9A5E              ; Indicamos que tenemos nuevo techo más bajo con el FLAG:
- 845  9A5E
- 846  9A5E 21 7B 96     	ld hl,Ctrl_3
- 847  9A61 CB DE        	set 3,(hl)
- 848  9A63
- 849  9A63 C9           	ret
- 850  9A64
- 851  9A64              ; --------------------------------------------------------------------------------------------------------------
- 852  9A64              ;
- 853  9A64              ;	13/9/26
- 854  9A64              ;
- 855  9A64              ;	INPUT: IX apunta al 1er .db (Tipo) de la entidad, (caja de entidades correspondiente).
- 856  9A64              ;
- 857  9A64              ;	Estructura de cada línea en la (Tabla_de_pintado):
- 858  9A64              ;
- 859  9A64              ;	(Columna_Y), (Attr), (Columnas) y .defw (Album_de_pintado).
- 860  9A64              ;	.db, .db, .db, .defw
- 861  9A64
- 862  9A64              Entidad_a_Tabla_de_pintado:
- 863  9A64
- 864  9A64 21 2B 96     	ld hl,Sprite_completo
- 865  9A67 34           	inc (hl)		 										; (Sprite_completo) actúa ahora como contador de entidades imprimibles.
- 866  9A68              ;                                                           ; El nº de entidades almacenadas en la Tabla_de_pintado lo utilizara [Ordena_tabla_de_impresion] más adelante.
- 867  9A68
- 868  9A68 2A 75 96     	ld hl,(India_SP) 	 									; (India_SP) es el puntero que se mueve por la tabla de pintado.
- 869  9A6B
- 870  9A6B DD 5E 0D     	ld e,(ix+13)
- 871  9A6E DD 56 0B     	ld d,(ix+11)
- 872  9A71 3A 2A 96     	ld a,(Columnas)
- 873  9A74
- 874  9A74 73           	ld (hl),e        										; (Columna_Y).
- 875  9A75 23           	inc hl
- 876  9A76 72           	ld (hl),d 		 										; (Attr).
- 877  9A77 23           	inc hl
- 878  9A78 77           	ld (hl),a 		 										; (Columnas).
- 879  9A79 23           	inc hl
- 880  9A7A
- 881  9A7A ED 5B 40 96  	ld de,(Repone_puntero_objeto)				 			; .defw (Album_de_pintado).
- 882  9A7E
- 883  9A7E 73           	ld (hl),e
- 884  9A7F 23           	inc hl
- 885  9A80 72           	ld (hl),d
- 886  9A81 23           	inc hl 			 										; (Album_de_pintado).
- 887  9A82
- 888  9A82 22 75 96     	ld (India_SP),hl
- 889  9A85
- 890  9A85 C9           	ret
- 891  9A86
- 892  9A86              ; --------------------------------------------------------------------------------------------------------------
- 893  9A86              ;
- 894  9A86              ;	27/03/24
- 895  9A86              ;
- 896  9A86              ;	Limpia el `resto de la tabla de impresión? y sitúa el puntero de la tabla, (India_SP) al_
- 897  9A86              ;	_comienzo de la misma.
- 898  9A86
- 899  9A86
- 900  9A86              Inicializa_India_y_limpia_Tabla_de_impresion
- 901  9A86
- 902  9A86 2A 75 96     	ld hl,(India_SP)
- 903  9A89 01 4D 91     	ld bc,Tabla_de_borrado-1								; Bytes de (Tabla_de_pintado)-1.
- 904  9A8C
- 905  9A8C 79           	ld a,c
- 906  9A8D 95           	sub l
- 907  9A8E 28 06        	jr z,2F
- 908  9A90 47           	ld b,a													; Nº de bytes a limpiar de la tabla. Si la Tabla está completa, omitimos limpiar_
- 909  9A91              ;															; _ y pasamos a inicializar (India_SP).
- 910  9A91 AF           	xor a
- 911  9A92
- 912  9A92 77           1 ld (hl),a
- 913  9A93 23           	inc hl
- 914  9A94 10 FC        	djnz 1B													; Limpia Tabla.
- 915  9A96
- 916  9A96 21 30 91     2 ld hl,Tabla_de_pintado									; Inicializa (India_SP).
- 917  9A99 22 75 96     	ld (India_SP),hl
- 918  9A9C
- 919  9A9C C9           	ret
- 920  9A9D
- 921  9A9D              ; --------------------------------------------------------------------------------------------------------------
- 922  9A9D              ;
- 923  9A9D              ;	28/3/25
- 924  9A9D
- 925  9A9D              Ordena_tabla_de_pintado
- 926  9A9D
- 927  9A9D              ;	INPUT: HL está situado en el 1er byte de la Tabla de pintado.
- 928  9A9D
- 929  9A9D 3A 2B 96     	ld a,(Sprite_completo)
- 930  9AA0 FE 04        	cp 4
- 931  9AA2 D8           	ret c 													; < 4 entidades, no ordenamos la Tabla.
- 932  9AA3
- 933  9AA3 3D           	dec a
- 934  9AA4 4F           	ld c,a 													; (Entidades_en_curso)-1 en C.
- 935  9AA5 51           	ld d,c 													; Copia de respaldo.
- 936  9AA6
- 937  9AA6 7E           	ld a,(hl)												; Nº de Fila de la 1ª entidad, (1er byte de la tabla).
- 938  9AA7 21 35 91     	ld hl,Tabla_de_pintado+5
- 939  9AAA 46           	ld b,(hl) 												; Nº de Fila de la 2ª entidad a comparar.
- 940  9AAB
- 941  9AAB 22 77 96     	ld (India_2_SP),hl										; Apunta a la segunda entidad a comparar.
- 942  9AAE
- 943  9AAE              ; --- --- --- --- --- --- ---
- 944  9AAE              ;
- 945  9AAE              ;	Comparador.
- 946  9AAE
- 947  9AAE B8           1 cp b
- 948  9AAF
- 949  9AAF 38 08        	jr c, Avanza_India_2_SP
- 950  9AB1 28 06        	jr z, Avanza_India_2_SP
- 951  9AB3              ;
- 952  9AB3              ; --- --- --- --- --- --- ---
- 953  9AB3
- 954  9AB3 CD C9 9A     	call Trueque
- 955  9AB6
- 956  9AB6 18 01        	jr Avanza_India_2_SP
- 957  9AB8
- 958  9AB8 C9           	ret
- 959  9AB9
- 960  9AB9              Avanza_India_2_SP
- 961  9AB9
- 962  9AB9 0D           	dec c
- 963  9ABA CC E5 9A     	call z,Avanza_punteros_indios
- 964  9ABD C8           	ret z 													; Tabla_de_pintado ordenada !!!
- 965  9ABE
- 966  9ABE 23           	inc hl
- 967  9ABF 23           	inc hl
- 968  9AC0 23           	inc hl
- 969  9AC1 23           	inc hl
- 970  9AC2 23           	inc hl
- 971  9AC3
- 972  9AC3 46           	ld b,(hl)
- 973  9AC4
- 974  9AC4 22 77 96     	ld (India_2_SP),hl 										; Siguiente entidad en la Tabla.
- 975  9AC7
- 976  9AC7 18 E5        	jr 1B 													; Salta al comparador.
- 977  9AC9
- 978  9AC9              Trueque
- 979  9AC9
- 980  9AC9 D5           	push de 												; Preservo (Entidades_en_curso)-1.
- 981  9ACA E5           	push hl													; Preservo (India_2_SP).
- 982  9ACB
- 983  9ACB              ;	Intercambia (Fila).
- 984  9ACB
- 985  9ACB ED 5B 75 96  	ld de,(India_SP)
- 986  9ACF EB           	ex de,hl
- 987  9AD0 70           	ld (hl),b
- 988  9AD1 12           	ld (de),a												; Intercambio de Fila, (Coordenada_Y).
- 989  9AD2
- 990  9AD2 CD FE 9A     	call Intercambia_1_byte 								; Intercambio de Attrs.
- 991  9AD5 CD FE 9A     	call Intercambia_1_byte									; Intercambio de Columna.
- 992  9AD8
- 993  9AD8              ;	Intercambiamos (Scanlines_album) .defw
- 994  9AD8
- 995  9AD8 CD FE 9A     	call Intercambia_1_byte									; low byte.
- 996  9ADB CD FE 9A     	call Intercambia_1_byte									; high byte.
- 997  9ADE
- 998  9ADE              ; Volvemos a iniciar A. Vuelve a contener `el nuevo contenido, (Fila), de (India_SP).
- 999  9ADE              ; Recuperamos (India_2_SP) en HL.
-1000  9ADE
-1001  9ADE 2A 75 96     	ld hl,(India_SP)
-1002  9AE1 7E           	ld a,(hl)
-1003  9AE2
-1004  9AE2 E1           	pop hl
-1005  9AE3 D1           	pop de
-1006  9AE4
-1007  9AE4 C9           	ret
-1008  9AE5
-1009  9AE5              ; --------------------------------------------------------------------------------------------------------------
-1010  9AE5
-1011  9AE5              Avanza_punteros_indios
-1012  9AE5
-1013  9AE5 15           	dec d
-1014  9AE6 28 0E        	jr z,Prepara_salida
-1015  9AE8
-1016  9AE8 4A           	ld c,d
-1017  9AE9
-1018  9AE9 2A 75 96     	ld hl,(India_SP)
-1019  9AEC
-1020  9AEC 23           	inc hl
-1021  9AED 23           	inc hl
-1022  9AEE 23           	inc hl
-1023  9AEF 23           	inc hl
-1024  9AF0 23           	inc hl
-1025  9AF1
-1026  9AF1 7E           	ld a,(hl)
-1027  9AF2 22 75 96     	ld (India_SP),hl
-1028  9AF5
-1029  9AF5 C9           	ret
-1030  9AF6
-1031  9AF6              Prepara_salida
-1032  9AF6
-1033  9AF6 21 30 91     	ld hl,Tabla_de_pintado
-1034  9AF9 22 75 96     	ld (India_SP),hl
-1035  9AFC AF           	xor a
-1036  9AFD
-1037  9AFD C9           	ret
-1038  9AFE
-1039  9AFE              ;	----- ----- ----- ----- -----
-1040  9AFE
-1041  9AFE              Intercambia_1_byte
-1042  9AFE
-1043  9AFE 23           	inc hl
-1044  9AFF 13           	inc de
-1045  9B00
-1046  9B00 46           	ld b,(hl)
-1047  9B01 1A           	ld a,(de)
-1048  9B02 EB           	ex de,hl
-1049  9B03 70           	ld (hl),b
-1050  9B04 12           	ld (de),a												; Byte de menor peso de las dos direcciones de memoria, ----- INTERCAMBIADAS -----.
-1051  9B05
-1052  9B05 C9           	ret
-1053  9B06
-1054  9B06              ; --------------------------------------------------------------------------------------------------------------
-1055  9B06              ;
-1056  9B06              ;	8/9/26
-1057  9B06              ;
-1058  9B06              ;	INPUTS: IX contiene (Puntero_de_impresion)
-1059  9B06              ;			IY contiene (Puntero_objeto)
-1060  9B06
-1061  9B06              ;	El nibble alto del byte alto de una dirección de memoria de pantalla sólo utiliza los bits 6 y 4 para codificar dicha dirección:
-1062  9B06              ;
-1063  9B06              ;	$4xxx, $5xxx ........ %0100 xxxx xxxx xxxx, %0101 xxxx xxxx xxxx
-1064  9B06              ;
-1065  9B06              ;	Como los bits 7 y 5 quedan libres, los utilizaremos para codificar el n° de (Columnas) que podremos imprimir del sprite.
-1066  9B06              ;
-1067  9B06              ;	La rutina también posiciona (Puntero_objeto) una o dos columnas a la derecha cuando estamos apareciendo o desapareciendo por la parte_
-1068  9B06              ;	_izquierda de la pantalla.
-1069  9B06
-1070  9B06
-1071  9B06              Codifica_Puntero_de_impresion:
-1072  9B06
-1073  9B06 3A 2A 96     	ld a,(Columnas)
-1074  9B09 3D           	dec a
-1075  9B0A 28 14        	jr z,Una_Columna
-1076  9B0C
-1077  9B0C 3D           	dec a
-1078  9B0D 28 01        	jr z,Dos_Columnas
-1079  9B0F
-1080  9B0F C9           	ret
-1081  9B10
-1082  9B10              Dos_Columnas
-1083  9B10
-1084  9B10 DD 7C        	ld a,ixh
-1085  9B12 CB FF        	set 7,a
-1086  9B14 DD 67        	ld ixh,a
-1087  9B16
-1088  9B16              ;	Si nos encontramos en el lado derecho de la pantalla no modificamos (Puntero_objeto).
-1089  9B16
-1090  9B16 3A 29 96     1 ld a,(Cuad_objeto)
-1091  9B19 E6 01        	and 1
-1092  9B1B C8           	ret z
-1093  9B1C
-1094  9B1C CD 28 9B     	call Ajusta_Puntero_objeto
-1095  9B1F
-1096  9B1F C9           	ret
-1097  9B20
-1098  9B20              Una_Columna
-1099  9B20
-1100  9B20 DD 7C        	ld a,ixh
-1101  9B22 CB EF        	set 5,a
-1102  9B24 DD 67        	ld ixh,a
-1103  9B26
-1104  9B26 18 EE        	jr 1B
-1105  9B28
-1106  9B28              ; ----- ----- ----- ----- -----
-1107  9B28
-1108  9B28              Ajusta_Puntero_objeto:
-1109  9B28
-1110  9B28 3A 2A 96     	ld a,(Columnas)
-1111  9B2B 47           	ld b,a
-1112  9B2C 3A 17 96     	ld a,(Columns)
-1113  9B2F 90           	sub b
-1114  9B30 C8           	ret z
-1115  9B31 47           	ld b,a
-1116  9B32
-1117  9B32 FD 2C        1 inc iyl
-1118  9B34 10 FC        	djnz 1B
-1119  9B36
-1120  9B36 C9           	ret
-1121  9B37
-1122  9B37              ; ------------------------------------------
-1123  9B37              ;
-1124  9B37              ;	10/9/26
-1125  9B37              ;
-1126  9B37              ;	Extraemos movimiento del (Almacen_de_mov_masticados):
-1127  9B37              ;
-1128  9B37              ;	INPUTS: IX,(Puntero_store_caja).
-1129  9B37              ;		    (1er .db de la caja de la entidad en curso, (Tipo).)
-1130  9B37              ;
-1131  9B37              ;	OUTPUTS: (Puntero_objeto) en DE.
-1132  9B37              ;	         (Puntero_de_impresion) codificado en BC.
-1133  9B37              ;			 (Puntero_de_almacen_de_mov_masticados) actualizado en su correspondiente caja de entidades.
-1134  9B37              ;
-1135  9B37              ;	MODIFY: A,BC,DE y HL.
-1136  9B37
-1137  9B37
-1138  9B37              Take_movement:
-1139  9B37
-1140  9B37 DD 6E 08     	ld l,(ix+8)
-1141  9B3A DD 66 09     	ld h,(ix+9)                                            ; (Contador_de_mov_masticados) en HL.
-1142  9B3D
-1143  9B3D 7C           	ld a,h
-1144  9B3E B5           	or l
-1145  9B3F 20 03        	jr nz,1F
-1146  9B41
-1147  9B41 CC 4B A7     	call z,Reinicia_entidad_maliciosa 					   ; El (Contador_de_mov_masticados) no ha llegado a "0". Dec.
-1148  9B44
-1149  9B44 2B           1 dec hl
-1150  9B45
-1151  9B45 DD 75 08     	ld (ix+8),l
-1152  9B48 DD 74 09     	ld (ix+9),h 											; (Contador_de_mov_masticados) actualizado.
-1153  9B4B
-1154  9B4B DD 6E 06     	ld l,(ix+6)
-1155  9B4E DD 66 07     	ld h,(ix+7) 											; (Puntero_de_almacen_de_mov_masticados) en HL.
-1156  9B51
-1157  9B51 ED 73 51 96  	ld (Stack),sp
-1158  9B55 F9           	ld sp,hl
-1159  9B56
-1160  9B56 21 00 00     	ld hl,0
-1161  9B59
-1162  9B59 D1           	pop de													; (Puntero_objeto) en DE.
-1163  9B5A C1           	pop bc													; (Puntero_de_impresion) codificado en BC.
-1164  9B5B
-1165  9B5B 39           	add hl,sp
-1166  9B5C
-1167  9B5C DD 75 06     	ld (ix+6),l
-1168  9B5F DD 74 07     	ld (ix+7),h												; (Puntero_de_almacen_de_mov_masticados) de la caja de entidades actualizado.
-1169  9B62
-1170  9B62 ED 7B 51 96  	ld sp,(Stack)
-1171  9B66
-1172  9B66 C9           	ret
-1173  9B67
-1174  9B67              ; ----- ----- ----- ----- ----- ----- ----- ----- ----- -----
-1175  9B67              ;
-1176  9B67              ;	13/9/26
-1177  9B67              ;
-1178  9B67              ;	Tras ejecutar esta rutina tendremos:
-1179  9B67              ;
-1180  9B67              ;	DE ..... (Puntero_objeto) de la explosión.
-1181  9B67              ;	IX ..... (Puntero_de_impresion) de la explosión.
-1182  9B67
-1183  9B67              Cargamos_registros_con_explosion:
-1184  9B67
-1185  9B67 DD 6E 06     	ld l,(ix+6)
-1186  9B6A DD 66 07     	ld h,(ix+7)
-1187  9B6D
-1188  9B6D              ; (Puntero_de_almacen_de_mov_masticados) en HL.
-1189  9B6D
-1190  9B6D CD C1 9E     	call Extrae_address
-1191  9B70 EB           	ex de,hl												; Puntero objeto de la (Explosión), en DE.
-1192  9B71
-1193  9B71 DD 6E 04     	ld l,(ix+4)
-1194  9B74 DD 66 05     	ld h,(ix+5)
-1195  9B77
-1196  9B77 E5           	push hl
-1197  9B78 DD E1        	pop ix													; (Puntero_de_impresion) en IX.
-1198  9B7A
-1199  9B7A C9           	ret
-1200  9B7B
-1201  9B7B              ; ---------------------------------------------------------------------------------------------------------------------
-1202  9B7B              ;
-1203  9B7B              ; 13/9/26
-1204  9B7B              ;
-1205  9B7B              ; (Puntero_store_caja) contendrá la dirección donde se encuentran los parámetros de la 1ª entidad del índice.
-1206  9B7B              ; (Indice_restore_caja) se sitúa en la 2ª entidad del índice.
-1207  9B7B              ; (Puntero_restore_caja) contendrá la dirección donde se encuentran los parámetros de la 2ª entidad del índice.
-1208  9B7B
-1209  9B7B              ; Destruye HL y DE !!!!!
-1210  9B7B
-1211  9B7B              Inicia_punteros_de_cajas:
-1212  9B7B
-1213  9B7B 21 E0 91     	ld hl,Indice_de_cajas_de_entidades
-1214  9B7E CD C1 9E         call Extrae_address
-1215  9B81 22 42 96         ld (Puntero_store_caja),hl
-1216  9B84
-1217  9B84 21 E2 91         ld hl,Indice_de_cajas_de_entidades+2
-1218  9B87 22 46 96     	ld (Indice_restore_caja),hl
-1219  9B8A CD C1 9E     	call Extrae_address
-1220  9B8D 22 44 96     	ld (Puntero_restore_caja),hl
-1221  9B90
-1222  9B90 C9           	ret
-1223  9B91
-1224  9B91              ; **************************************************************************************************
-1225  9B91              ;
-1226  9B91              ;	13/9/26
-1227  9B91              ;
-1228  9B91              ;	INPUT: IX contiene (Puntero_store_caja).
-1229  9B91              ;
-1230  9B91              ;	No situamos en la siguiente caja de entidades si esta está vacía.
-1231  9B91
-1232  9B91              Salta_caja_de_entidades_vacia:
-1233  9B91
-1234  9B91 DD 7E 01     	ld a,(ix+1)
-1235  9B94 A7           	and a
-1236  9B95 C0           	ret nz
-1237  9B96
-1238  9B96 CD A0 9B     	call Incrementa_punteros_de_cajas
-1239  9B99 DD 2A 42 96  	ld ix,(Puntero_store_caja)
-1240  9B9D
-1241  9B9D 18 F2        	jr Salta_caja_de_entidades_vacia
-1242  9B9F
-1243  9B9F C9           	ret
-1244  9BA0
-1245  9BA0              ; **************************************************************************************************
-1246  9BA0              ;
-1247  9BA0              ;	13/9/26
-1248  9BA0              ;
-1249  9BA0              ;	Incrementamos los dos punteros de entidades. (+1).
-1250  9BA0
-1251  9BA0              Incrementa_punteros_de_cajas:
-1252  9BA0
-1253  9BA0 2A 44 96     	ld hl,(Puntero_restore_caja)
-1254  9BA3 22 42 96     	ld (Puntero_store_caja),hl
-1255  9BA6 2A 46 96     	ld hl,(Indice_restore_caja)
-1256  9BA9
-1257  9BA9 23           	inc hl
-1258  9BAA 23           	inc hl
-1259  9BAB
-1260  9BAB 22 46 96     	ld (Indice_restore_caja),hl
-1261  9BAE CD C1 9E         call Extrae_address
-1262  9BB1 22 44 96         ld (Puntero_restore_caja),hl
-1263  9BB4
-1264  9BB4 C9               ret
-1265  9BB5
-1266  9BB5              ; **************************************************************************************************
-1267  9BB5              ;
-1268  9BB5              ; Temporización.
-1269  9BB5
-1270  9BB5              ; $0320 ..... El RASTER va a empezar a pintar el 1er scanline de la primera FILA de la pantalla.
-1271  9BB5              ;       ..... (14175 T/States) + 71 es lo que tarda el RASTER en llegar al 1er SCANLINE de la 1ª FILA.
-1272  9BB5              ; $00ff ..... Es lo que tarda el RASTER en pintar 1 SCANLINE. (31 T/States) + 71. ..... 102 T/States aprox.
-1273  9BB5              ;		..... 224 T/States es lo que tarda el raster en pintar 1 scanline.
-1274  9BB5
-1275  9BB5              ; $0045 ..... Es lo que tardamos en pintar 1 FILA completa, (8 Scanlines). (1794 T/States) + 71 ..... 1 FILA.
-1276  9BB5              ;       ..... (14920 T/States) + 71  ..... Es lo que tarda el RASTER en pintar 1 TERCIO.
-1277  9BB5              ; $0365 ..... Llegamos al final de la 1ª FILA, (8 Scanlines).
-1278  9BB5
-1279  9BB5              ; A partir de $4f61 no hace falta DELAY.
-1280  9BB5              ;
-1281  9BB5              ;	INPUT: BC, ($0000).
-1282  9BB5              ;
-1283  9BB5              ;	!!!!!!!! DESTRUYE BC !!!!!!!!!!!
-1284  9BB5
-1285  9BB5              DELAY:
-1286  9BB5              ;															;$0320 ..... Delay mínimo
-1287  9BB5 0B           	dec bc  												;Sumaremos $0045 por FILA a esta cantidad inicial. Ejempl: si el Sprite ocupa la 1ª y 2ª_
-1288  9BB6
-1289  9BB6 78           	ld a,b
-1290  9BB7 B1           	or c
-1291  9BB8 20 FB        	jr nz,DELAY
-1292  9BBA
-1293  9BBA C9           	ret
-1294  9BBB
-1295  9BBB              ; ---------------------------------------------------------------------------------------------------------------
-1296  9BBB              ;
-1297  9BBB              ;	13/07/24
-1298  9BBB              ;
-1299  9BBB
-1300  9BBB              ; Temporizaciones Shield, (Variables SHIELD).
-1301  9BBB
-1302  9BBB              ; Datos_Shield db 4,1,4,1									; Tiempos. (Frecuencia del parpadeo de Amadeus).
-1303  9BBB              ; Puntero_datos_shield defw 0								; Señala distintos tiempos para introducirlos en (Shield_2).
-1304  9BBB              ; Shield db 100												; Temporización principal. Indica el tiempo que el escudo está activo. No hay escudo cuando (Shield)="0".
-1305  9BBB              ; Shield_2 db 0 											; Estado Shield, (tiempo encendido - tiempo apagado - tiempo encendido - tiempo apagado). 4,1,4,1.
-1306  9BBB              ; Shield_3 db 0
-1307  9BBB
-1308  9BBB              Inicia_Shield:
-1309  9BBB
-1310  9BBB 21 9E 96     	ld hl,Datos_Shield
-1311  9BBE 22 A2 96     	ld (Puntero_datos_shield),hl 							; Inicia el puntero (Puntero_datos_shield), lo situamos en la 1ª temporización.
-1312  9BC1
-1313  9BC1 7E           	ld a,(hl)
-1314  9BC2 32 A5 96     	ld (Shield_2),a											; (Shield_2) contiene la primera temporización.
-1315  9BC5
-1316  9BC5 3E 01        	ld a,1
-1317  9BC7 32 A6 96     	ld (Shield_3),a											; (Shield_3) se inicia con "1".
-1318  9BCA
-1319  9BCA              ;	Sonido, (Efecto_escudo).
-1320  9BCA
-1321  9BCA 3E C0        	ld a,Shield_sound_init_value 							; Inicia sonido.
-1322  9BCC 32 AE 96     	ld (Shield_sound),a 									; $c0
-1323  9BCF
-1324  9BCF AF           	xor a
-1325  9BD0
-1326  9BD0 C9           	ret
-1327  9BD1
-1328  9BD1              ; ---------- ---------- ---------- ---------- ----------
-1329  9BD1              ;
-1330  9BD1              ;	30/11/24
-1331  9BD1              ;
-1332  9BD1              ;	Limpia la caja de entidades de una entidad eliminada.
-1333  9BD1              ;
-1334  9BD1              ;	INPUT: IX contiene el 1er .db de la entidad en curso.
-1335  9BD1              ;	MODIFY: A,BC,DE y HL.
-1336  9BD1
-1337  9BD1              Limpia_caja_de_entidades:
-1338  9BD1
-1339  9BD1 DD E5        	push ix
-1340  9BD3 E1           	pop hl
-1341  9BD4
-1342  9BD4 AF           	xor a
-1343  9BD5 77           	ld (hl),a
-1344  9BD6
-1345  9BD6 5D           	ld e,l
-1346  9BD7 54           	ld d,h
-1347  9BD8
-1348  9BD8 13           	inc de
-1349  9BD9 01 0D 00     	ld bc,13
-1350  9BDC ED B0        	ldir
-1351  9BDE
-1352  9BDE C9           	ret
-1353  9BDF
-1354  9BDF              ; ---------- ---------- ---------- ---------- ---------- ---------- ---------- ---------- ----------
-1355  9BDF              ;
-1356  9BDF              ;	13/9/26
-1357  9BDF              ;
-1358  9BDF              ;	Es la 1ª rutina que se ejcuta tras la rutina de interrupciones.
-1359  9BDF              ;
-1360  9BDF              ;	ACTUALIZA LA PANTALLA siempre que se haya producido algún movimiento, (entidades, Amadeus).
-1361  9BDF              ;
-1362  9BDF
-1363  9BDF              Actualiza_pantalla:
-1364  9BDF
-1365  9BDF 3E 02        	ld a,2
-1366  9BE1 D3 FE        	out ($fe),a
-1367  9BE3
-1368  9BE3 3A 7B 96     	ld a,(Ctrl_3)
-1369  9BE6 CB 57        	bit 2,a
-1370  9BE8 28 5E        	jr z,Ejecuta_escudo                                     ; No hay movimiento de entidades. Saltamos a Amadeus.
-1371  9BEA
-1372  9BEA              ;	Inicializamos el (Puntero_de_columnas) para el borrado, (Puntero_indice_mov).
-1373  9BEA
-1374  9BEA              Borrando_entidades:
-1375  9BEA
-1376  9BEA 2A 79 96     	ld hl,(India_3_SP) 										; (Attr), (Columnas) y (.defw).
-1377  9BED
-1378  9BED 7E           	ld a,(hl)
-1379  9BEE A7           	and a
-1380  9BEF 28 1E        	jr z,Pintando_entidades
-1381  9BF1
-1382  9BF1 4F           	ld c,a 													; (Attr) en C.
-1383  9BF2
-1384  9BF2              ;	Limpiamos (Attr) de (India_3_SP).
-1385  9BF2
-1386  9BF2 AF           	xor a
-1387  9BF3 77           	ld (hl),a
-1388  9BF4
-1389  9BF4 23           	inc hl
-1390  9BF5
-1391  9BF5 7E           	ld a,(hl) 												; (Columnas) en A.
-1392  9BF6 32 2A 96     	ld (Columnas),a
-1393  9BF9
-1394  9BF9              ;	Limpiamos (Columnas) de (India_3_SP).
-1395  9BF9
-1396  9BF9 AF           	xor a
-1397  9BFA 77           	ld (hl),a
-1398  9BFB
-1399  9BFB              ;	Adquirimos dirección de Scanlies_album.
-1400  9BFB
-1401  9BFB 23           	inc hl
-1402  9BFC
-1403  9BFC CD C1 9E     	call Extrae_address
-1404  9BFF
-1405  9BFF 12           	ld (de),a
-1406  9C00 13           	inc de
-1407  9C01 12           	ld (de),a
-1408  9C02 13           	inc de
-1409  9C03 ED 53 79 96  	ld (India_3_SP),de
-1410  9C07
-1411  9C07 CD C1 9E     	call Extrae_address
-1412  9C0A CD 0E B1     	call Pinta_Sprites
-1413  9C0D
-1414  9C0D 18 DB        	jr Borrando_entidades
-1415  9C0F
-1416  9C0F              Pintando_entidades:
-1417  9C0F
-1418  9C0F              ;	(Columna_Y), (Attr), (Columnas) y .defw (Album_de_pintado).
-1419  9C0F              ;	.db, .db, .db, .defw
-1420  9C0F
-1421  9C0F 21 4E 91     	ld hl,Tabla_de_borrado
-1422  9C12 22 79 96     	ld (India_3_SP),hl 										; Inicializa el puntero de la (Tabla_de_borrado).
-1423  9C15
-1424  9C15              ;	Recabamos los datos de la (Tabla_de_pintado).
-1425  9C15
-1426  9C15 2A 75 96     3 ld hl,(India_SP) 										; (India_SP) se encuentra al comienzo de la TABLA_DE_PINTADO.
-1427  9C18
-1428  9C18 23           	inc hl													; Nota: No cambia el byte alto en las tablas de pintado y borrado.
-1429  9C19
-1430  9C19 7E           	ld a,(hl)
-1431  9C1A A7           	and a
-1432  9C1B 28 2B        	jr z,Ejecuta_escudo 									; (Tabla_de_pintado) vacía. Saltamos a Amadeus.
-1433  9C1D
-1434  9C1D 32 13 96     	ld (Attr),a
-1435  9C20 4F           	ld c,a 	 												; (Attr) en C.
-1436  9C21
-1437  9C21 23           	inc hl
-1438  9C22
-1439  9C22 7E           	ld a,(hl)
-1440  9C23 32 2A 96     	ld (Columnas),a
-1441  9C26
-1442  9C26 23           	inc hl
-1443  9C27
-1444  9C27 CD C1 9E     	call Extrae_address 									; .defw (Album_de_pintado) en HL.
-1445  9C2A
-1446  9C2A 13           	inc de
-1447  9C2B 13           	inc de
-1448  9C2C
-1449  9C2C ED 53 75 96  	ld (India_SP),de 										; Puntero (India_SP) situado en la siguiente línea de la tabla.
-1450  9C30              ;
-1451  9C30              ;															; Tenemos: 	C, (Attr).
-1452  9C30              ; 												  			 			A, (Columnas).
-1453  9C30              ;																	   HL, (Datos_en_album_de_pintado).
-1454  9C30
-1455  9C30              ; Datos a Tabla_de_borrado.
-1456  9C30
-1457  9C30 EB           	ex de,hl
-1458  9C31 2A 79 96     	ld hl,(India_3_SP)
-1459  9C34
-1460  9C34 71           	ld (hl),c 												; (Attr).
-1461  9C35 23           	inc hl
-1462  9C36 77           	ld (hl),a 												; (Columnas).
-1463  9C37 23           	inc hl
-1464  9C38 73           	ld (hl),e 												; (.defw) dentro del (Album_de_pintado).
-1465  9C39 23           	inc hl
-1466  9C3A 72           	ld (hl),d
-1467  9C3B 23           	inc hl
-1468  9C3C
-1469  9C3C 22 79 96     	ld (India_3_SP),hl
-1470  9C3F
-1471  9C3F EB           	ex de,hl
-1472  9C40
-1473  9C40              ; ----- ----- ----- -----
-1474  9C40
-1475  9C40 CD C1 9E     	call Extrae_address
-1476  9C43 CD 0E B1     	call Pinta_Sprites
-1477  9C46 18 CD        	jr 3B
-1478  9C48
-1479  9C48              ; --------------------- ----------------------- ---------------------- ---------------------- ---------------
-1480  9C48
-1481  9C48              Ejecuta_escudo
-1482  9C48
-1483  9C48 3E 03        	ld a,3
-1484  9C4A 32 2A 96     	ld (Columnas),a
-1485  9C4D
-1486  9C4D 3A F9 91     	ld a,(Attr_Amadeus)
-1487  9C50 4F           	ld c,a
-1488  9C51
-1489  9C51 CD C6 AD     	call Force_Amd_attr 									; Siempre fijamos attr. Exista o no exista movimiento de Amadeus.
-1490  9C54
-1491  9C54 3A A4 96     	ld a,(Shield)
-1492  9C57 A7           	and a
-1493  9C58 20 33        	jr nz,Aplica_Shield
-1494  9C5A
-1495  9C5A              Borrando_Amadeus
-1496  9C5A
-1497  9C5A 21 7B 96     	ld hl,Ctrl_3
-1498  9C5D CB 6E        	bit 5,(hl)
-1499  9C5F 28 1E        	jr z,1F													; No borramos. No ha habido movimiento.
-1500  9C61
-1501  9C61 3E 06        	ld a,6
-1502  9C63 D3 FE        	out ($fe),a 											; Morado. Indica (borrado-Pintado) de Amadeus.
-1503  9C65
-1504  9C65 2A 5D 96     	ld hl,(Album_de_borrado_Amadeus)
-1505  9C68 CD C1 9E     	call Extrae_address
-1506  9C6B 24           	inc h
-1507  9C6C 25           	dec h
-1508  9C6D 28 03        	jr z,Pintando_Amadeus
-1509  9C6F
-1510  9C6F CD 0E B1     	call Pinta_Sprites
-1511  9C72
-1512  9C72              Pintando_Amadeus
-1513  9C72
-1514  9C72 2A 5B 96     	ld hl,(Album_de_pintado_Amadeus)
-1515  9C75 CD C1 9E     	call Extrae_address
-1516  9C78 24           	inc h
-1517  9C79 25           	dec h
-1518  9C7A 28 03        	jr z,1F
-1519  9C7C
-1520  9C7C CD 0E B1     	call Pinta_Sprites
-1521  9C7F
-1522  9C7F              ; --------------------- ----------------------- ---------------------- ---------------------- ---------------
-1523  9C7F
-1524  9C7F 3E 01        1 ld a,1													; Borde azul.
-1525  9C81 D3 FE        	out ($fe),a
-1526  9C83
-1527  9C83 21 7B 96     	ld hl,Ctrl_3
-1528  9C86 CB 86        	res 0,(hl)												; Reinicia el flag de FRAME completo.
-1529  9C88 CB 96        	res 2,(hl)												; Reinicia el flag DETECTA MOVIMIENTO, (entidades).
-1530  9C8A CB AE        	res 5,(hl)												; Reinicia el flag MOVIMIENTO DE AMADEUS.
-1531  9C8C
-1532  9C8C C9           	ret
-1533  9C8D
-1534  9C8D              ;	Ejecuta Shield.
-1535  9C8D
-1536  9C8D              Aplica_Shield:
-1537  9C8D
-1538  9C8D              ;	Bit 1 "1" (Shield_3) Sólo borra.
-1539  9C8D              ;		  "0"     ""     Borra/Pinta.
-1540  9C8D              ;	Bit 2    ""  RET.	 No borra, no pinta.
-1541  9C8D
-1542  9C8D 21 A6 96     	ld hl,Shield_3
-1543  9C90
-1544  9C90 CB 5E        	bit 3,(hl)
-1545  9C92
-1546  9C92 20 DE        	jr nz,Pintando_Amadeus
-1547  9C94
-1548  9C94 CB 56        	bit 2,(hl)
-1549  9C96 20 E7        	jr nz,1B
-1550  9C98
-1551  9C98 CB 4E        	bit 1,(hl)
-1552  9C9A C4 A1 9C     	call nz,Borra_Amadeus_shield
-1553  9C9D
-1554  9C9D 28 BB        	jr z,Borrando_Amadeus
-1555  9C9F 18 DE        	jr 1B
-1556  9CA1
-1557  9CA1              ; ----- ----- ----- ----- ----- ----- ----- ----- -----
-1558  9CA1
-1559  9CA1              Borra_Amadeus_shield:
-1560  9CA1
-1561  9CA1 3A 7B 96     	ld a,(Ctrl_3)
-1562  9CA4 CB 6F        	bit 5,a
-1563  9CA6 28 08        	jr z,1F
-1564  9CA8
-1565  9CA8 2A 5D 96     	ld hl,(Album_de_borrado_Amadeus)
-1566  9CAB CD C1 9E     	call Extrae_address
-1567  9CAE 18 06        	jr 2F
-1568  9CB0
-1569  9CB0 2A 5B 96     1 ld hl,(Album_de_pintado_Amadeus)
-1570  9CB3 CD C1 9E     	call Extrae_address
-1571  9CB6
-1572  9CB6 CD 0E B1     2 call Pinta_Sprites
-1573  9CB9
-1574  9CB9 AF           	xor a
-1575  9CBA 3C           	inc a													; Asegura NZ en la salida de la rutina.
-1576  9CBB
-1577  9CBB C9           	ret
-1578  9CBC
-1579  9CBC              Pinta_Amadeus_shield
-1580  9CBC
-1581  9CBC 2A 5B 96     	ld hl,(Album_de_pintado_Amadeus)
-1582  9CBF CD C1 9E     	call Extrae_address
-1583  9CC2 CD 0E B1     	call Pinta_Sprites
-1584  9CC5
-1585  9CC5 AF           	xor a
-1586  9CC6 3C           	inc a													; Asegura NZ en la salida de la rutina.
-1587  9CC7
-1588  9CC7 C9           	ret
-1589  9CC8
-1590  9CC8              Borra_Pinta_Amadeus_shield
-1591  9CC8
-1592  9CC8 CD A1 9C     	call Borra_Amadeus_shield
-1593  9CCB CD BC 9C     	call Pinta_Amadeus_shield
-1594  9CCE
-1595  9CCE C9           	ret
-1596  9CCF
-1597  9CCF              ; ------------------------------------------------------------------------------------------------------------------------
-1598  9CCF              ;
-1599  9CCF              ;	29/12/25
-1600  9CCF              ;
-1601  9CCF
-1602  9CCF              Genera_explosion:
-1603  9CCF
-1604  9CCF              ;	En primer lugar activamos el sonido de la explosión.
-1605  9CCF
-1606  9CCF CD 11 C2     	call Init_Burst_sound	; v2. Ok.
-1607  9CD2 CD BC C1     	call Play_burst_sound_effect	; v2. Ok.
-1608  9CD5
-1609  9CD5 21 8E 96     	ld hl,Clock_explosion
-1610  9CD8 35           	dec (hl)
-1611  9CD9 28 1B        	jr z,Siguiente_frame_explosion							; Gestionamos la siguiente entidad.
-1612  9CDB
-1613  9CDB              Borra_entidad_colisionada:
-1614  9CDB
-1615  9CDB 3A 16 96     	ld a,(Filas)
-1616  9CDE A7           	and a
-1617  9CDF 20 05        	jr nz,1F
-1618  9CE1
-1619  9CE1 3E 46        	ld a,%01000110
-1620  9CE3 DD 77 0B     	ld (ix+11),a 											; Cambia a AMARILLO los attrs. de la entidad.
-1621  9CE6
-1622  9CE6 DD E5        1 push ix 													; Push 1er .db (Clase) de la entidad, (caja de entidades correspondiente).
-1623  9CE8
-1624  9CE8 CD 67 9B     	call Cargamos_registros_con_explosion
-1625  9CEB CD 7E 9D     	call calcula_CColumnass_Explosion_entidad
-1626  9CEE
-1627  9CEE              ;	HL e IX contienen (Puntero_de_impresion). de la explosión.
-1628  9CEE              ;	DE contiene (Puntero_objeto).
-1629  9CEE
-1630  9CEE DD E1        	pop ix													; Pop 1er .db (Clase) de la entidad, (caja de entidades correspondiente).
-1631  9CF0 CD E8 AA     	call Explosion_scanlines_generator
-1632  9CF3
-1633  9CF3 AF           	xor a
-1634  9CF4 3C           	inc a 													; Necesario NZ a la salida de la subrutina.
-1635  9CF5
-1636  9CF5 C9           	ret
-1637  9CF6
-1638  9CF6              Siguiente_frame_explosion:
-1639  9CF6
-1640  9CF6 3E 42        	ld a,%01000010  										; Rojo.
-1641  9CF8 DD 77 0B     	ld (ix+11),a
-1642  9CFB
-1643  9CFB 3A 16 96     	ld a,(Filas)
-1644  9CFE EE 01        	xor 1
-1645  9D00 32 16 96     	ld (Filas),a 											; 2ª función de (Filas). Ahora almacena 1 bit que alterna su estado para cambiar los attr. de la explosión.
-1646  9D03              ;															; _de la explosión amarillo-rojo.
-1647  9D03
-1648  9D03 36 04        	ld (hl),4 												; Inicializamos (Clock_explosion), (velocidad de la explosión).
-1649  9D05
-1650  9D05              ; Avanza Frame de explosión.
-1651  9D05
-1652  9D05 DD 6E 06     	ld l,(ix+6)
-1653  9D08 DD 66 07     	ld h,(ix+7)												; ld hl,(Puntero_de_almacen_de_mov_masticados).
-1654  9D0B
-1655  9D0B 01 C4 8E     	ld bc,Indice_Explosion_entidades+4
-1656  9D0E
-1657  9D0E 79           	ld a,c
-1658  9D0F 95           	sub l
-1659  9D10 20 61        	jr nz,1F
-1660  9D12
-1661  9D12              ; Fín de la entidad !!!!!!!!!!!!!
-1662  9D12              ; Gestionamos entidades !!!!!!!!!!!!!!!!!!!!!!!!!!
-1663  9D12
-1664  9D12              ; Numero_de_entidades db 0									; Nº total de entidades maliciosas que contiene el nivel.
-1665  9D12              ; Numero_parcial_de_entidades db 0							; Nº de cajas que contiene un bloque de entidades. (6 Cajas).
-1666  9D12              ; Entidades_en_curso db 0									; Entidades en pantalla.
-1667  9D12
-1668  9D12 CD 26 9E     	call Incrementa_Score
-1669  9D15 CD 4D A8     	call Score_a_BCD
-1670  9D18 CD C8 A8     	call Actualiza_Punteros_Score 							; Actualizamos los dígitos BCD del marcador Score, (Score_hex) y fijamos los punteros BCD_Score.
-1671  9D1B
-1672  9D1B CD 11 9E     	call Decrementa_techo 									; Cada vez que eliminamos a una entidad decrementamos el valor de (Max_time_to_appear_entities).
-1673  9D1E
-1674  9D1E              ; La entidad eliminada, es la última del nivel ?
-1675  9D1E
-1676  9D1E 3A 4A 96     	ld a,(Numero_de_entidades)
-1677  9D21 A7           	and a
-1678  9D22 28 3F        	jr z,2F
-1679  9D24
-1680  9D24              ; Decrementa (Numero_de_entidades)
-1681  9D24
-1682  9D24 3D           	dec a
-1683  9D25 32 4A 96     	ld (Numero_de_entidades),a
-1684  9D28
-1685  9D28 21 4C 96     	ld hl,Entidades_en_curso
-1686  9D2B 35           	dec (hl)
-1687  9D2C
-1688  9D2C 21 4B 96     	ld hl,Numero_parcial_de_entidades
-1689  9D2F 86           	add (hl)
-1690  9D30
-1691  9D30              ; ----------------------------------
-1692  9D30
-1693  9D30 C4 16 A8     	call nz, Num_de_entidades_a_decimal								; Actualizamos la representación BCD de (Numero_de_entidades) + (Numero_parcial_de_entidades).
-1694  9D33
-1695  9D33              ; Restauramos una nueva entidad de la caja "Master" correspondiente.
-1696  9D33              ; IX apunta al 1er .db de la entidad eliminada.
-1697  9D33
-1698  9D33 2A 9C 96     	ld hl,(Puntero_de_entidades)
-1699  9D36 7E           	ld a,(hl) 												; Clase de la siguiente entidad que hay que reponer en la caja.
-1700  9D37
-1701  9D37 23           	inc hl
-1702  9D38
-1703  9D38 22 9C 96     	ld (Puntero_de_entidades),hl
-1704  9D3B
-1705  9D3B CD 73 A6     	call Obtiene_datos_de_Caja_Master						; HL apunta al 1er .db, (Tipo) de la "Caja Master" correspondiente al (Tipo) de entidad.
-1706  9D3E
-1707  9D3E DD E5        	push ix
-1708  9D40 D1           	pop de
-1709  9D41
-1710  9D41 01 0C 00     	ld bc,12
-1711  9D44 ED B0        	ldir
-1712  9D46
-1713  9D46              ; Generamos (Puntero_de_impresion) y coordenadas de la nueva entidad restaurada.
-1714  9D46
-1715  9D46 CD 37 9B     	call Take_movement
-1716  9D49 CD 2F AB     	call Decodifica_Puntero_de_impresion
-1717  9D4C
-1718  9D4C DD 6E 04     	ld l,(ix+4)
-1719  9D4F 2C           	inc l
-1720  9D50 DD 66 05     	ld h,(ix+5)												; (Puntero_de_impresion) en HL.
-1721  9D53
-1722  9D53 CD 13 AB     	call Genera_coordenadas
-1723  9D56
-1724  9D56 ED 4B 18 96  	ld bc,(Coordenada_X)
-1725  9D5A
-1726  9D5A DD 71 0C     	ld (ix+12),c
-1727  9D5D DD 70 0D     	ld (ix+13),b												; (Coordenada_X) y (Coordenada_Y) en caja de entidad.
-1728  9D60
-1729  9D60 AF           	xor a
-1730  9D61 3C           	inc a 													; Necesario NZ a la salida de la subrutina.
-1731  9D62
-1732  9D62 C9           	ret
-1733  9D63
-1734  9D63              ; Decrementa (Numero_parcial_de_entidades) y (Entidades_en_curso).
-1735  9D63
-1736  9D63 21 4B 96     2 ld hl,Numero_parcial_de_entidades
-1737  9D66 35           	dec (hl)
-1738  9D67
-1739  9D67 7E           	ld a,(hl)
-1740  9D68 CD 16 A8     	call Num_de_entidades_a_decimal									; Actualizamos la representación BCD de (Numero_de_entidades) + (Numero_parcial_de_entidades).
-1741  9D6B
-1742  9D6B 23           	inc hl
-1743  9D6C 35           	dec (hl)
-1744  9D6D
-1745  9D6D CD D1 9B     	call Limpia_caja_de_entidades
-1746  9D70 C3 DB 9C     	jp Borra_entidad_colisionada
-1747  9D73
-1748  9D73 23           1 inc hl
-1749  9D74 23           	inc hl
-1750  9D75
-1751  9D75 DD 75 06     	ld (ix+6),l
-1752  9D78 DD 74 07     	ld (ix+7),h												; (Puntero_de_almacen_de_mov_masticados) a la siguiente explosión.
-1753  9D7B
-1754  9D7B C3 DB 9C     	jp Borra_entidad_colisionada
-1755  9D7E
-1756  9D7E              ; ----- ----- ----- ----- -----
-1757  9D7E              ;
-1758  9D7E              ;	14/9/26
-1759  9D7E
-1760  9D7E              calcula_CColumnass_Explosion_entidad:
-1761  9D7E
-1762  9D7E 7D           	ld a,l
-1763  9D7F E6 1F        	and $1f
-1764  9D81 28 18        	jr z,Aparece_izquierda
-1765  9D83
-1766  9D83 08           	ex af,af
-1767  9D84
-1768  9D84 3E 03        	ld a,3
-1769  9D86 32 2A 96     	ld (Columnas),a
-1770  9D89
-1771  9D89 08           	ex af,af
-1772  9D8A
-1773  9D8A FE 1E        	cp $1e
-1774  9D8C D8           	ret c
-1775  9D8D
-1776  9D8D 28 06        	jr z,Dos_columnas_derecha
-1777  9D8F
-1778  9D8F              Aparece_derecha:
-1779  9D8F
-1780  9D8F 3E 01        	ld a,1
-1781  9D91 32 2A 96     	ld (Columnas),a
-1782  9D94
-1783  9D94 C9           	ret
-1784  9D95
-1785  9D95              Dos_columnas_derecha:
-1786  9D95
-1787  9D95 3E 02        	ld a,2
-1788  9D97 32 2A 96     	ld (Columnas),a
-1789  9D9A
-1790  9D9A C9           	ret
-1791  9D9B
-1792  9D9B              Aparece_izquierda:
-1793  9D9B
-1794  9D9B 3C           	inc a
-1795  9D9C 3C           	inc a
-1796  9D9D 32 2A 96     	ld (Columnas),a
-1797  9DA0
-1798  9DA0 1C           	inc e
-1799  9DA1
-1800  9DA1 C9           	ret
-1801  9DA2
-1802  9DA2              ; ----- ----- ----- ----- ----- ----- ----- ----- ----- ----- ----- ----- ----- -----
-1803  9DA2              ;
-1804  9DA2              ;	24/07/25
-1805  9DA2              ;
-1806  9DA2
-1807  9DA2              Genera_explosion_Amadeus:
-1808  9DA2
-1809  9DA2              ;	Autoriza sonido de explosión.
-1810  9DA2
-1811  9DA2 CD 11 C2     	call Init_Burst_sound	; v2. Ok.
-1812  9DA5
-1813  9DA5 21 8F 96     	ld hl,Clock_explosion_Amadeus
-1814  9DA8 35           	dec (hl)
-1815  9DA9 28 26        	jr z,Siguiente_frame_explosion_Amadeus					; Gestionamos la siguiente entidad.
-1816  9DAB
-1817  9DAB              Borra_Amadeus_impactado
-1818  9DAB
-1819  9DAB 3A 17 96     	ld a,(Columns)
-1820  9DAE A7           	and a
-1821  9DAF
-1822  9DAF 20 05        	jr nz,3F
-1823  9DB1
-1824  9DB1 3E 46        	ld a,%01000110 											; Amarillo.
-1825  9DB3 32 F9 91     	ld (Attr_Amadeus),a
-1826  9DB6
-1827  9DB6 CD E2 99     3 call Change_Amadeus
-1828  9DB9 CD C1 AB     	call Cargamos_registros_con_explosion_Amadeus
-1829  9DBC
-1830  9DBC              ;	Situación actual:
-1831  9DBC              ;
-1832  9DBC              ;	DE y HL contienen (Puntero_objeto) de la explosión de Amadeus.
-1833  9DBC              ;	IX contiene el (Puntero_de_impresión) de la nave.
-1834  9DBC
-1835  9DBC              ;	Detecta si Amadeus esta pegado al extremo derecho de la pantalla.
-1836  9DBC              ;	IX contiene (Puntero_de_impresion) de Amadeus.
-1837  9DBC
-1838  9DBC DD 7D        	ld a,ixl
-1839  9DBE E6 1F        	and $1f
-1840  9DC0 FE 1E        	cp $1e
-1841  9DC2 20 02        	jr nz,2F
-1842  9DC4
-1843  9DC4              ;	La explosión de Amadeus ocupa tres columnas por lo que corregiremos su (Puntero_de_impresion) para_
-1844  9DC4              ;	_que no aparezca parte de la explosión en la 1ª columna de pantalla.
-1845  9DC4
-1846  9DC4 DD 2D        	dec ixl 												; ($1d).
-1847  9DC6
-1848  9DC6 CD 56 AB     2 call Genera_datos_de_impresion_Amadeus
-1849  9DC9
-1850  9DC9 21 7B 96     	ld hl,Ctrl_3
-1851  9DCC CB EE        	set 5,(hl)												; Indicamos que hay movimiento, (se modifica el Sprite debido a la explosión).
-1852  9DCE
-1853  9DCE AF           	xor a
-1854  9DCF 3C           	inc a 													; Necesario NZ a la salida de la subrutina.
-1855  9DD0
-1856  9DD0 C9           	ret
-1857  9DD1
-1858  9DD1              Siguiente_frame_explosion_Amadeus
-1859  9DD1
-1860  9DD1 36 05        	ld (hl),5 												; Inicializamos (Clock_explosion_Amadeus), (velocidad de la explosión).
-1861  9DD3
-1862  9DD3 3E 42        	ld a,%01000010  										; Rojo.
-1863  9DD5 32 F9 91     	ld (Attr_Amadeus),a
-1864  9DD8
-1865  9DD8 3A 17 96     	ld a,(Columns)
-1866  9DDB EE 01        	xor 1
-1867  9DDD 32 17 96     	ld (Columns),a
-1868  9DE0
-1869  9DE0              ; Avanza Frame de explosión.
-1870  9DE0
-1871  9DE0 2A F4 91     	ld hl,(Pamm_Amadeus)
-1872  9DE3 01 64 8F     	ld bc,Indice_Explosion_Amadeus+4
-1873  9DE6
-1874  9DE6 79           	ld a,c
-1875  9DE7 95           	sub l
-1876  9DE8 20 20        	jr nz,1F
-1877  9DEA
-1878  9DEA              ; Fín de Amadeus !!!!!!!!!!!!!
-1879  9DEA              ; Activamos el FLAG de Amadeus destruido, ( bit_6 Ctrl_3 ).
-1880  9DEA
-1881  9DEA AF           	xor a
-1882  9DEB 32 F1 91     	ld (Impacto_Amadeus),a
-1883  9DEE
-1884  9DEE 21 7B 96     	ld hl,Ctrl_3
-1885  9DF1 CB F6        	set 6,(hl)												; Indica que Amadeus ha sido destruido. Ya se imprimió en pantalla la última explosión.
-1886  9DF3
-1887  9DF3 21 7C 96     	ld hl,Ctrl_4
-1888  9DF6 CB F6        	set 6,(hl)												; Indica al reloj que ha de borrar una vida de la pantalla.
-1889  9DF8
-1890  9DF8              ;	Evitamos que la rutina [Pintando_Amadeus] llame a la rutina de pintado, [Pinta_sprites] y vuelva a pintar la última explosión.
-1891  9DF8              ;	Hace que la rutina [Pintando_Amadeus] interprete que (Album_de_pintado_Amadeus) está vacío.
-1892  9DF8
-1893  9DF8 AF           	xor a
-1894  9DF9
-1895  9DF9 2A 5D 96     	ld hl,(Album_de_borrado_Amadeus)
-1896  9DFC 77           	ld (hl),a
-1897  9DFD
-1898  9DFD 23           	inc hl
-1899  9DFE
-1900  9DFE 77           	ld (hl),a
-1901  9DFF
-1902  9DFF CD E2 99     	call Change_Amadeus
-1903  9E02
-1904  9E02 21 7B 96     	ld hl,Ctrl_3
-1905  9E05 CB EE        	set 5,(hl)												; Indicamos que hay movimiento, (se modifica el Sprite debido a la explosión).
-1906  9E07
-1907  9E07 AF           	xor a
-1908  9E08 3C           	inc a
-1909  9E09
-1910  9E09 C9           	ret
-1911  9E0A
-1912  9E0A 23           1 inc hl
-1913  9E0B 23           	inc hl
-1914  9E0C
-1915  9E0C 22 F4 91     	ld (Pamm_Amadeus),hl
-1916  9E0F 18 9A        	jr Borra_Amadeus_impactado
-1917  9E11
-1918  9E11              ; ---------------------------------------------------------------
-1919  9E11              ;
-1920  9E11              ;	29/06/26
-1921  9E11              ;
-1922  9E11              ;	Decrementa el valor de (Max_time_to_appear_entities) en (Decrease_top_time_entities) unidades.
-1923  9E11              ;	(Max_time_to_appear_entities) nunca será mayor que (Min_time_to_appear_entities).
-1924  9E11
-1925  9E11              Decrementa_techo:
-1926  9E11
-1927  9E11 21 B2 96     	ld hl, Max_time_to_appear_entities
-1928  9E14 7E           	ld a,(hl)
-1929  9E15
-1930  9E15 23           	inc hl
-1931  9E16
-1932  9E16 96           	sub (hl)
-1933  9E17
-1934  9E17 CC 17 9E     	call z,$
-1935  9E1A DC 1A 9E     	call c,$
-1936  9E1D
-1937  9E1D              ;	New TOP-time in A.
-1938  9E1D
-1939  9E1D 23           	inc hl
-1940  9E1E
-1941  9E1E BE           	cp (hl)
-1942  9E1F
-1943  9E1F 30 01        	jr nc,1F
-1944  9E21
-1945  9E21              ;	Si estamos por debajo del valor mínimo corregimos:
-1946  9E21
-1947  9E21 7E           	ld a,(hl)
-1948  9E22
-1949  9E22 2B           1 dec hl
-1950  9E23 2B           	dec hl
-1951  9E24
-1952  9E24 77           	ld (hl),a
-1953  9E25
-1954  9E25 C9           	ret
-1955  9E26
-1956  9E26              ; ------------------------------
-1957  9E26              ;
-1958  9E26              ;	24/6/26
-1959  9E26              ;
-1960  9E26              ;	INPUTS: IX apunta al prumer .db (Clase) de la caja de entidades.
-1961  9E26
-1962  9E26              Incrementa_Score:
-1963  9E26
-1964  9E26 DD 7E 01     	ld a,(ix+1)
-1965  9E29 47           	ld b,a 									; (Tipo) de entidad en B. BadSat, Badplate, ...
-1966  9E2A
-1967  9E2A 21 BC 88     	ld hl,Tabla_de_puntuacion -1
-1968  9E2D 23           1 inc hl
-1969  9E2E 10 FD        	djnz 1B
-1970  9E30
-1971  9E30 4E           	ld c,(hl) 								; C contiene la puntuación BASE.
-1972  9E31
-1973  9E31              ;											; Tabla_de_puntuacion base, (1er tercio de pantalla).
-1974  9E31
-1975  9E31              ;											; db 20 ..... $14 Tipo BadSat
-1976  9E31              ;          									; db 30 ..... $1e Tipo Badplate
-1977  9E31              ;     										; db 40 .....
-1978  9E31              ;          	                                ; db 50 .....
-1979  9E31              ;                                           ; db 60 .....
-1980  9E31
-1981  9E31 DD 6E 04     	ld l,(ix+4)
-1982  9E34 DD 66 05     	ld h,(ix+5) 							; Carga HL con el (Puntero_de_impresion) de esta entidad para calcular en que tercio de la pantalla se encuentra.
-1983  9E37
-1984  9E37 CD C7 9E     	call calcula_tercio
-1985  9E3A 28 08        	jr z,vel                                ; Puntuación BASE en el 1er tercio de pantalla.
-1986  9E3C
-1987  9E3C 0D           	dec c
-1988  9E3D 0D           	dec c
-1989  9E3E 0D           	dec c
-1990  9E3F
-1991  9E3F 3D           	dec a
-1992  9E40 28 02        	jr z,vel 								; (Puntuación Base)-3 en el 2º tercio.
-1993  9E42
-1994  9E42 0D           	dec c
-1995  9E43 0D           	dec c 									; (Puntuación Base)-5 en el 3er tercio.
-1996  9E44
-1997  9E44              vel
-1998  9E44
-1999  9E44 DD 7E 0A     	ld a,(ix+10)
-2000  9E47
-2001  9E47 81           	add c
-2002  9E48 4F           	ld c,a 									; A la puntuación le sumamos el perfil de velocidad.
-2003  9E49
-2004  9E49              suma
-2005  9E49
-2006  9E49 A7           	and a
-2007  9E4A 2A C7 96     	ld hl,(Score_hex)
-2008  9E4D ED 4A        	adc hl,bc
-2009  9E4F
-2010  9E4F 22 C7 96     	ld (Score_hex),hl
-2011  9E52
-2012  9E52 C9           	ret
-2013  9E53
-2014  9E53              ; ------------------------------------------------------------------------
-2015  9E53              ;
-2016  9E53              ;	08/04/26
-2017  9E53              ;
-2018  9E53              ;	Inizializa el siguiente nivel.
-2019  9E53
-2020  9E53              Next_level:
-2021  9E53
-2022  9E53 F3           	di
-2023  9E54
-2024  9E54              ;	Eliminamos el disparo de Amadeus y su sonido.
-2025  9E54
-2026  9E54 AF               xor a
-2027  9E55
-2028  9E55 06 04            ld b,4
-2029  9E57 21 7A 91         ld hl,Disparo_Amad
-2030  9E5A
-2031  9E5A 77           1 ld (hl),a
-2032  9E5B 23               inc hl
-2033  9E5C 10 FC            djnz 1B
-2034  9E5E
-2035  9E5E 21 00 00     	ld hl,0
-2036  9E61 22 AB 96     	ld (Shot_sound),hl
-2037  9E64
-2038  9E64 CD F2 99     	call Change_Disparos							; Intercambiamos los álbumes de disparos.
-2039  9E67 CD C6 B0         call Pinta_disparos_Amadeus
-2040  9E6A CD F2 99     	call Change_Disparos							; Intercambiamos los álbumes de disparos.
-2041  9E6D
-2042  9E6D CD A8 C0     	call Done_melody	; v2. Ok.
-2043  9E70
-2044  9E70 01 FF 05     	ld bc,$05ff
-2045  9E73 CD B5 9B         call DELAY
-2046  9E76
-2047  9E76 21 7C 96     	ld hl,Ctrl_4
-2048  9E79 CB AE        	res 5,(hl)
-2049  9E7B
-2050  9E7B CD DF C5     	call Clean_DONE   								;	Inicializa FLAF: (Nivel superado) y limpia el mensaje DONE.
-2051  9E7E
-2052  9E7E CD 9B A9     	call Replace_Amadeus_attr_zone 					;	Repone los atributos de las 2 últimas líneas de pantalla para que la entrada de Amadeus del siguiente nivel sea azul.
-2053  9E81
-2054  9E81 CD 84 A3     	call Clean_boxes_and_albums
-2055  9E84
-2056  9E84 CD F2 A2     	call Inicializa_Variables_DRAW
-2057  9E87
-2058  9E87 CD C0 A2     	call Actualiza_punteros_de_Nivel
-2059  9E8A
-2060  9E8A C3 44 97     	jp Init_level
-2061  9E8D
-2062  9E8D              ;	-----------------------------------------------------------------------------------------
-2063  9E8D
-2064  9E8D              ;	Rutinas consecutivas, no hay bytes libres entre ellas.
-2065  9E8D
-2066  9E8D              	include "Generic_functions.asm"
+  16  96FF              	include "Main_routines.asm"
+# file opened: Main_routines.asm
+   1+ 96FF              ; 	------------------------------------------------------------------------
+   2+ 96FF              ; 	------------------------------------------------------------------------
+   3+ 96FF              ; 	------------------------------------------------------------------------
+   4+ 96FF
+   5+ 96FF              ; 	----- ----- ----- ----- ----- ----- ----- ----- -----
+   6+ 96FF              ;
+   7+ 96FF              ;	24/07/24
+   8+ 96FF
+   9+ 96FF              Reinicia_Amadeus:
+  10+ 96FF
+  11+ 96FF              ;	Reinicia posición y estado.
+  12+ 96FF
+  13+ 96FF 21 DE 50     	ld hl,$50de
+  14+ 9702 22 F2 91     	ld (p.imp.amadeus),hl									; Inicializa el puntero de impresión.
+  15+ 9705 21 F0 C8     	ld hl,Almacen_de_movimientos_masticados_Amadeus + $f0
+  16+ 9708 22 F4 91     	ld (Pamm_Amadeus),hl									; Inicializa el puntero de almacén de movimientos masticados.
+  17+ 970B 21 3D 00     	ld hl,$003d
+  18+ 970E 22 F6 91     	ld (Comm_Amadeus),hl									; Inicializa el contador de movimientos masticados.
+  19+ 9711 3E 45        	ld a,%01000101
+  20+ 9713 32 F9 91     	ld (Attr_Amadeus),a 									; Tras la explosión volvemos a ser azules.
+  21+ 9716
+  22+ 9716              ;	limpiamos el álbum de borrado.
+  23+ 9716
+  24+ 9716 2A 5D 96     	ld hl,(Album_de_borrado_Amadeus)
+  25+ 9719
+  26+ 9719 AF           	xor a
+  27+ 971A 77           	ld (hl),a
+  28+ 971B 23           	inc hl
+  29+ 971C 77           	ld (hl),a
+  30+ 971D
+  31+ 971D              ; 	Restauramos el FLAG: Amadeus vivo.
+  32+ 971D
+  33+ 971D 21 7B 96     	ld hl,Ctrl_3
+  34+ 9720 CB B6        	res 6,(hl)
+  35+ 9722
+  36+ 9722 CD 56 AB     	call Genera_datos_de_impresion_Amadeus
+  37+ 9725
+  38+ 9725              ;	Reinicia temporizaciones.
+  39+ 9725
+  40+ 9725 CD 68 99     	call Inicia_Shield
+  41+ 9728
+  42+ 9728 3E 5A        	ld a,90
+  43+ 972A 32 A4 96     	ld (Shield),a 											; Hemos iniciado SHIELD, inicializamos el temporizador SHIELD.
+  44+ 972D
+  45+ 972D 3E 64        	ld a,100
+  46+ 972F 32 90 96     	ld (Temp_new_live),a
+  47+ 9732
+  48+ 9732              ;	Fuerza la impresión de la nave en el siguiente frame.
+  49+ 9732
+  50+ 9732 21 7B 96     	ld hl,Ctrl_3
+  51+ 9735 CB EE        	set 5,(hl)
+  52+ 9737
+  53+ 9737 C9           	ret
+  54+ 9738
+  55+ 9738              ; --------------------------------------------------------------------------------------------------------------
+  56+ 9738              ;
+  57+ 9738              ;	13/9/26
+  58+ 9738
+  59+ 9738              Ajusta_velocidad_entidad:
+  60+ 9738
+  61+ 9738 DD 7E 0A     	ld a,(ix+10)											; ld a,(Velocidad)
+  62+ 973B A7           	and a
+  63+ 973C C8           	ret z 													; En la 1ª vuelta (Contador_de_vueltas) será "1" o "2", dependiendo de si queremos_
+  64+ 973D              	;									  					_ una o dos vueltas "lentas" iniciales. En ambos casos, (Velocidad)="0", pues:
+  65+ 973D              	;									  					_ (Velocidad)=(Contador_de_vueltas)/4.
+  66+ 973D
+  67+ 973D
+  68+ 973D              ; Incrementa (Contador_de_vueltas)x2.
+  69+ 973D              ; (Velocidad) de la entidad será: (Contador_de_vueltas)/4.
+  70+ 973D
+  71+ 973D              ;	1ª vuelta: (Contador_de_vueltas)="$02" --- (Velocidad)="0".
+  72+ 973D              ;	2ª vuelta: 	""	""	""	""	""  ="$04" ---   ""	 ""	  ="1".
+  73+ 973D              ;	3ª vuelta: 	""	""	""	""	""  ="$08" ---   ""	 ""	  ="2".
+  74+ 973D              ;	4ª vuelta: 	""	""	""	""	""  ="$10" ---   ""	 ""	  ="4".
+  75+ 973D              ;	5ª vuelta: 	""	""	""	""	""  ="$20" ---   ""	 ""	  ="8".
+  76+ 973D
+  77+ 973D CB 27        	sla a 													; Multiplica x2 (Velocidad) en cada FRAME.
+  78+ 973F DD 77 0A     	ld (ix+10),a											; ld (Velocidad),a
+  79+ 9742 E6 10        	and $10
+  80+ 9744 C8           	ret z
+  81+ 9745
+  82+ 9745
+  83+ 9745              ; Restaura (Velocidad) a razón del nº de vueltas. Se ha superado (Velocidad)x8.
+  84+ 9745
+  85+ 9745              ;	Decrementa (Contador_de_mov_masticados), (SI SU CONTENIDO NO ES "0").
+  86+ 9745
+  87+ 9745 DD 6E 08     	ld l,(ix+8)
+  88+ 9748 DD 66 09     	ld h,(ix+9)
+  89+ 974B
+  90+ 974B 7C           	ld a,h
+  91+ 974C A7           	and a
+  92+ 974D 20 03        	jr nz,1F
+  93+ 974F
+  94+ 974F 2C           	inc l
+  95+ 9750 2D           	dec l
+  96+ 9751
+  97+ 9751 C8           	ret z													; RET. Hay que REINICIAR LA ENTIDAD. (Contador_de_mov_masticados) = "0".
+  98+ 9752
+  99+ 9752 2B           1 dec hl
+ 100+ 9753
+ 101+ 9753 DD 75 08     	ld (ix+8),l
+ 102+ 9756 DD 74 09     	ld (ix+9),h
+ 103+ 9759
+ 104+ 9759 DD 7E 02     	ld a,(ix+2)												; ld a,(Contador_de_vueltas)
+ 105+ 975C CB 2F        	sra a
+ 106+ 975E CB 2F        	sra a
+ 107+ 9760 DD 77 0A     	ld (ix+10),a
+ 108+ 9763
+ 109+ 9763 DD 6E 06     	ld l,(ix+6)
+ 110+ 9766 DD 66 07     	ld h,(ix+7)												; HL contiene (Puntero_de_almacen_de_mov_masticados)
+ 111+ 9769
+ 112+ 9769 23           	inc hl
+ 113+ 976A 23           	inc hl
+ 114+ 976B 23           	inc hl
+ 115+ 976C 23           	inc hl
+ 116+ 976D
+ 117+ 976D DD 75 06     	ld (ix+6),l
+ 118+ 9770 DD 74 07     	ld (ix+7),h												; (Puntero_de_almacen_de_mov_masticados) actualizado.
+ 119+ 9773
+ 120+ 9773 C9           	ret
+ 121+ 9774
+ 122+ 9774              ; --------------------------------------------------------------------------------------------------------------
+ 123+ 9774              ;
+ 124+ 9774              ;	25/08/24
+ 125+ 9774
+ 126+ 9774              Change:
+ 127+ 9774
+ 128+ 9774 3A 72 96     	ld a,(Switch)
+ 129+ 9777 EE 01        	xor 1
+ 130+ 9779 32 72 96     	ld (Switch),a
+ 131+ 977C
+ 132+ 977C 2A 55 96     	ld hl,(Album_de_pintado)
+ 133+ 977F ED 5B 59 96  	ld de,(Album_de_borrado)
+ 134+ 9783
+ 135+ 9783 EB           	ex de,hl
+ 136+ 9784
+ 137+ 9784 22 55 96     	ld (Album_de_pintado),hl
+ 138+ 9787 22 57 96     	ld (Scanlines_album_SP),hl
+ 139+ 978A ED 53 59 96  	ld (Album_de_borrado),de
+ 140+ 978E
+ 141+ 978E C9           	ret
+ 142+ 978F
+ 143+ 978F              Change_Amadeus:
+ 144+ 978F
+ 145+ 978F 2A 5B 96     	ld hl,(Album_de_pintado_Amadeus)
+ 146+ 9792 ED 5B 5D 96  	ld de,(Album_de_borrado_Amadeus)
+ 147+ 9796
+ 148+ 9796 EB           	ex de,hl
+ 149+ 9797
+ 150+ 9797 22 5B 96     	ld (Album_de_pintado_Amadeus),hl
+ 151+ 979A ED 53 5D 96  	ld (Album_de_borrado_Amadeus),de
+ 152+ 979E
+ 153+ 979E C9           	ret
+ 154+ 979F
+ 155+ 979F              Change_Disparos:
+ 156+ 979F
+ 157+ 979F              ; Álbumes de Amadeus.
+ 158+ 979F
+ 159+ 979F 2A 5F 96     1 ld hl,(Album_de_pintado_disparos_Amadeus)
+ 160+ 97A2 ED 5B 61 96  	ld de,(Album_de_borrado_disparos_Amadeus)
+ 161+ 97A6
+ 162+ 97A6 EB           	ex de,hl
+ 163+ 97A7
+ 164+ 97A7 22 5F 96     	ld (Album_de_pintado_disparos_Amadeus),hl
+ 165+ 97AA ED 53 61 96  	ld (Album_de_borrado_disparos_Amadeus),de
+ 166+ 97AE
+ 167+ 97AE CD 55 BE     	call Limpia_album_de_pintado_disparos_Amadeus
+ 168+ 97B1
+ 169+ 97B1              ; Álbumes de entidades.
+ 170+ 97B1
+ 171+ 97B1 2A 63 96     	ld hl,(Album_de_pintado_disparos_Entidades)
+ 172+ 97B4 ED 5B 67 96  	ld de,(Album_de_borrado_disparos_Entidades)
+ 173+ 97B8
+ 174+ 97B8 EB           	ex de,hl
+ 175+ 97B9
+ 176+ 97B9 22 63 96     	ld (Album_de_pintado_disparos_Entidades),hl
+ 177+ 97BC ED 53 67 96  	ld (Album_de_borrado_disparos_Entidades),de
+ 178+ 97C0 22 65 96     	ld (Nivel_scan_disparos_album_de_pintado),hl
+ 179+ 97C3
+ 180+ 97C3 3A 69 96     	ld a,(Num_de_bytes_album_de_disparos)
+ 181+ 97C6 32 6A 96     	ld (Num_de_bytes_album_de_disparos_borrado),a
+ 182+ 97C9
+ 183+ 97C9 C9           	ret
+ 184+ 97CA
+ 185+ 97CA              ; ------------------------------------
+ 186+ 97CA              ;
+ 187+ 97CA              ; 	3/7/26
+ 188+ 97CA              ;
+ 189+ 97CA              ;	INPUTS: A contiene un nº aleatorio comprendido entre ($00 y $ff).
+ 190+ 97CA              ;
+ 191+ 97CA              ;			La rutina sumará este valor a (FRAMES) siendo este nuevo valor el tiempo que tardará en aparecer una nueva entidad, (Clock_next_entity).
+ 192+ 97CA              ;
+ 193+ 97CA              ;			Antes de sumar el valor de (A) a (FRAMES), la rutina "filtra" esa cantidad manteniéndola entre 2 valores:
+ 194+ 97CA              ;			(Max_time_to_appear_entities) ... Valor máximo de tiempo. (A) no podrá superar nunca este valor.
+ 195+ 97CA              ;			(Min_time_to_appear_entities) ... Valor mínimo. (A) no podrá tener un valor más bajo que este.
+ 196+ 97CA              ;
+ 197+ 97CA              ;			Nota: Se puede dar el caso de que (Max_time_to_appear_entities) y (Min_time_to_appear_entities) contengan el mismo valor debido a que_
+ 198+ 97CA              ;				  _la rutina [Decrementa_techo] irá decrementando el valor de (Max_time_to_appear_entities) un nº de unidades definido por:
+ 199+ 97CA              ;				  _(Decrease_top_time_entities) cada vez que eliminamos a una entidad. De esta manera iremos aumentando la dificultad del nivel a_
+ 200+ 97CA              ;				  _medida que transcurre el tiempo.
+ 201+ 97CA              ;
+ 202+ 97CA              ;	OUTPUT: Define (Clock_next_entity).
+ 203+ 97CA
+ 204+ 97CA              Define_Clock_next_entity:
+ 205+ 97CA
+ 206+ 97CA 21 B2 96     	ld hl,Max_time_to_appear_entities
+ 207+ 97CD BE           	cp (hl)
+ 208+ 97CE
+ 209+ 97CE 4F           	ld c,a 												; Nº aleatorio ($00 - $ff) en A.
+ 210+ 97CF
+ 211+ 97CF 38 03        	jr c,1F
+ 212+ 97D1
+ 213+ 97D1              ;	Por encima o igual que (Max_time_to_appear_entities).
+ 214+ 97D1
+ 215+ 97D1 4E           	ld c,(hl)
+ 216+ 97D2 18 06        	jr 2F
+ 217+ 97D4
+ 218+ 97D4              ;	El nº aleatorio no supera el valor de (Max_time_to_appear_entities).
+ 219+ 97D4              ;	Por debajo del mínimo?, (Min_time_to_appear_entities)??.
+ 220+ 97D4
+ 221+ 97D4 23           1 inc hl
+ 222+ 97D5 23           	inc hl
+ 223+ 97D6
+ 224+ 97D6 BE           	cp (hl)
+ 225+ 97D7
+ 226+ 97D7 30 01        	jr nc,2F
+ 227+ 97D9
+ 228+ 97D9              ;	Por DEBAJO de (Min_time_to_appear_entities).
+ 229+ 97D9
+ 230+ 97D9 4E           	ld c,(hl)
+ 231+ 97DA
+ 232+ 97DA 3A 78 5C     2 ld a,(FRAMES)
+ 233+ 97DD 81           	add c
+ 234+ 97DE 32 94 96     	ld (Clock_next_entity),a
+ 235+ 97E1
+ 236+ 97E1 C9           	ret
+ 237+ 97E2
+ 238+ 97E2              ; ------------------------------------
+ 239+ 97E2              ;
+ 240+ 97E2              ; 	13/9/26
+ 241+ 97E2
+ 242+ 97E2              Borra_diferencia:
+ 243+ 97E2
+ 244+ 97E2 ED 4B 57 96  	ld bc,(Scanlines_album_SP)
+ 245+ 97E6
+ 246+ 97E6 3A 72 96     	ld a,(Switch)
+ 247+ 97E9 A7           	and a
+ 248+ 97EA 28 08        	jr z,2F
+ 249+ 97EC
+ 250+ 97EC 2A 70 96     	ld hl,(Techo_Scanlines_album_2)
+ 251+ 97EF 11 70 96     	ld de,Techo_Scanlines_album_2
+ 252+ 97F2 18 06        	jr 3F
+ 253+ 97F4
+ 254+ 97F4 2A 6E 96     2 ld hl,(Techo_Scanlines_album)
+ 255+ 97F7 11 6E 96     	ld de,Techo_Scanlines_album
+ 256+ 97FA
+ 257+ 97FA              ; Diferencia.
+ 258+ 97FA
+ 259+ 97FA ED 42        3 sbc hl,bc
+ 260+ 97FC
+ 261+ 97FC C8           	ret z
+ 262+ 97FD D8           	ret c
+ 263+ 97FE
+ 264+ 97FE              ; Nuevo techo, (más bajo que el anterior).
+ 265+ 97FE              ; Fijamos nuevo techo y borramos bytes sobrantes.
+ 266+ 97FE
+ 267+ 97FE EB           	ex de,hl
+ 268+ 97FF
+ 269+ 97FF 71           	ld (hl),c
+ 270+ 9800 23           	inc hl
+ 271+ 9801 70           	ld (hl),b
+ 272+ 9802
+ 273+ 9802 AF           	xor a
+ 274+ 9803 43           	ld b,e
+ 275+ 9804
+ 276+ 9804 2A 57 96     	ld hl,(Scanlines_album_SP)
+ 277+ 9807
+ 278+ 9807 77           1 ld (hl),a
+ 279+ 9808 23           	inc hl
+ 280+ 9809 10 FC        	djnz 1B
+ 281+ 980B
+ 282+ 980B              ; Indicamos que tenemos nuevo techo más bajo con el FLAG:
+ 283+ 980B
+ 284+ 980B 21 7B 96     	ld hl,Ctrl_3
+ 285+ 980E CB DE        	set 3,(hl)
+ 286+ 9810
+ 287+ 9810 C9           	ret
+ 288+ 9811
+ 289+ 9811              ; --------------------------------------------------------------------------------------------------------------
+ 290+ 9811              ;
+ 291+ 9811              ;	13/9/26
+ 292+ 9811              ;
+ 293+ 9811              ;	INPUT: IX apunta al 1er .db (Tipo) de la entidad, (caja de entidades correspondiente).
+ 294+ 9811              ;
+ 295+ 9811              ;	Estructura de cada línea en la (Tabla_de_pintado):
+ 296+ 9811              ;
+ 297+ 9811              ;	(Columna_Y), (Attr), (Columnas) y .defw (Album_de_pintado).
+ 298+ 9811              ;	.db, .db, .db, .defw
+ 299+ 9811
+ 300+ 9811              Entidad_a_Tabla_de_pintado:
+ 301+ 9811
+ 302+ 9811 21 2B 96     	ld hl,Sprite_completo
+ 303+ 9814 34           	inc (hl)		 										; (Sprite_completo) actúa ahora como contador de entidades imprimibles.
+ 304+ 9815              ;                                                           ; El nº de entidades almacenadas en la Tabla_de_pintado lo utilizara [Ordena_tabla_de_impresion] más adelante.
+ 305+ 9815
+ 306+ 9815 2A 75 96     	ld hl,(India_SP) 	 									; (India_SP) es el puntero que se mueve por la tabla de pintado.
+ 307+ 9818
+ 308+ 9818 DD 5E 0D     	ld e,(ix+13)
+ 309+ 981B DD 56 0B     	ld d,(ix+11)
+ 310+ 981E 3A 2A 96     	ld a,(Columnas)
+ 311+ 9821
+ 312+ 9821 73           	ld (hl),e        										; (Columna_Y).
+ 313+ 9822 23           	inc hl
+ 314+ 9823 72           	ld (hl),d 		 										; (Attr).
+ 315+ 9824 23           	inc hl
+ 316+ 9825 77           	ld (hl),a 		 										; (Columnas).
+ 317+ 9826 23           	inc hl
+ 318+ 9827
+ 319+ 9827 ED 5B 40 96  	ld de,(Repone_puntero_objeto)				 			; .defw (Album_de_pintado).
+ 320+ 982B
+ 321+ 982B 73           	ld (hl),e
+ 322+ 982C 23           	inc hl
+ 323+ 982D 72           	ld (hl),d
+ 324+ 982E 23           	inc hl 			 										; (Album_de_pintado).
+ 325+ 982F
+ 326+ 982F 22 75 96     	ld (India_SP),hl
+ 327+ 9832
+ 328+ 9832 C9           	ret
+ 329+ 9833
+ 330+ 9833              ; --------------------------------------------------------------------------------------------------------------
+ 331+ 9833              ;
+ 332+ 9833              ;	27/03/24
+ 333+ 9833              ;
+ 334+ 9833              ;	Limpia el `resto de la tabla de impresión? y sitúa el puntero de la tabla, (India_SP) al_
+ 335+ 9833              ;	_comienzo de la misma.
+ 336+ 9833
+ 337+ 9833
+ 338+ 9833              Inicializa_India_y_limpia_Tabla_de_impresion
+ 339+ 9833
+ 340+ 9833 2A 75 96     	ld hl,(India_SP)
+ 341+ 9836 01 4D 91     	ld bc,Tabla_de_borrado-1								; Bytes de (Tabla_de_pintado)-1.
+ 342+ 9839
+ 343+ 9839 79           	ld a,c
+ 344+ 983A 95           	sub l
+ 345+ 983B 28 06        	jr z,2F
+ 346+ 983D 47           	ld b,a													; Nº de bytes a limpiar de la tabla. Si la Tabla está completa, omitimos limpiar_
+ 347+ 983E              ;															; _ y pasamos a inicializar (India_SP).
+ 348+ 983E AF           	xor a
+ 349+ 983F
+ 350+ 983F 77           1 ld (hl),a
+ 351+ 9840 23           	inc hl
+ 352+ 9841 10 FC        	djnz 1B													; Limpia Tabla.
+ 353+ 9843
+ 354+ 9843 21 30 91     2 ld hl,Tabla_de_pintado									; Inicializa (India_SP).
+ 355+ 9846 22 75 96     	ld (India_SP),hl
+ 356+ 9849
+ 357+ 9849 C9           	ret
+ 358+ 984A
+ 359+ 984A              ; --------------------------------------------------------------------------------------------------------------
+ 360+ 984A              ;
+ 361+ 984A              ;	28/3/25
+ 362+ 984A
+ 363+ 984A              Ordena_tabla_de_pintado
+ 364+ 984A
+ 365+ 984A              ;	INPUT: HL está situado en el 1er byte de la Tabla de pintado.
+ 366+ 984A
+ 367+ 984A 3A 2B 96     	ld a,(Sprite_completo)
+ 368+ 984D FE 04        	cp 4
+ 369+ 984F D8           	ret c 													; < 4 entidades, no ordenamos la Tabla.
+ 370+ 9850
+ 371+ 9850 3D           	dec a
+ 372+ 9851 4F           	ld c,a 													; (Entidades_en_curso)-1 en C.
+ 373+ 9852 51           	ld d,c 													; Copia de respaldo.
+ 374+ 9853
+ 375+ 9853 7E           	ld a,(hl)												; Nº de Fila de la 1ª entidad, (1er byte de la tabla).
+ 376+ 9854 21 35 91     	ld hl,Tabla_de_pintado+5
+ 377+ 9857 46           	ld b,(hl) 												; Nº de Fila de la 2ª entidad a comparar.
+ 378+ 9858
+ 379+ 9858 22 77 96     	ld (India_2_SP),hl										; Apunta a la segunda entidad a comparar.
+ 380+ 985B
+ 381+ 985B              ; --- --- --- --- --- --- ---
+ 382+ 985B              ;
+ 383+ 985B              ;	Comparador.
+ 384+ 985B
+ 385+ 985B B8           1 cp b
+ 386+ 985C
+ 387+ 985C 38 08        	jr c, Avanza_India_2_SP
+ 388+ 985E 28 06        	jr z, Avanza_India_2_SP
+ 389+ 9860              ;
+ 390+ 9860              ; --- --- --- --- --- --- ---
+ 391+ 9860
+ 392+ 9860 CD 76 98     	call Trueque
+ 393+ 9863
+ 394+ 9863 18 01        	jr Avanza_India_2_SP
+ 395+ 9865
+ 396+ 9865 C9           	ret
+ 397+ 9866
+ 398+ 9866              Avanza_India_2_SP
+ 399+ 9866
+ 400+ 9866 0D           	dec c
+ 401+ 9867 CC 92 98     	call z,Avanza_punteros_indios
+ 402+ 986A C8           	ret z 													; Tabla_de_pintado ordenada !!!
+ 403+ 986B
+ 404+ 986B 23           	inc hl
+ 405+ 986C 23           	inc hl
+ 406+ 986D 23           	inc hl
+ 407+ 986E 23           	inc hl
+ 408+ 986F 23           	inc hl
+ 409+ 9870
+ 410+ 9870 46           	ld b,(hl)
+ 411+ 9871
+ 412+ 9871 22 77 96     	ld (India_2_SP),hl 										; Siguiente entidad en la Tabla.
+ 413+ 9874
+ 414+ 9874 18 E5        	jr 1B 													; Salta al comparador.
+ 415+ 9876
+ 416+ 9876              Trueque
+ 417+ 9876
+ 418+ 9876 D5           	push de 												; Preservo (Entidades_en_curso)-1.
+ 419+ 9877 E5           	push hl													; Preservo (India_2_SP).
+ 420+ 9878
+ 421+ 9878              ;	Intercambia (Fila).
+ 422+ 9878
+ 423+ 9878 ED 5B 75 96  	ld de,(India_SP)
+ 424+ 987C EB           	ex de,hl
+ 425+ 987D 70           	ld (hl),b
+ 426+ 987E 12           	ld (de),a												; Intercambio de Fila, (Coordenada_Y).
+ 427+ 987F
+ 428+ 987F CD AB 98     	call Intercambia_1_byte 								; Intercambio de Attrs.
+ 429+ 9882 CD AB 98     	call Intercambia_1_byte									; Intercambio de Columna.
+ 430+ 9885
+ 431+ 9885              ;	Intercambiamos (Scanlines_album) .defw
+ 432+ 9885
+ 433+ 9885 CD AB 98     	call Intercambia_1_byte									; low byte.
+ 434+ 9888 CD AB 98     	call Intercambia_1_byte									; high byte.
+ 435+ 988B
+ 436+ 988B              ; Volvemos a iniciar A. Vuelve a contener `el nuevo contenido, (Fila), de (India_SP).
+ 437+ 988B              ; Recuperamos (India_2_SP) en HL.
+ 438+ 988B
+ 439+ 988B 2A 75 96     	ld hl,(India_SP)
+ 440+ 988E 7E           	ld a,(hl)
+ 441+ 988F
+ 442+ 988F E1           	pop hl
+ 443+ 9890 D1           	pop de
+ 444+ 9891
+ 445+ 9891 C9           	ret
+ 446+ 9892
+ 447+ 9892              ; --------------------------------------------------------------------------------------------------------------
+ 448+ 9892
+ 449+ 9892              Avanza_punteros_indios
+ 450+ 9892
+ 451+ 9892 15           	dec d
+ 452+ 9893 28 0E        	jr z,Prepara_salida
+ 453+ 9895
+ 454+ 9895 4A           	ld c,d
+ 455+ 9896
+ 456+ 9896 2A 75 96     	ld hl,(India_SP)
+ 457+ 9899
+ 458+ 9899 23           	inc hl
+ 459+ 989A 23           	inc hl
+ 460+ 989B 23           	inc hl
+ 461+ 989C 23           	inc hl
+ 462+ 989D 23           	inc hl
+ 463+ 989E
+ 464+ 989E 7E           	ld a,(hl)
+ 465+ 989F 22 75 96     	ld (India_SP),hl
+ 466+ 98A2
+ 467+ 98A2 C9           	ret
+ 468+ 98A3
+ 469+ 98A3              Prepara_salida
+ 470+ 98A3
+ 471+ 98A3 21 30 91     	ld hl,Tabla_de_pintado
+ 472+ 98A6 22 75 96     	ld (India_SP),hl
+ 473+ 98A9 AF           	xor a
+ 474+ 98AA
+ 475+ 98AA C9           	ret
+ 476+ 98AB
+ 477+ 98AB              ;	----- ----- ----- ----- -----
+ 478+ 98AB
+ 479+ 98AB              Intercambia_1_byte
+ 480+ 98AB
+ 481+ 98AB 23           	inc hl
+ 482+ 98AC 13           	inc de
+ 483+ 98AD
+ 484+ 98AD 46           	ld b,(hl)
+ 485+ 98AE 1A           	ld a,(de)
+ 486+ 98AF EB           	ex de,hl
+ 487+ 98B0 70           	ld (hl),b
+ 488+ 98B1 12           	ld (de),a												; Byte de menor peso de las dos direcciones de memoria, ----- INTERCAMBIADAS -----.
+ 489+ 98B2
+ 490+ 98B2 C9           	ret
+ 491+ 98B3
+ 492+ 98B3              ; --------------------------------------------------------------------------------------------------------------
+ 493+ 98B3              ;
+ 494+ 98B3              ;	8/9/26
+ 495+ 98B3              ;
+ 496+ 98B3              ;	INPUTS: IX contiene (Puntero_de_impresion)
+ 497+ 98B3              ;			IY contiene (Puntero_objeto)
+ 498+ 98B3
+ 499+ 98B3              ;	El nibble alto del byte alto de una dirección de memoria de pantalla sólo utiliza los bits 6 y 4 para codificar dicha dirección:
+ 500+ 98B3              ;
+ 501+ 98B3              ;	$4xxx, $5xxx ........ %0100 xxxx xxxx xxxx, %0101 xxxx xxxx xxxx
+ 502+ 98B3              ;
+ 503+ 98B3              ;	Como los bits 7 y 5 quedan libres, los utilizaremos para codificar el n° de (Columnas) que podremos imprimir del sprite.
+ 504+ 98B3              ;
+ 505+ 98B3              ;	La rutina también posiciona (Puntero_objeto) una o dos columnas a la derecha cuando estamos apareciendo o desapareciendo por la parte_
+ 506+ 98B3              ;	_izquierda de la pantalla.
+ 507+ 98B3
+ 508+ 98B3
+ 509+ 98B3              Codifica_Puntero_de_impresion:
+ 510+ 98B3
+ 511+ 98B3 3A 2A 96     	ld a,(Columnas)
+ 512+ 98B6 3D           	dec a
+ 513+ 98B7 28 14        	jr z,Una_Columna
+ 514+ 98B9
+ 515+ 98B9 3D           	dec a
+ 516+ 98BA 28 01        	jr z,Dos_Columnas
+ 517+ 98BC
+ 518+ 98BC C9           	ret
+ 519+ 98BD
+ 520+ 98BD              Dos_Columnas
+ 521+ 98BD
+ 522+ 98BD DD 7C        	ld a,ixh
+ 523+ 98BF CB FF        	set 7,a
+ 524+ 98C1 DD 67        	ld ixh,a
+ 525+ 98C3
+ 526+ 98C3              ;	Si nos encontramos en el lado derecho de la pantalla no modificamos (Puntero_objeto).
+ 527+ 98C3
+ 528+ 98C3 3A 29 96     1 ld a,(Cuad_objeto)
+ 529+ 98C6 E6 01        	and 1
+ 530+ 98C8 C8           	ret z
+ 531+ 98C9
+ 532+ 98C9 CD D5 98     	call Ajusta_Puntero_objeto
+ 533+ 98CC
+ 534+ 98CC C9           	ret
+ 535+ 98CD
+ 536+ 98CD              Una_Columna
+ 537+ 98CD
+ 538+ 98CD DD 7C        	ld a,ixh
+ 539+ 98CF CB EF        	set 5,a
+ 540+ 98D1 DD 67        	ld ixh,a
+ 541+ 98D3
+ 542+ 98D3 18 EE        	jr 1B
+ 543+ 98D5
+ 544+ 98D5              ; ----- ----- ----- ----- -----
+ 545+ 98D5
+ 546+ 98D5              Ajusta_Puntero_objeto:
+ 547+ 98D5
+ 548+ 98D5 3A 2A 96     	ld a,(Columnas)
+ 549+ 98D8 47           	ld b,a
+ 550+ 98D9 3A 17 96     	ld a,(Columns)
+ 551+ 98DC 90           	sub b
+ 552+ 98DD C8           	ret z
+ 553+ 98DE 47           	ld b,a
+ 554+ 98DF
+ 555+ 98DF FD 2C        1 inc iyl
+ 556+ 98E1 10 FC        	djnz 1B
+ 557+ 98E3
+ 558+ 98E3 C9           	ret
+ 559+ 98E4
+ 560+ 98E4              ; ------------------------------------------
+ 561+ 98E4              ;
+ 562+ 98E4              ;	10/9/26
+ 563+ 98E4              ;
+ 564+ 98E4              ;	Extraemos movimiento del (Almacen_de_mov_masticados):
+ 565+ 98E4              ;
+ 566+ 98E4              ;	INPUTS: IX,(Puntero_store_caja).
+ 567+ 98E4              ;		    (1er .db de la caja de la entidad en curso, (Tipo).)
+ 568+ 98E4              ;
+ 569+ 98E4              ;	OUTPUTS: (Puntero_objeto) en DE.
+ 570+ 98E4              ;	         (Puntero_de_impresion) codificado en BC.
+ 571+ 98E4              ;			 (Puntero_de_almacen_de_mov_masticados) actualizado en su correspondiente caja de entidades.
+ 572+ 98E4              ;
+ 573+ 98E4              ;	MODIFY: A,BC,DE y HL.
+ 574+ 98E4
+ 575+ 98E4
+ 576+ 98E4              Take_movement:
+ 577+ 98E4
+ 578+ 98E4 DD 6E 08     	ld l,(ix+8)
+ 579+ 98E7 DD 66 09     	ld h,(ix+9)                                            ; (Contador_de_mov_masticados) en HL.
+ 580+ 98EA
+ 581+ 98EA 7C           	ld a,h
+ 582+ 98EB B5           	or l
+ 583+ 98EC 20 03        	jr nz,1F
+ 584+ 98EE
+ 585+ 98EE CC 4B A7     	call z,Reinicia_entidad_maliciosa 					   ; El (Contador_de_mov_masticados) no ha llegado a "0". Dec.
+ 586+ 98F1
+ 587+ 98F1 2B           1 dec hl
+ 588+ 98F2
+ 589+ 98F2 DD 75 08     	ld (ix+8),l
+ 590+ 98F5 DD 74 09     	ld (ix+9),h 											; (Contador_de_mov_masticados) actualizado.
+ 591+ 98F8
+ 592+ 98F8 DD 6E 06     	ld l,(ix+6)
+ 593+ 98FB DD 66 07     	ld h,(ix+7) 											; (Puntero_de_almacen_de_mov_masticados) en HL.
+ 594+ 98FE
+ 595+ 98FE ED 73 51 96  	ld (Stack),sp
+ 596+ 9902 F9           	ld sp,hl
+ 597+ 9903
+ 598+ 9903 21 00 00     	ld hl,0
+ 599+ 9906
+ 600+ 9906 D1           	pop de													; (Puntero_objeto) en DE.
+ 601+ 9907 C1           	pop bc													; (Puntero_de_impresion) codificado en BC.
+ 602+ 9908
+ 603+ 9908 39           	add hl,sp
+ 604+ 9909
+ 605+ 9909 DD 75 06     	ld (ix+6),l
+ 606+ 990C DD 74 07     	ld (ix+7),h												; (Puntero_de_almacen_de_mov_masticados) de la caja de entidades actualizado.
+ 607+ 990F
+ 608+ 990F ED 7B 51 96  	ld sp,(Stack)
+ 609+ 9913
+ 610+ 9913 C9           	ret
+ 611+ 9914
+ 612+ 9914              ; ----- ----- ----- ----- ----- ----- ----- ----- ----- -----
+ 613+ 9914              ;
+ 614+ 9914              ;	13/9/26
+ 615+ 9914              ;
+ 616+ 9914              ;	Tras ejecutar esta rutina tendremos:
+ 617+ 9914              ;
+ 618+ 9914              ;	DE ..... (Puntero_objeto) de la explosión.
+ 619+ 9914              ;	IX ..... (Puntero_de_impresion) de la explosión.
+ 620+ 9914
+ 621+ 9914              Cargamos_registros_con_explosion:
+ 622+ 9914
+ 623+ 9914 DD 6E 06     	ld l,(ix+6)
+ 624+ 9917 DD 66 07     	ld h,(ix+7)
+ 625+ 991A
+ 626+ 991A              ; (Puntero_de_almacen_de_mov_masticados) en HL.
+ 627+ 991A
+ 628+ 991A CD C1 9E     	call Extrae_address
+ 629+ 991D EB           	ex de,hl												; Puntero objeto de la (Explosión), en DE.
+ 630+ 991E
+ 631+ 991E DD 6E 04     	ld l,(ix+4)
+ 632+ 9921 DD 66 05     	ld h,(ix+5)
+ 633+ 9924
+ 634+ 9924 E5           	push hl
+ 635+ 9925 DD E1        	pop ix													; (Puntero_de_impresion) en IX.
+ 636+ 9927
+ 637+ 9927 C9           	ret
+ 638+ 9928
+ 639+ 9928              ; ---------------------------------------------------------------------------------------------------------------------
+ 640+ 9928              ;
+ 641+ 9928              ; 13/9/26
+ 642+ 9928              ;
+ 643+ 9928              ; (Puntero_store_caja) contendrá la dirección donde se encuentran los parámetros de la 1ª entidad del índice.
+ 644+ 9928              ; (Indice_restore_caja) se sitúa en la 2ª entidad del índice.
+ 645+ 9928              ; (Puntero_restore_caja) contendrá la dirección donde se encuentran los parámetros de la 2ª entidad del índice.
+ 646+ 9928
+ 647+ 9928              ; Destruye HL y DE !!!!!
+ 648+ 9928
+ 649+ 9928              Inicia_punteros_de_cajas:
+ 650+ 9928
+ 651+ 9928 21 E0 91     	ld hl,Indice_de_cajas_de_entidades
+ 652+ 992B CD C1 9E         call Extrae_address
+ 653+ 992E 22 42 96         ld (Puntero_store_caja),hl
+ 654+ 9931
+ 655+ 9931 21 E2 91         ld hl,Indice_de_cajas_de_entidades+2
+ 656+ 9934 22 46 96     	ld (Indice_restore_caja),hl
+ 657+ 9937 CD C1 9E     	call Extrae_address
+ 658+ 993A 22 44 96     	ld (Puntero_restore_caja),hl
+ 659+ 993D
+ 660+ 993D C9           	ret
+ 661+ 993E
+ 662+ 993E              ; **************************************************************************************************
+ 663+ 993E              ;
+ 664+ 993E              ;	13/9/26
+ 665+ 993E              ;
+ 666+ 993E              ;	INPUT: IX contiene (Puntero_store_caja).
+ 667+ 993E              ;
+ 668+ 993E              ;	No situamos en la siguiente caja de entidades si esta está vacía.
+ 669+ 993E
+ 670+ 993E              Salta_caja_de_entidades_vacia:
+ 671+ 993E
+ 672+ 993E DD 7E 01     	ld a,(ix+1)
+ 673+ 9941 A7           	and a
+ 674+ 9942 C0           	ret nz
+ 675+ 9943
+ 676+ 9943 CD 4D 99     	call Incrementa_punteros_de_cajas
+ 677+ 9946 DD 2A 42 96  	ld ix,(Puntero_store_caja)
+ 678+ 994A
+ 679+ 994A 18 F2        	jr Salta_caja_de_entidades_vacia
+ 680+ 994C
+ 681+ 994C C9           	ret
+ 682+ 994D
+ 683+ 994D              ; **************************************************************************************************
+ 684+ 994D              ;
+ 685+ 994D              ;	13/9/26
+ 686+ 994D              ;
+ 687+ 994D              ;	Incrementamos los dos punteros de entidades. (+1).
+ 688+ 994D
+ 689+ 994D              Incrementa_punteros_de_cajas:
+ 690+ 994D
+ 691+ 994D 2A 44 96     	ld hl,(Puntero_restore_caja)
+ 692+ 9950 22 42 96     	ld (Puntero_store_caja),hl
+ 693+ 9953 2A 46 96     	ld hl,(Indice_restore_caja)
+ 694+ 9956
+ 695+ 9956 23           	inc hl
+ 696+ 9957 23           	inc hl
+ 697+ 9958
+ 698+ 9958 22 46 96     	ld (Indice_restore_caja),hl
+ 699+ 995B CD C1 9E         call Extrae_address
+ 700+ 995E 22 44 96         ld (Puntero_restore_caja),hl
+ 701+ 9961
+ 702+ 9961 C9               ret
+ 703+ 9962
+ 704+ 9962              ; **************************************************************************************************
+ 705+ 9962              ;
+ 706+ 9962              ; Temporización.
+ 707+ 9962
+ 708+ 9962              ; $0320 ..... El RASTER va a empezar a pintar el 1er scanline de la primera FILA de la pantalla.
+ 709+ 9962              ;       ..... (14175 T/States) + 71 es lo que tarda el RASTER en llegar al 1er SCANLINE de la 1ª FILA.
+ 710+ 9962              ; $00ff ..... Es lo que tarda el RASTER en pintar 1 SCANLINE. (31 T/States) + 71. ..... 102 T/States aprox.
+ 711+ 9962              ;		..... 224 T/States es lo que tarda el raster en pintar 1 scanline.
+ 712+ 9962
+ 713+ 9962              ; $0045 ..... Es lo que tardamos en pintar 1 FILA completa, (8 Scanlines). (1794 T/States) + 71 ..... 1 FILA.
+ 714+ 9962              ;       ..... (14920 T/States) + 71  ..... Es lo que tarda el RASTER en pintar 1 TERCIO.
+ 715+ 9962              ; $0365 ..... Llegamos al final de la 1ª FILA, (8 Scanlines).
+ 716+ 9962
+ 717+ 9962              ; A partir de $4f61 no hace falta DELAY.
+ 718+ 9962              ;
+ 719+ 9962              ;	INPUT: BC, ($0000).
+ 720+ 9962              ;
+ 721+ 9962              ;	!!!!!!!! DESTRUYE BC !!!!!!!!!!!
+ 722+ 9962
+ 723+ 9962              DELAY:
+ 724+ 9962              ;															;$0320 ..... Delay mínimo
+ 725+ 9962 0B           	dec bc  												;Sumaremos $0045 por FILA a esta cantidad inicial. Ejempl: si el Sprite ocupa la 1ª y 2ª_
+ 726+ 9963
+ 727+ 9963 78           	ld a,b
+ 728+ 9964 B1           	or c
+ 729+ 9965 20 FB        	jr nz,DELAY
+ 730+ 9967
+ 731+ 9967 C9           	ret
+ 732+ 9968
+ 733+ 9968              ; ---------------------------------------------------------------------------------------------------------------
+ 734+ 9968              ;
+ 735+ 9968              ;	13/07/24
+ 736+ 9968              ;
+ 737+ 9968
+ 738+ 9968              ; Temporizaciones Shield, (Variables SHIELD).
+ 739+ 9968
+ 740+ 9968              ; Datos_Shield db 4,1,4,1									; Tiempos. (Frecuencia del parpadeo de Amadeus).
+ 741+ 9968              ; Puntero_datos_shield defw 0								; Señala distintos tiempos para introducirlos en (Shield_2).
+ 742+ 9968              ; Shield db 100												; Temporización principal. Indica el tiempo que el escudo está activo. No hay escudo cuando (Shield)="0".
+ 743+ 9968              ; Shield_2 db 0 											; Estado Shield, (tiempo encendido - tiempo apagado - tiempo encendido - tiempo apagado). 4,1,4,1.
+ 744+ 9968              ; Shield_3 db 0
+ 745+ 9968
+ 746+ 9968              Inicia_Shield:
+ 747+ 9968
+ 748+ 9968 21 9E 96     	ld hl,Datos_Shield
+ 749+ 996B 22 A2 96     	ld (Puntero_datos_shield),hl 							; Inicia el puntero (Puntero_datos_shield), lo situamos en la 1ª temporización.
+ 750+ 996E
+ 751+ 996E 7E           	ld a,(hl)
+ 752+ 996F 32 A5 96     	ld (Shield_2),a											; (Shield_2) contiene la primera temporización.
+ 753+ 9972
+ 754+ 9972 3E 01        	ld a,1
+ 755+ 9974 32 A6 96     	ld (Shield_3),a											; (Shield_3) se inicia con "1".
+ 756+ 9977
+ 757+ 9977              ;	Sonido, (Efecto_escudo).
+ 758+ 9977
+ 759+ 9977 3E C0        	ld a,Shield_sound_init_value 							; Inicia sonido.
+ 760+ 9979 32 AE 96     	ld (Shield_sound),a 									; $c0
+ 761+ 997C
+ 762+ 997C AF           	xor a
+ 763+ 997D
+ 764+ 997D C9           	ret
+ 765+ 997E
+ 766+ 997E              ; ---------- ---------- ---------- ---------- ----------
+ 767+ 997E              ;
+ 768+ 997E              ;	30/11/24
+ 769+ 997E              ;
+ 770+ 997E              ;	Limpia la caja de entidades de una entidad eliminada.
+ 771+ 997E              ;
+ 772+ 997E              ;	INPUT: IX contiene el 1er .db de la entidad en curso.
+ 773+ 997E              ;	MODIFY: A,BC,DE y HL.
+ 774+ 997E
+ 775+ 997E              Limpia_caja_de_entidades:
+ 776+ 997E
+ 777+ 997E DD E5        	push ix
+ 778+ 9980 E1           	pop hl
+ 779+ 9981
+ 780+ 9981 AF           	xor a
+ 781+ 9982 77           	ld (hl),a
+ 782+ 9983
+ 783+ 9983 5D           	ld e,l
+ 784+ 9984 54           	ld d,h
+ 785+ 9985
+ 786+ 9985 13           	inc de
+ 787+ 9986 01 0D 00     	ld bc,13
+ 788+ 9989 ED B0        	ldir
+ 789+ 998B
+ 790+ 998B C9           	ret
+ 791+ 998C
+ 792+ 998C              ; ---------- ---------- ---------- ---------- ---------- ---------- ---------- ---------- ----------
+ 793+ 998C              ;
+ 794+ 998C              ;	13/9/26
+ 795+ 998C              ;
+ 796+ 998C              ;	Es la 1ª rutina que se ejcuta tras la rutina de interrupciones.
+ 797+ 998C              ;
+ 798+ 998C              ;	ACTUALIZA LA PANTALLA siempre que se haya producido algún movimiento, (entidades, Amadeus).
+ 799+ 998C              ;
+ 800+ 998C
+ 801+ 998C              Actualiza_pantalla:
+ 802+ 998C
+ 803+ 998C 3E 02        	ld a,2
+ 804+ 998E D3 FE        	out ($fe),a
+ 805+ 9990
+ 806+ 9990 3A 7B 96     	ld a,(Ctrl_3)
+ 807+ 9993 CB 57        	bit 2,a
+ 808+ 9995 28 5E        	jr z,Ejecuta_escudo                                     ; No hay movimiento de entidades. Saltamos a Amadeus.
+ 809+ 9997
+ 810+ 9997              ;	Inicializamos el (Puntero_de_columnas) para el borrado, (Puntero_indice_mov).
+ 811+ 9997
+ 812+ 9997              Borrando_entidades:
+ 813+ 9997
+ 814+ 9997 2A 79 96     	ld hl,(India_3_SP) 										; (Attr), (Columnas) y (.defw).
+ 815+ 999A
+ 816+ 999A 7E           	ld a,(hl)
+ 817+ 999B A7           	and a
+ 818+ 999C 28 1E        	jr z,Pintando_entidades
+ 819+ 999E
+ 820+ 999E 4F           	ld c,a 													; (Attr) en C.
+ 821+ 999F
+ 822+ 999F              ;	Limpiamos (Attr) de (India_3_SP).
+ 823+ 999F
+ 824+ 999F AF           	xor a
+ 825+ 99A0 77           	ld (hl),a
+ 826+ 99A1
+ 827+ 99A1 23           	inc hl
+ 828+ 99A2
+ 829+ 99A2 7E           	ld a,(hl) 												; (Columnas) en A.
+ 830+ 99A3 32 2A 96     	ld (Columnas),a
+ 831+ 99A6
+ 832+ 99A6              ;	Limpiamos (Columnas) de (India_3_SP).
+ 833+ 99A6
+ 834+ 99A6 AF           	xor a
+ 835+ 99A7 77           	ld (hl),a
+ 836+ 99A8
+ 837+ 99A8              ;	Adquirimos dirección de Scanlies_album.
+ 838+ 99A8
+ 839+ 99A8 23           	inc hl
+ 840+ 99A9
+ 841+ 99A9 CD C1 9E     	call Extrae_address
+ 842+ 99AC
+ 843+ 99AC 12           	ld (de),a
+ 844+ 99AD 13           	inc de
+ 845+ 99AE 12           	ld (de),a
+ 846+ 99AF 13           	inc de
+ 847+ 99B0 ED 53 79 96  	ld (India_3_SP),de
+ 848+ 99B4
+ 849+ 99B4 CD C1 9E     	call Extrae_address
+ 850+ 99B7 CD 0E B1     	call Pinta_Sprites
+ 851+ 99BA
+ 852+ 99BA 18 DB        	jr Borrando_entidades
+ 853+ 99BC
+ 854+ 99BC              Pintando_entidades:
+ 855+ 99BC
+ 856+ 99BC              ;	(Columna_Y), (Attr), (Columnas) y .defw (Album_de_pintado).
+ 857+ 99BC              ;	.db, .db, .db, .defw
+ 858+ 99BC
+ 859+ 99BC 21 4E 91     	ld hl,Tabla_de_borrado
+ 860+ 99BF 22 79 96     	ld (India_3_SP),hl 										; Inicializa el puntero de la (Tabla_de_borrado).
+ 861+ 99C2
+ 862+ 99C2              ;	Recabamos los datos de la (Tabla_de_pintado).
+ 863+ 99C2
+ 864+ 99C2 2A 75 96     3 ld hl,(India_SP) 										; (India_SP) se encuentra al comienzo de la TABLA_DE_PINTADO.
+ 865+ 99C5
+ 866+ 99C5 23           	inc hl													; Nota: No cambia el byte alto en las tablas de pintado y borrado.
+ 867+ 99C6
+ 868+ 99C6 7E           	ld a,(hl)
+ 869+ 99C7 A7           	and a
+ 870+ 99C8 28 2B        	jr z,Ejecuta_escudo 									; (Tabla_de_pintado) vacía. Saltamos a Amadeus.
+ 871+ 99CA
+ 872+ 99CA 32 13 96     	ld (Attr),a
+ 873+ 99CD 4F           	ld c,a 	 												; (Attr) en C.
+ 874+ 99CE
+ 875+ 99CE 23           	inc hl
+ 876+ 99CF
+ 877+ 99CF 7E           	ld a,(hl)
+ 878+ 99D0 32 2A 96     	ld (Columnas),a
+ 879+ 99D3
+ 880+ 99D3 23           	inc hl
+ 881+ 99D4
+ 882+ 99D4 CD C1 9E     	call Extrae_address 									; .defw (Album_de_pintado) en HL.
+ 883+ 99D7
+ 884+ 99D7 13           	inc de
+ 885+ 99D8 13           	inc de
+ 886+ 99D9
+ 887+ 99D9 ED 53 75 96  	ld (India_SP),de 										; Puntero (India_SP) situado en la siguiente línea de la tabla.
+ 888+ 99DD              ;
+ 889+ 99DD              ;															; Tenemos: 	C, (Attr).
+ 890+ 99DD              ; 												  			 			A, (Columnas).
+ 891+ 99DD              ;																	   HL, (Datos_en_album_de_pintado).
+ 892+ 99DD
+ 893+ 99DD              ; Datos a Tabla_de_borrado.
+ 894+ 99DD
+ 895+ 99DD EB           	ex de,hl
+ 896+ 99DE 2A 79 96     	ld hl,(India_3_SP)
+ 897+ 99E1
+ 898+ 99E1 71           	ld (hl),c 												; (Attr).
+ 899+ 99E2 23           	inc hl
+ 900+ 99E3 77           	ld (hl),a 												; (Columnas).
+ 901+ 99E4 23           	inc hl
+ 902+ 99E5 73           	ld (hl),e 												; (.defw) dentro del (Album_de_pintado).
+ 903+ 99E6 23           	inc hl
+ 904+ 99E7 72           	ld (hl),d
+ 905+ 99E8 23           	inc hl
+ 906+ 99E9
+ 907+ 99E9 22 79 96     	ld (India_3_SP),hl
+ 908+ 99EC
+ 909+ 99EC EB           	ex de,hl
+ 910+ 99ED
+ 911+ 99ED              ; ----- ----- ----- -----
+ 912+ 99ED
+ 913+ 99ED CD C1 9E     	call Extrae_address
+ 914+ 99F0 CD 0E B1     	call Pinta_Sprites
+ 915+ 99F3 18 CD        	jr 3B
+ 916+ 99F5
+ 917+ 99F5              ; --------------------- ----------------------- ---------------------- ---------------------- ---------------
+ 918+ 99F5
+ 919+ 99F5              Ejecuta_escudo
+ 920+ 99F5
+ 921+ 99F5 3E 03        	ld a,3
+ 922+ 99F7 32 2A 96     	ld (Columnas),a
+ 923+ 99FA
+ 924+ 99FA 3A F9 91     	ld a,(Attr_Amadeus)
+ 925+ 99FD 4F           	ld c,a
+ 926+ 99FE
+ 927+ 99FE CD C6 AD     	call Force_Amd_attr 									; Siempre fijamos attr. Exista o no exista movimiento de Amadeus.
+ 928+ 9A01
+ 929+ 9A01 3A A4 96     	ld a,(Shield)
+ 930+ 9A04 A7           	and a
+ 931+ 9A05 20 33        	jr nz,Aplica_Shield
+ 932+ 9A07
+ 933+ 9A07              Borrando_Amadeus
+ 934+ 9A07
+ 935+ 9A07 21 7B 96     	ld hl,Ctrl_3
+ 936+ 9A0A CB 6E        	bit 5,(hl)
+ 937+ 9A0C 28 1E        	jr z,1F													; No borramos. No ha habido movimiento.
+ 938+ 9A0E
+ 939+ 9A0E 3E 06        	ld a,6
+ 940+ 9A10 D3 FE        	out ($fe),a 											; Morado. Indica (borrado-Pintado) de Amadeus.
+ 941+ 9A12
+ 942+ 9A12 2A 5D 96     	ld hl,(Album_de_borrado_Amadeus)
+ 943+ 9A15 CD C1 9E     	call Extrae_address
+ 944+ 9A18 24           	inc h
+ 945+ 9A19 25           	dec h
+ 946+ 9A1A 28 03        	jr z,Pintando_Amadeus
+ 947+ 9A1C
+ 948+ 9A1C CD 0E B1     	call Pinta_Sprites
+ 949+ 9A1F
+ 950+ 9A1F              Pintando_Amadeus
+ 951+ 9A1F
+ 952+ 9A1F 2A 5B 96     	ld hl,(Album_de_pintado_Amadeus)
+ 953+ 9A22 CD C1 9E     	call Extrae_address
+ 954+ 9A25 24           	inc h
+ 955+ 9A26 25           	dec h
+ 956+ 9A27 28 03        	jr z,1F
+ 957+ 9A29
+ 958+ 9A29 CD 0E B1     	call Pinta_Sprites
+ 959+ 9A2C
+ 960+ 9A2C              ; --------------------- ----------------------- ---------------------- ---------------------- ---------------
+ 961+ 9A2C
+ 962+ 9A2C 3E 01        1 ld a,1													; Borde azul.
+ 963+ 9A2E D3 FE        	out ($fe),a
+ 964+ 9A30
+ 965+ 9A30 21 7B 96     	ld hl,Ctrl_3
+ 966+ 9A33 CB 86        	res 0,(hl)												; Reinicia el flag de FRAME completo.
+ 967+ 9A35 CB 96        	res 2,(hl)												; Reinicia el flag DETECTA MOVIMIENTO, (entidades).
+ 968+ 9A37 CB AE        	res 5,(hl)												; Reinicia el flag MOVIMIENTO DE AMADEUS.
+ 969+ 9A39
+ 970+ 9A39 C9           	ret
+ 971+ 9A3A
+ 972+ 9A3A              ;	Ejecuta Shield.
+ 973+ 9A3A
+ 974+ 9A3A              Aplica_Shield:
+ 975+ 9A3A
+ 976+ 9A3A              ;	Bit 1 "1" (Shield_3) Sólo borra.
+ 977+ 9A3A              ;		  "0"     ""     Borra/Pinta.
+ 978+ 9A3A              ;	Bit 2    ""  RET.	 No borra, no pinta.
+ 979+ 9A3A
+ 980+ 9A3A 21 A6 96     	ld hl,Shield_3
+ 981+ 9A3D
+ 982+ 9A3D CB 5E        	bit 3,(hl)
+ 983+ 9A3F
+ 984+ 9A3F 20 DE        	jr nz,Pintando_Amadeus
+ 985+ 9A41
+ 986+ 9A41 CB 56        	bit 2,(hl)
+ 987+ 9A43 20 E7        	jr nz,1B
+ 988+ 9A45
+ 989+ 9A45 CB 4E        	bit 1,(hl)
+ 990+ 9A47 C4 4E 9A     	call nz,Borra_Amadeus_shield
+ 991+ 9A4A
+ 992+ 9A4A 28 BB        	jr z,Borrando_Amadeus
+ 993+ 9A4C 18 DE        	jr 1B
+ 994+ 9A4E
+ 995+ 9A4E              ; ----- ----- ----- ----- ----- ----- ----- ----- -----
+ 996+ 9A4E
+ 997+ 9A4E              Borra_Amadeus_shield:
+ 998+ 9A4E
+ 999+ 9A4E 3A 7B 96     	ld a,(Ctrl_3)
+1000+ 9A51 CB 6F        	bit 5,a
+1001+ 9A53 28 08        	jr z,1F
+1002+ 9A55
+1003+ 9A55 2A 5D 96     	ld hl,(Album_de_borrado_Amadeus)
+1004+ 9A58 CD C1 9E     	call Extrae_address
+1005+ 9A5B 18 06        	jr 2F
+1006+ 9A5D
+1007+ 9A5D 2A 5B 96     1 ld hl,(Album_de_pintado_Amadeus)
+1008+ 9A60 CD C1 9E     	call Extrae_address
+1009+ 9A63
+1010+ 9A63 CD 0E B1     2 call Pinta_Sprites
+1011+ 9A66
+1012+ 9A66 AF           	xor a
+1013+ 9A67 3C           	inc a													; Asegura NZ en la salida de la rutina.
+1014+ 9A68
+1015+ 9A68 C9           	ret
+1016+ 9A69
+1017+ 9A69              Pinta_Amadeus_shield
+1018+ 9A69
+1019+ 9A69 2A 5B 96     	ld hl,(Album_de_pintado_Amadeus)
+1020+ 9A6C CD C1 9E     	call Extrae_address
+1021+ 9A6F CD 0E B1     	call Pinta_Sprites
+1022+ 9A72
+1023+ 9A72 AF           	xor a
+1024+ 9A73 3C           	inc a													; Asegura NZ en la salida de la rutina.
+1025+ 9A74
+1026+ 9A74 C9           	ret
+1027+ 9A75
+1028+ 9A75              Borra_Pinta_Amadeus_shield
+1029+ 9A75
+1030+ 9A75 CD 4E 9A     	call Borra_Amadeus_shield
+1031+ 9A78 CD 69 9A     	call Pinta_Amadeus_shield
+1032+ 9A7B
+1033+ 9A7B C9           	ret
+1034+ 9A7C
+1035+ 9A7C              ; ------------------------------------------------------------------------------------------------------------------------
+1036+ 9A7C              ;
+1037+ 9A7C              ;	29/12/25
+1038+ 9A7C              ;
+1039+ 9A7C
+1040+ 9A7C              Genera_explosion:
+1041+ 9A7C
+1042+ 9A7C              ;	En primer lugar activamos el sonido de la explosión.
+1043+ 9A7C
+1044+ 9A7C CD 11 C2     	call Init_Burst_sound	; v2. Ok.
+1045+ 9A7F CD BC C1     	call Play_burst_sound_effect	; v2. Ok.
+1046+ 9A82
+1047+ 9A82 21 8E 96     	ld hl,Clock_explosion
+1048+ 9A85 35           	dec (hl)
+1049+ 9A86 28 1B        	jr z,Siguiente_frame_explosion							; Gestionamos la siguiente entidad.
+1050+ 9A88
+1051+ 9A88              Borra_entidad_colisionada:
+1052+ 9A88
+1053+ 9A88 3A 16 96     	ld a,(Filas)
+1054+ 9A8B A7           	and a
+1055+ 9A8C 20 05        	jr nz,1F
+1056+ 9A8E
+1057+ 9A8E 3E 46        	ld a,%01000110
+1058+ 9A90 DD 77 0B     	ld (ix+11),a 											; Cambia a AMARILLO los attrs. de la entidad.
+1059+ 9A93
+1060+ 9A93 DD E5        1 push ix 													; Push 1er .db (Clase) de la entidad, (caja de entidades correspondiente).
+1061+ 9A95
+1062+ 9A95 CD 14 99     	call Cargamos_registros_con_explosion
+1063+ 9A98 CD 2B 9B     	call calcula_CColumnass_Explosion_entidad
+1064+ 9A9B
+1065+ 9A9B              ;	HL e IX contienen (Puntero_de_impresion). de la explosión.
+1066+ 9A9B              ;	DE contiene (Puntero_objeto).
+1067+ 9A9B
+1068+ 9A9B DD E1        	pop ix													; Pop 1er .db (Clase) de la entidad, (caja de entidades correspondiente).
+1069+ 9A9D CD E8 AA     	call Explosion_scanlines_generator
+1070+ 9AA0
+1071+ 9AA0 AF           	xor a
+1072+ 9AA1 3C           	inc a 													; Necesario NZ a la salida de la subrutina.
+1073+ 9AA2
+1074+ 9AA2 C9           	ret
+1075+ 9AA3
+1076+ 9AA3              Siguiente_frame_explosion:
+1077+ 9AA3
+1078+ 9AA3 3E 42        	ld a,%01000010  										; Rojo.
+1079+ 9AA5 DD 77 0B     	ld (ix+11),a
+1080+ 9AA8
+1081+ 9AA8 3A 16 96     	ld a,(Filas)
+1082+ 9AAB EE 01        	xor 1
+1083+ 9AAD 32 16 96     	ld (Filas),a 											; 2ª función de (Filas). Ahora almacena 1 bit que alterna su estado para cambiar los attr. de la explosión.
+1084+ 9AB0              ;															; _de la explosión amarillo-rojo.
+1085+ 9AB0
+1086+ 9AB0 36 04        	ld (hl),4 												; Inicializamos (Clock_explosion), (velocidad de la explosión).
+1087+ 9AB2
+1088+ 9AB2              ; Avanza Frame de explosión.
+1089+ 9AB2
+1090+ 9AB2 DD 6E 06     	ld l,(ix+6)
+1091+ 9AB5 DD 66 07     	ld h,(ix+7)												; ld hl,(Puntero_de_almacen_de_mov_masticados).
+1092+ 9AB8
+1093+ 9AB8 01 C4 8E     	ld bc,Indice_Explosion_entidades+4
+1094+ 9ABB
+1095+ 9ABB 79           	ld a,c
+1096+ 9ABC 95           	sub l
+1097+ 9ABD 20 61        	jr nz,1F
+1098+ 9ABF
+1099+ 9ABF              ; Fín de la entidad !!!!!!!!!!!!!
+1100+ 9ABF              ; Gestionamos entidades !!!!!!!!!!!!!!!!!!!!!!!!!!
+1101+ 9ABF
+1102+ 9ABF              ; Numero_de_entidades db 0									; Nº total de entidades maliciosas que contiene el nivel.
+1103+ 9ABF              ; Numero_parcial_de_entidades db 0							; Nº de cajas que contiene un bloque de entidades. (6 Cajas).
+1104+ 9ABF              ; Entidades_en_curso db 0									; Entidades en pantalla.
+1105+ 9ABF
+1106+ 9ABF CD D3 9B     	call Incrementa_Score
+1107+ 9AC2 CD 4D A8     	call Score_a_BCD
+1108+ 9AC5 CD C8 A8     	call Actualiza_Punteros_Score 							; Actualizamos los dígitos BCD del marcador Score, (Score_hex) y fijamos los punteros BCD_Score.
+1109+ 9AC8
+1110+ 9AC8 CD BE 9B     	call Decrementa_techo 									; Cada vez que eliminamos a una entidad decrementamos el valor de (Max_time_to_appear_entities).
+1111+ 9ACB
+1112+ 9ACB              ; La entidad eliminada, es la última del nivel ?
+1113+ 9ACB
+1114+ 9ACB 3A 4A 96     	ld a,(Numero_de_entidades)
+1115+ 9ACE A7           	and a
+1116+ 9ACF 28 3F        	jr z,2F
+1117+ 9AD1
+1118+ 9AD1              ; Decrementa (Numero_de_entidades)
+1119+ 9AD1
+1120+ 9AD1 3D           	dec a
+1121+ 9AD2 32 4A 96     	ld (Numero_de_entidades),a
+1122+ 9AD5
+1123+ 9AD5 21 4C 96     	ld hl,Entidades_en_curso
+1124+ 9AD8 35           	dec (hl)
+1125+ 9AD9
+1126+ 9AD9 21 4B 96     	ld hl,Numero_parcial_de_entidades
+1127+ 9ADC 86           	add (hl)
+1128+ 9ADD
+1129+ 9ADD              ; ----------------------------------
+1130+ 9ADD
+1131+ 9ADD C4 16 A8     	call nz, Num_de_entidades_a_decimal								; Actualizamos la representación BCD de (Numero_de_entidades) + (Numero_parcial_de_entidades).
+1132+ 9AE0
+1133+ 9AE0              ; Restauramos una nueva entidad de la caja "Master" correspondiente.
+1134+ 9AE0              ; IX apunta al 1er .db de la entidad eliminada.
+1135+ 9AE0
+1136+ 9AE0 2A 9C 96     	ld hl,(Puntero_de_entidades)
+1137+ 9AE3 7E           	ld a,(hl) 												; Clase de la siguiente entidad que hay que reponer en la caja.
+1138+ 9AE4
+1139+ 9AE4 23           	inc hl
+1140+ 9AE5
+1141+ 9AE5 22 9C 96     	ld (Puntero_de_entidades),hl
+1142+ 9AE8
+1143+ 9AE8 CD 73 A6     	call Obtiene_datos_de_Caja_Master						; HL apunta al 1er .db, (Tipo) de la "Caja Master" correspondiente al (Tipo) de entidad.
+1144+ 9AEB
+1145+ 9AEB DD E5        	push ix
+1146+ 9AED D1           	pop de
+1147+ 9AEE
+1148+ 9AEE 01 0C 00     	ld bc,12
+1149+ 9AF1 ED B0        	ldir
+1150+ 9AF3
+1151+ 9AF3              ; Generamos (Puntero_de_impresion) y coordenadas de la nueva entidad restaurada.
+1152+ 9AF3
+1153+ 9AF3 CD E4 98     	call Take_movement
+1154+ 9AF6 CD 2F AB     	call Decodifica_Puntero_de_impresion
+1155+ 9AF9
+1156+ 9AF9 DD 6E 04     	ld l,(ix+4)
+1157+ 9AFC 2C           	inc l
+1158+ 9AFD DD 66 05     	ld h,(ix+5)												; (Puntero_de_impresion) en HL.
+1159+ 9B00
+1160+ 9B00 CD 13 AB     	call Genera_coordenadas
+1161+ 9B03
+1162+ 9B03 ED 4B 18 96  	ld bc,(Coordenada_X)
+1163+ 9B07
+1164+ 9B07 DD 71 0C     	ld (ix+12),c
+1165+ 9B0A DD 70 0D     	ld (ix+13),b												; (Coordenada_X) y (Coordenada_Y) en caja de entidad.
+1166+ 9B0D
+1167+ 9B0D AF           	xor a
+1168+ 9B0E 3C           	inc a 													; Necesario NZ a la salida de la subrutina.
+1169+ 9B0F
+1170+ 9B0F C9           	ret
+1171+ 9B10
+1172+ 9B10              ; Decrementa (Numero_parcial_de_entidades) y (Entidades_en_curso).
+1173+ 9B10
+1174+ 9B10 21 4B 96     2 ld hl,Numero_parcial_de_entidades
+1175+ 9B13 35           	dec (hl)
+1176+ 9B14
+1177+ 9B14 7E           	ld a,(hl)
+1178+ 9B15 CD 16 A8     	call Num_de_entidades_a_decimal									; Actualizamos la representación BCD de (Numero_de_entidades) + (Numero_parcial_de_entidades).
+1179+ 9B18
+1180+ 9B18 23           	inc hl
+1181+ 9B19 35           	dec (hl)
+1182+ 9B1A
+1183+ 9B1A CD 7E 99     	call Limpia_caja_de_entidades
+1184+ 9B1D C3 88 9A     	jp Borra_entidad_colisionada
+1185+ 9B20
+1186+ 9B20 23           1 inc hl
+1187+ 9B21 23           	inc hl
+1188+ 9B22
+1189+ 9B22 DD 75 06     	ld (ix+6),l
+1190+ 9B25 DD 74 07     	ld (ix+7),h												; (Puntero_de_almacen_de_mov_masticados) a la siguiente explosión.
+1191+ 9B28
+1192+ 9B28 C3 88 9A     	jp Borra_entidad_colisionada
+1193+ 9B2B
+1194+ 9B2B              ; ----- ----- ----- ----- -----
+1195+ 9B2B              ;
+1196+ 9B2B              ;	14/9/26
+1197+ 9B2B
+1198+ 9B2B              calcula_CColumnass_Explosion_entidad:
+1199+ 9B2B
+1200+ 9B2B 7D           	ld a,l
+1201+ 9B2C E6 1F        	and $1f
+1202+ 9B2E 28 18        	jr z,Aparece_izquierda
+1203+ 9B30
+1204+ 9B30 08           	ex af,af
+1205+ 9B31
+1206+ 9B31 3E 03        	ld a,3
+1207+ 9B33 32 2A 96     	ld (Columnas),a
+1208+ 9B36
+1209+ 9B36 08           	ex af,af
+1210+ 9B37
+1211+ 9B37 FE 1E        	cp $1e
+1212+ 9B39 D8           	ret c
+1213+ 9B3A
+1214+ 9B3A 28 06        	jr z,Dos_columnas_derecha
+1215+ 9B3C
+1216+ 9B3C              Aparece_derecha:
+1217+ 9B3C
+1218+ 9B3C 3E 01        	ld a,1
+1219+ 9B3E 32 2A 96     	ld (Columnas),a
+1220+ 9B41
+1221+ 9B41 C9           	ret
+1222+ 9B42
+1223+ 9B42              Dos_columnas_derecha:
+1224+ 9B42
+1225+ 9B42 3E 02        	ld a,2
+1226+ 9B44 32 2A 96     	ld (Columnas),a
+1227+ 9B47
+1228+ 9B47 C9           	ret
+1229+ 9B48
+1230+ 9B48              Aparece_izquierda:
+1231+ 9B48
+1232+ 9B48 3C           	inc a
+1233+ 9B49 3C           	inc a
+1234+ 9B4A 32 2A 96     	ld (Columnas),a
+1235+ 9B4D
+1236+ 9B4D 1C           	inc e
+1237+ 9B4E
+1238+ 9B4E C9           	ret
+1239+ 9B4F
+1240+ 9B4F              ; ----- ----- ----- ----- ----- ----- ----- ----- ----- ----- ----- ----- ----- -----
+1241+ 9B4F              ;
+1242+ 9B4F              ;	24/07/25
+1243+ 9B4F              ;
+1244+ 9B4F
+1245+ 9B4F              Genera_explosion_Amadeus:
+1246+ 9B4F
+1247+ 9B4F              ;	Autoriza sonido de explosión.
+1248+ 9B4F
+1249+ 9B4F CD 11 C2     	call Init_Burst_sound	; v2. Ok.
+1250+ 9B52
+1251+ 9B52 21 8F 96     	ld hl,Clock_explosion_Amadeus
+1252+ 9B55 35           	dec (hl)
+1253+ 9B56 28 26        	jr z,Siguiente_frame_explosion_Amadeus					; Gestionamos la siguiente entidad.
+1254+ 9B58
+1255+ 9B58              Borra_Amadeus_impactado
+1256+ 9B58
+1257+ 9B58 3A 17 96     	ld a,(Columns)
+1258+ 9B5B A7           	and a
+1259+ 9B5C
+1260+ 9B5C 20 05        	jr nz,3F
+1261+ 9B5E
+1262+ 9B5E 3E 46        	ld a,%01000110 											; Amarillo.
+1263+ 9B60 32 F9 91     	ld (Attr_Amadeus),a
+1264+ 9B63
+1265+ 9B63 CD 8F 97     3 call Change_Amadeus
+1266+ 9B66 CD C1 AB     	call Cargamos_registros_con_explosion_Amadeus
+1267+ 9B69
+1268+ 9B69              ;	Situación actual:
+1269+ 9B69              ;
+1270+ 9B69              ;	DE y HL contienen (Puntero_objeto) de la explosión de Amadeus.
+1271+ 9B69              ;	IX contiene el (Puntero_de_impresión) de la nave.
+1272+ 9B69
+1273+ 9B69              ;	Detecta si Amadeus esta pegado al extremo derecho de la pantalla.
+1274+ 9B69              ;	IX contiene (Puntero_de_impresion) de Amadeus.
+1275+ 9B69
+1276+ 9B69 DD 7D        	ld a,ixl
+1277+ 9B6B E6 1F        	and $1f
+1278+ 9B6D FE 1E        	cp $1e
+1279+ 9B6F 20 02        	jr nz,2F
+1280+ 9B71
+1281+ 9B71              ;	La explosión de Amadeus ocupa tres columnas por lo que corregiremos su (Puntero_de_impresion) para_
+1282+ 9B71              ;	_que no aparezca parte de la explosión en la 1ª columna de pantalla.
+1283+ 9B71
+1284+ 9B71 DD 2D        	dec ixl 												; ($1d).
+1285+ 9B73
+1286+ 9B73 CD 56 AB     2 call Genera_datos_de_impresion_Amadeus
+1287+ 9B76
+1288+ 9B76 21 7B 96     	ld hl,Ctrl_3
+1289+ 9B79 CB EE        	set 5,(hl)												; Indicamos que hay movimiento, (se modifica el Sprite debido a la explosión).
+1290+ 9B7B
+1291+ 9B7B AF           	xor a
+1292+ 9B7C 3C           	inc a 													; Necesario NZ a la salida de la subrutina.
+1293+ 9B7D
+1294+ 9B7D C9           	ret
+1295+ 9B7E
+1296+ 9B7E              Siguiente_frame_explosion_Amadeus
+1297+ 9B7E
+1298+ 9B7E 36 05        	ld (hl),5 												; Inicializamos (Clock_explosion_Amadeus), (velocidad de la explosión).
+1299+ 9B80
+1300+ 9B80 3E 42        	ld a,%01000010  										; Rojo.
+1301+ 9B82 32 F9 91     	ld (Attr_Amadeus),a
+1302+ 9B85
+1303+ 9B85 3A 17 96     	ld a,(Columns)
+1304+ 9B88 EE 01        	xor 1
+1305+ 9B8A 32 17 96     	ld (Columns),a
+1306+ 9B8D
+1307+ 9B8D              ; Avanza Frame de explosión.
+1308+ 9B8D
+1309+ 9B8D 2A F4 91     	ld hl,(Pamm_Amadeus)
+1310+ 9B90 01 64 8F     	ld bc,Indice_Explosion_Amadeus+4
+1311+ 9B93
+1312+ 9B93 79           	ld a,c
+1313+ 9B94 95           	sub l
+1314+ 9B95 20 20        	jr nz,1F
+1315+ 9B97
+1316+ 9B97              ; Fín de Amadeus !!!!!!!!!!!!!
+1317+ 9B97              ; Activamos el FLAG de Amadeus destruido, ( bit_6 Ctrl_3 ).
+1318+ 9B97
+1319+ 9B97 AF           	xor a
+1320+ 9B98 32 F1 91     	ld (Impacto_Amadeus),a
+1321+ 9B9B
+1322+ 9B9B 21 7B 96     	ld hl,Ctrl_3
+1323+ 9B9E CB F6        	set 6,(hl)												; Indica que Amadeus ha sido destruido. Ya se imprimió en pantalla la última explosión.
+1324+ 9BA0
+1325+ 9BA0 21 7C 96     	ld hl,Ctrl_4
+1326+ 9BA3 CB F6        	set 6,(hl)												; Indica al reloj que ha de borrar una vida de la pantalla.
+1327+ 9BA5
+1328+ 9BA5              ;	Evitamos que la rutina [Pintando_Amadeus] llame a la rutina de pintado, [Pinta_sprites] y vuelva a pintar la última explosión.
+1329+ 9BA5              ;	Hace que la rutina [Pintando_Amadeus] interprete que (Album_de_pintado_Amadeus) está vacío.
+1330+ 9BA5
+1331+ 9BA5 AF           	xor a
+1332+ 9BA6
+1333+ 9BA6 2A 5D 96     	ld hl,(Album_de_borrado_Amadeus)
+1334+ 9BA9 77           	ld (hl),a
+1335+ 9BAA
+1336+ 9BAA 23           	inc hl
+1337+ 9BAB
+1338+ 9BAB 77           	ld (hl),a
+1339+ 9BAC
+1340+ 9BAC CD 8F 97     	call Change_Amadeus
+1341+ 9BAF
+1342+ 9BAF 21 7B 96     	ld hl,Ctrl_3
+1343+ 9BB2 CB EE        	set 5,(hl)												; Indicamos que hay movimiento, (se modifica el Sprite debido a la explosión).
+1344+ 9BB4
+1345+ 9BB4 AF           	xor a
+1346+ 9BB5 3C           	inc a
+1347+ 9BB6
+1348+ 9BB6 C9           	ret
+1349+ 9BB7
+1350+ 9BB7 23           1 inc hl
+1351+ 9BB8 23           	inc hl
+1352+ 9BB9
+1353+ 9BB9 22 F4 91     	ld (Pamm_Amadeus),hl
+1354+ 9BBC 18 9A        	jr Borra_Amadeus_impactado
+1355+ 9BBE
+1356+ 9BBE              ; ---------------------------------------------------------------
+1357+ 9BBE              ;
+1358+ 9BBE              ;	29/06/26
+1359+ 9BBE              ;
+1360+ 9BBE              ;	Decrementa el valor de (Max_time_to_appear_entities) en (Decrease_top_time_entities) unidades.
+1361+ 9BBE              ;	(Max_time_to_appear_entities) nunca será mayor que (Min_time_to_appear_entities).
+1362+ 9BBE
+1363+ 9BBE              Decrementa_techo:
+1364+ 9BBE
+1365+ 9BBE 21 B2 96     	ld hl, Max_time_to_appear_entities
+1366+ 9BC1 7E           	ld a,(hl)
+1367+ 9BC2
+1368+ 9BC2 23           	inc hl
+1369+ 9BC3
+1370+ 9BC3 96           	sub (hl)
+1371+ 9BC4
+1372+ 9BC4 CC C4 9B     	call z,$
+1373+ 9BC7 DC C7 9B     	call c,$
+1374+ 9BCA
+1375+ 9BCA              ;	New TOP-time in A.
+1376+ 9BCA
+1377+ 9BCA 23           	inc hl
+1378+ 9BCB
+1379+ 9BCB BE           	cp (hl)
+1380+ 9BCC
+1381+ 9BCC 30 01        	jr nc,1F
+1382+ 9BCE
+1383+ 9BCE              ;	Si estamos por debajo del valor mínimo corregimos:
+1384+ 9BCE
+1385+ 9BCE 7E           	ld a,(hl)
+1386+ 9BCF
+1387+ 9BCF 2B           1 dec hl
+1388+ 9BD0 2B           	dec hl
+1389+ 9BD1
+1390+ 9BD1 77           	ld (hl),a
+1391+ 9BD2
+1392+ 9BD2 C9           	ret
+1393+ 9BD3
+1394+ 9BD3              ; ------------------------------
+1395+ 9BD3              ;
+1396+ 9BD3              ;	24/6/26
+1397+ 9BD3              ;
+1398+ 9BD3              ;	INPUTS: IX apunta al prumer .db (Clase) de la caja de entidades.
+1399+ 9BD3
+1400+ 9BD3              Incrementa_Score:
+1401+ 9BD3
+1402+ 9BD3 DD 7E 01     	ld a,(ix+1)
+1403+ 9BD6 47           	ld b,a 									; (Tipo) de entidad en B. BadSat, Badplate, ...
+1404+ 9BD7
+1405+ 9BD7 21 BC 88     	ld hl,Tabla_de_puntuacion -1
+1406+ 9BDA 23           1 inc hl
+1407+ 9BDB 10 FD        	djnz 1B
+1408+ 9BDD
+1409+ 9BDD 4E           	ld c,(hl) 								; C contiene la puntuación BASE.
+1410+ 9BDE
+1411+ 9BDE              ;											; Tabla_de_puntuacion base, (1er tercio de pantalla).
+1412+ 9BDE
+1413+ 9BDE              ;											; db 20 ..... $14 Tipo BadSat
+1414+ 9BDE              ;          									; db 30 ..... $1e Tipo Badplate
+1415+ 9BDE              ;     										; db 40 .....
+1416+ 9BDE              ;          	                                ; db 50 .....
+1417+ 9BDE              ;                                           ; db 60 .....
+1418+ 9BDE
+1419+ 9BDE DD 6E 04     	ld l,(ix+4)
+1420+ 9BE1 DD 66 05     	ld h,(ix+5) 							; Carga HL con el (Puntero_de_impresion) de esta entidad para calcular en que tercio de la pantalla se encuentra.
+1421+ 9BE4
+1422+ 9BE4 CD C7 9E     	call calcula_tercio
+1423+ 9BE7 28 08        	jr z,vel                                ; Puntuación BASE en el 1er tercio de pantalla.
+1424+ 9BE9
+1425+ 9BE9 0D           	dec c
+1426+ 9BEA 0D           	dec c
+1427+ 9BEB 0D           	dec c
+1428+ 9BEC
+1429+ 9BEC 3D           	dec a
+1430+ 9BED 28 02        	jr z,vel 								; (Puntuación Base)-3 en el 2º tercio.
+1431+ 9BEF
+1432+ 9BEF 0D           	dec c
+1433+ 9BF0 0D           	dec c 									; (Puntuación Base)-5 en el 3er tercio.
+1434+ 9BF1
+1435+ 9BF1              vel
+1436+ 9BF1
+1437+ 9BF1 DD 7E 0A     	ld a,(ix+10)
+1438+ 9BF4
+1439+ 9BF4 81           	add c
+1440+ 9BF5 4F           	ld c,a 									; A la puntuación le sumamos el perfil de velocidad.
+1441+ 9BF6
+1442+ 9BF6              suma
+1443+ 9BF6
+1444+ 9BF6 A7           	and a
+1445+ 9BF7 2A C7 96     	ld hl,(Score_hex)
+1446+ 9BFA ED 4A        	adc hl,bc
+1447+ 9BFC
+1448+ 9BFC 22 C7 96     	ld (Score_hex),hl
+1449+ 9BFF
+1450+ 9BFF C9           	ret
+1451+ 9C00
+1452+ 9C00              ; ------------------------------------------------------------------------
+1453+ 9C00              ;
+1454+ 9C00              ;	08/04/26
+1455+ 9C00              ;
+1456+ 9C00              ;	Inizializa el siguiente nivel.
+1457+ 9C00
+1458+ 9C00              Next_level:
+1459+ 9C00
+1460+ 9C00 F3           	di
+1461+ 9C01
+1462+ 9C01              ;	Eliminamos el disparo de Amadeus y su sonido.
+1463+ 9C01
+1464+ 9C01 AF               xor a
+1465+ 9C02
+1466+ 9C02 06 04            ld b,4
+1467+ 9C04 21 7A 91         ld hl,Disparo_Amad
+1468+ 9C07
+1469+ 9C07 77           1 ld (hl),a
+1470+ 9C08 23               inc hl
+1471+ 9C09 10 FC            djnz 1B
+1472+ 9C0B
+1473+ 9C0B 21 00 00     	ld hl,0
+1474+ 9C0E 22 AB 96     	ld (Shot_sound),hl
+1475+ 9C11
+1476+ 9C11 CD 9F 97     	call Change_Disparos							; Intercambiamos los álbumes de disparos.
+1477+ 9C14 CD C6 B0         call Pinta_disparos_Amadeus
+1478+ 9C17 CD 9F 97     	call Change_Disparos							; Intercambiamos los álbumes de disparos.
+1479+ 9C1A
+1480+ 9C1A CD A8 C0     	call Done_melody	; v2. Ok.
+1481+ 9C1D
+1482+ 9C1D 01 FF 05     	ld bc,$05ff
+1483+ 9C20 CD 62 99         call DELAY
+1484+ 9C23
+1485+ 9C23 21 7C 96     	ld hl,Ctrl_4
+1486+ 9C26 CB AE        	res 5,(hl)
+1487+ 9C28
+1488+ 9C28 CD DF C5     	call Clean_DONE   								;	Inicializa FLAF: (Nivel superado) y limpia el mensaje DONE.
+1489+ 9C2B
+1490+ 9C2B CD 9B A9     	call Replace_Amadeus_attr_zone 					;	Repone los atributos de las 2 últimas líneas de pantalla para que la entrada de Amadeus del siguiente nivel sea azul.
+1491+ 9C2E
+1492+ 9C2E CD 84 A3     	call Clean_boxes_and_albums
+1493+ 9C31
+1494+ 9C31 CD F2 A2     	call Inicializa_Variables_DRAW
+1495+ 9C34
+1496+ 9C34 CD C0 A2     	call Actualiza_punteros_de_Nivel
+1497+ 9C37
+1498+ 9C37 C3 7F 9C     	jp Init_level
+1499+ 9C3A
+# file closed: Main_routines.asm
+  17  9C3A
+  18  9C3A
+  19  9C3A              ; 	INICIO  *************************************************************************************************************************************************************************
+  20  9C3A              ;
+  21  9C3A              ;	19/7/25
+  22  9C3A
+  23  9C3A              START:
+  24  9C3A
+  25  9C3A 31 00 00     	ld sp,0													; Situamos el inicio de Stack.
+  26  9C3D 3E FE        	ld a,$fe 												; IM2 ON. Vector de interrupciones a $fcff, (defw debajo de la pila).
+  27  9C3F ED 47        	ld i,a 													; Byte alto de la dirección donde se encuentra el vector de interrupciones.
+  28  9C41 ED 5E        	IM 2 											   		; Habilitamos el modo 2 de INTERRUPCIONES.
+  29  9C43
+  30  9C43 F3           	di
+  31  9C44
+  32  9C44              Main_menu:
+  33  9C44
+  34  9C44 CD 14 A9     	call Clean_and_logo	; v2. Ok.
+  35  9C47 CD 7B C5     	call Print_Main_menu	; v2. Ok.
+  36  9C4A CD 9B AD     	call Firma	; v2. Ok.
+  37  9C4D
+  38  9C4D              ;	Print Best Score if it exist.
+  39  9C4D
+  40  9C4D 3A DA 96     	ld a,(Ctrl_7)
+  41  9C50 CB 47        	bit 0,a
+  42  9C52
+  43  9C52 C4 25 C2     	call nz,Print_new_best_score	; v2. Ok. 				; Hemos superado la puntuación máxima. Imprimimos la nueva puntuación.
+  44  9C55
+  45  9C55 CD FE A0     	call Main_menu_key	; v2. Ok.							; Bucle cerrado de escaneo del teclado buscando: "K", "E", "S" y "D".
+  46  9C58
+  47  9C58 3A 7E 96     	ld a,(Ctrl_6)
+  48  9C5B CB 4F        	bit 1,a
+  49  9C5D 20 E5        	jr nz,Main_menu 										; No hemos pulsado "FIRE" en los menús: KEYBOARD, KEMPSTON, SINCLAIR o hemos definido teclas.
+  50  9C5F
+  51  9C5F              INICIALIZACION:
+  52  9C5F
+  53  9C5F              ;	Marcadores. -------------------------------------
+  54  9C5F
+  55  9C5F              ;	Clean screen.
+  56  9C5F
+  57  9C5F 3E 45        	ld a,%01000101											; Attrs.: BRIGHT, BLACK PAPER, CYAN INK.
+  58  9C61 CD E8 9E     	call Cls	; v2. Ok.
+  59  9C64
+  60  9C64              ;	Print Lives and Shields.
+  61  9C64
+  62  9C64 CD 00 B0     	call Pinta_Vida	; v2. Ok.
+  63  9C67 CD 00 B0     	call Pinta_Vida
+  64  9C6A CD 00 B0     	call Pinta_Vida
+  65  9C6D
+  66  9C6D CD 33 B0     	call Pinta_Escudo	; v2. Ok.
+  67  9C70 CD 33 B0     	call Pinta_Escudo
+  68  9C73 CD 33 B0     	call Pinta_Escudo
+  69  9C76
+  70  9C76              ;	Imprime el logo "Score:" en el marcador.
+  71  9C76
+  72  9C76 CD E1 AE     	call Print_SCORE_Logo	; v2. Ok.
+  73  9C79
+  74  9C79              ;	Make Stars & moon.
+  75  9C79
+  76  9C79 CD 04 AF     	call Print_Moon	; v2. Ok.
+  77  9C7C CD A7 A9     	call make_stars	; v2. Ok.
+  78  9C7F
+  79  9C7F              Init_level:
+  80  9C7F
+  81  9C7F              ;	Fabrica 7 n° pseudo aleatorios.
+  82  9C7F
+  83  9C7F 06 07        	ld b,7
+  84  9C81 21 8B 92     	ld hl,Numeros_aleatorios 								; Dirección de mem. donde almacenamos los nº generados.
+  85  9C84
+  86  9C84 CD 8D 9E     	call Derivando_RND	; v2. Ok.
+  87  9C87
+  88  9C87 CD FB A3     	call Extrae_numero_aleatorio_y_avanza	; v2. Ok.
+  89  9C8A 32 94 96     	ld (Clock_next_entity),a 								; El 1er nº aleatorio define cuando aparece la 1ª entidad en pantalla.
+  90  9C8D
+  91  9C8D CD 2F A6     	call Inicializa_Nivel	; v2. Ok.
+  92  9C90
+  93  9C90              ; 	After [Inicializa_Nivel], BC contains:
+  94  9C90
+  95  9C90              ;					B contain (Numero_de_entidades).
+  96  9C90              ;					C contain (Tipo), (first level's entity).
+  97  9C90              ;
+  98  9C90              ; 					HL apunta al .db que define la (Clase) de la primera entidad de este nivel.
+  99  9C90
+ 100  9C90 E5           	push hl 												; PUSH (Puntero_de_entidades).
+ 101  9C91
+ 102  9C91 CD 14 AF     	call Print_enemy_counter	; v2. Ok. 					; Imprime Contador de entidades
+ 103  9C94
+ 104  9C94              ;	Imprime Puntuación.
+ 105  9C94
+ 106  9C94 C5           	push bc 												; PUSH (Numero_de_entidades) / (Clase).
+ 107  9C95
+ 108  9C95              ;	jr $
+ 109  9C95
+ 110  9C95 CD E0 AD     	call Print_Score_Counter
+ 111  9C98
+ 112  9C98 01 FF FF     	ld bc,$ffff
+ 113  9C9B CD 62 99         call DELAY
+ 114  9C9E 01 FF AF     	ld bc,$afff
+ 115  9CA1 CD 62 99         call DELAY
+ 116  9CA4
+ 117  9CA4              ;	Imprime mensaje de nivel.
+ 118  9CA4
+ 119  9CA4 CD F5 C2     	call Print_level_msg
+ 120  9CA7 CD DC A4     	call No_zeros
+ 121  9CAA
+ 122  9CAA C1           	pop bc 													; POP (Numero_de_entidades) / (Clase).
+ 123  9CAB E1           	pop hl 													; POP (Puntero_de_entidades).
+ 124  9CAC
+ 125  9CAC              ;	Prepara cajas.
+ 126  9CAC
+ 127  9CAC CD 2F A4     	call Prepara_Cajas_Master	 							; Generamos las distintas coreografías de la entidades que componen el nivel. También se inicializan las cajas "Master".
+ 128  9CAF CD B5 A6     	call Prepara_Cajas_de_Entidades
+ 129  9CB2
+ 130  9CB2              ;	Inicia Amadeus. -----------------------------------------------------------------------------------------------------------
+ 131  9CB2
+ 132  9CB2 CD EC A6     	call Inicia_Amadeus
+ 133  9CB5              ;														 	; La rutina [Genera_datos_de_impresion] habilita las interrupciones antes del RET.
+ 134  9CB5              ;														 	; DI nos asegura que no vamos a ejecutar FRAME hasta que no tengamos todas las entidades iniciadas.
+ 135  9CB5              ;														 	; La rutina [Genera_datos_de_impresion] activa las interrupciones antes del RET.
+ 136  9CB5
+ 137  9CB5 11 EE 91     	ld de,Amadeus_BOX
+ 138  9CB8 CD EF A7     	call Parametros_de_Variables_a_Caja_Master	 		; Volcamos Amadeus en (Amadeus_BOX).
+ 139  9CBB
+ 140  9CBB              ;	Limpiamos la bandeja DRAW.
+ 141  9CBB
+ 142  9CBB 01 24 00     	ld bc,Perfiles_de_velocidad-Clase-1
+ 143  9CBE 21 08 96     	ld hl,Clase
+ 144  9CC1 CD 3F 9F     	call Clean_mem
+ 145  9CC4
+ 146  9CC4              ; 	Situamos a Amadeus en el centro de la pantalla.
+ 147  9CC4
+ 148  9CC4 06 3C        	ld b,60
+ 149  9CC6 CD 5E BA     2 call Amadeus_a_izquierda
+ 150  9CC9 10 FB        	djnz 2B
+ 151  9CCB
+ 152  9CCB CD 56 AB     	call Genera_datos_de_impresion_Amadeus
+ 153  9CCE
+ 154  9CCE              ;! ------------------
+ 155  9CCE
+ 156  9CCE CD 28 99     	call Inicia_punteros_de_cajas						 	; Situa (Puntero_store_caja) en el 1er .db de la 1ª caja del índice de entidades.
+ 157  9CD1 CD 68 99     	call Inicia_Shield
+ 158  9CD4
+ 159  9CD4 2A 57 96     	ld hl,(Scanlines_album_SP)
+ 160  9CD7 22 6E 96     	ld (Techo_Scanlines_album),hl
+ 161  9CDA
+ 162  9CDA 2A 59 96     	ld hl,(Album_de_borrado)
+ 163  9CDD 22 57 96     	ld (Scanlines_album_SP),hl
+ 164  9CE0
+ 165  9CE0 21 30 91     	ld hl,Tabla_de_pintado
+ 166  9CE3 22 75 96     	ld (India_SP),hl
+ 167  9CE6
+ 168  9CE6 21 7B 96     	ld hl,Ctrl_3
+ 169  9CE9 CB C6        	set 0,(hl) 												; Indica Frame completo.
+ 170  9CEB CB D6        	set 2,(hl)
+ 171  9CED CB EE        	set 5,(hl)												; Imprimimos Amadeus.
+ 172  9CEF
+ 173  9CEF CD 12 C3     	call Clear_level_msg
+ 174  9CF2
+ 175  9CF2              ;	Transicion_de_entrada
+ 176  9CF2
+ 177  9CF2 CD 2D AA     	call Transicion_de_entrada
+ 178  9CF5
+ 179  9CF5              ;	Borramos el mensaje de nivel.
+ 180  9CF5
+ 181  9CF5 3E 04        	ld a,4
+ 182  9CF7 32 29 96     	ld (Cuad_objeto),a 										; Retardo, (transición de salida de Amadeus cuando superamos un nivel).
+ 183  9CFA
+ 184  9CFA FB           	ei
+ 185  9CFB
+ 186  9CFB 76           	halt
+ 187  9CFC
+ 188  9CFC              ; ------------------------------------
+ 189  9CFC              ;
+ 190  9CFC              ;	02/12/25
+ 191  9CFC
+ 192  9CFC              Main:
+ 193  9CFC
+ 194  9CFC 21 7C 96     	ld hl,Ctrl_4
+ 195  9CFF CB 6E        	bit 5,(hl)
+ 196  9D01 C2 00 9C     	jp nz,Next_level 										; Nivel Superado !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+ 197  9D04
+ 198  9D04              ; 	Gestión de disparos.
+ 199  9D04
+ 200  9D04 CD 9F 97     	call Change_Disparos									; Intercambiamos los álbumes de disparos.
+ 201  9D07 CD 1A BC     	call Motor_de_disparos_entidades
+ 202  9D0A CD 84 BE     	call Motor_Disparos_Amadeus								; Mueve y detecta colisión de los disparos de Amadeus.
+ 203  9D0D
+ 204  9D0D              ; 	En el FRAME que acabamos de pintar puede existir una posible colisión entre alguna entidad y Amadeus.
+ 205  9D0D              ; 	Si alguna de las coordenadas_X de alguna entidad que esté en zona de Amadeus coincide con alguna de las coordenadas_X de Amadeus, habrá que comprobar si existe colisión.
+ 206  9D0D              ; 	Este hecho lo indica el bit2 de (Impacto2).
+ 207  9D0D
+ 208  9D0D CD F7 BF     	call Detecta_colision_nave_entidad 						; La rutina verifica la colisión entre una entidad y Amadeus, (RES 2 Impacto2).
+ 209  9D10
+ 210  9D10              ; 	TEMPORIZACIONES !!!!!!!!!!!!!!!!
+ 211  9D10
+ 212  9D10 3A 6C 96     	ld a,(Permiso_de_disparo_Amadeus)
+ 213  9D13 A7           	and a
+ 214  9D14 28 04        	jr z,8F
+ 215  9D16
+ 216  9D16 3D           	dec a
+ 217  9D17 32 6C 96     	ld (Permiso_de_disparo_Amadeus),a
+ 218  9D1A
+ 219  9D1A 21 96 96     8 ld hl,CLOCK_disparos_de_entidades
+ 220  9D1D 35           	dec (hl)
+ 221  9D1E
+ 222  9D1E              ;>  *****************************************************************************
+ 223  9D1E              ;>	*****************************************************************************
+ 224  9D1E              ;>	***** Comentando la siguiente línea eliminamos los disparos de las entidades.
+ 225  9D1E CC F5 BB     	call z,Autoriza_disparo_de_entidades
+ 226  9D21              ;>  *****************************************************************************
+ 227  9D21              ;>	*****************************************************************************
+ 228  9D21
+ 229  9D21              ;	(Clock_next_entity) contiene un nº de 16 bits. El 1er nº aleatorio de los 7 generados define su valor inicial, ($0000 - $00ff).
+ 230  9D21              ;	Si en el FRAME anterior hemos eliminado a una entidad, programamos la salida de una nueva entidad para dentro de 0,8 segundos.
+ 231  9D21
+ 232  9D21              ; 	GESTIÓN DE ENTIDADES.
+ 233  9D21
+ 234  9D21              ;	Si aún quedan entidades por aparecer del bloque de entidades, (4 cajas), incrementaremos (Entidades_en_curso) y calcularemos_
+ 235  9D21              ;	_ (Clock_next_entity) para la siguiente entidad.
+ 236  9D21
+ 237  9D21              ;	--- Numero_de_entidades db 0							; Nº total de entidades maliciosas que contiene el nivel.
+ 238  9D21              ; 	--- Numero_parcial_de_entidades db 5					; Nº de cajas que contiene un bloque de entidades. (5 Cajas).
+ 239  9D21              ; 	--- Entidades_en_curso db 0								; Entidades en pantalla.
+ 240  9D21
+ 241  9D21 21 4B 96     	ld hl,Numero_parcial_de_entidades
+ 242  9D24 46           	ld b,(hl)
+ 243  9D25
+ 244  9D25              ; ----------------------------------------------------------------
+ 245  9D25
+ 246  9D25 3A 4C 96     	ld a,(Entidades_en_curso)									; Entidades que hay en pantalla.
+ 247  9D28 B8           	cp b
+ 248  9D29
+ 249  9D29 28 19        	jr z,1F
+ 250  9D2B
+ 251  9D2B 3A 78 5C     	ld a,(FRAMES)
+ 252  9D2E 47           	ld b,a
+ 253  9D2F 3A 94 96     	ld a,(Clock_next_entity)
+ 254  9D32 90           	sub b
+ 255  9D33 20 0F        	jr nz,1F
+ 256  9D35
+ 257  9D35              ; - Define el tiempo que ha de transcurrir para que aparezca la siguiente entidad. ----------------------------
+ 258  9D35
+ 259  9D35 CD FB A3     	call Extrae_numero_aleatorio_y_avanza 					; A contiene un nº aleatorio (0-255). De 0 a 5 segundos, aproximadamente.
+ 260  9D38 CD CA 97     	call Define_Clock_next_entity
+ 261  9D3B
+ 262  9D3B              ;	Incrementamos (Entidades_en_curso) y DEC (Numero_parcial_de_entidades) y (Numero_de_entidades).
+ 263  9D3B
+ 264  9D3B 21 4C 96     	ld hl,Entidades_en_curso
+ 265  9D3E 34           	inc (hl)
+ 266  9D3F
+ 267  9D3F 21 7C 96     	ld hl,Ctrl_4
+ 268  9D42 CB C6        	set 0,(hl)												; Permiso para activar a una entidad "dormida".
+ 269  9D44
+ 270  9D44 3A 4C 96     1 ld a,(Entidades_en_curso)
+ 271  9D47 A7           	and a
+ 272  9D48 CA D6 9D     	jp z,Gestion_de_Amadeus									; Si no hay entidades en curso saltamos a [Avanza_puntero_de_Scanlines_album_de_entidades].
+ 273  9D4B
+ 274  9D4B 47           	ld b,a													; No hay entidades que gestionar.
+ 275  9D4C
+ 276  9D4C              ; ( Código que ejecutamos con cada entidad: ).
+ 277  9D4C
+ 278  9D4C              ; --------------------------------------- GESTIÓN DE ENTIDADES. !!!!!!!!!!
+ 279  9D4C
+ 280  9D4C 21 30 91     	ld hl,Tabla_de_pintado 									; Inicializa `Tabla_de_pintado?.
+ 281  9D4F 22 75 96     	ld (India_SP),hl
+ 282  9D52
+ 283  9D52 21 7B 96     	ld hl,Ctrl_3 											; Indica que se produce movimiento.
+ 284  9D55 CB D6        	set 2,(hl)
+ 285  9D57
+ 286  9D57 CD 74 97     	call Change 											; Intercambio `Album_de_pintado - Album_de_borrado?.
+ 287  9D5A              ;															; `Album_de_pintado' pasa a ser ahora `Album_de_borrado' y_
+ 288  9D5A              ;	 														; _viceversa.
+ 289  9D5A AF           	xor a
+ 290  9D5B 32 2B 96     	ld (Sprite_completo),a 									; Inicializa el contador de entidades "visibles" en pantalla, (se cargan en la Tabla_de_pintado).
+ 291  9D5E
+ 292  9D5E              Bucle_de_entidades:
+ 293  9D5E
+ 294  9D5E C5           	push bc 												; Nº de entidades en curso.
+ 295  9D5F
+ 296  9D5F              ;	En primer lugar vamos a crear un puntero para ir almacenando las columnas de las distintas unidades.
+ 297  9D5F              ;	Utilizamos (Puntero_indice_mov) como puntero e Indice_Sprite_der como primer .db de almacenamiento.
+ 298  9D5F
+ 299  9D5F DD 2A 42 96  6 ld ix,(Puntero_store_caja)								; A partir de ahora IX apunta al 1er .db (Clase) de la entidad, (caja de entidades correspondiente).
+ 300  9D63 CD 3E 99     	call Salta_caja_de_entidades_vacia
+ 301  9D66
+ 302  9D66              ; Esta caja contiene datos. Es una entidad "dormida"???. Si no es así gestionamos esta entidad, (jr 5F).
+ 303  9D66
+ 304  9D66 DD 7E 01     	ld a,(ix+1)
+ 305  9D69 CB 7F        	bit 7,a
+ 306  9D6B 28 11        	jr z,5F
+ 307  9D6D
+ 308  9D6D              ; Esta entidad esta "dormida", tenemos permiso para despertarla. ???
+ 309  9D6D
+ 310  9D6D 21 7C 96     	ld hl,Ctrl_4
+ 311  9D70 CB 46        	bit 0,(hl)
+ 312  9D72 CC 4D 99     	call z,Incrementa_punteros_de_cajas 					; Si no tenemos permiso para despertarla saltaremos a la siguiente entidad activa.
+ 313  9D75
+ 314  9D75 28 E8        	jr z,6B
+ 315  9D77
+ 316  9D77 CB 86        	res 0,(hl)												; Restaura bit "despertador".
+ 317  9D79 CB BF        	res 7,a
+ 318  9D7B DD 77 01     	ld (ix+1),a												; Convierte esta entidad dormilona en una entidad ACTIVA.
+ 319  9D7E
+ 320  9D7E              ; En 1er lugar, ... existe (Impacto) de un disparo de Amadeus en esta entidad ???
+ 321  9D7E              ; Si es así, comprobamos si es la entidad en curso la alcanzada por nuestro disparo.
+ 322  9D7E
+ 323  9D7E 3A 83 96     5 ld a,(Impacto2)
+ 324  9D81 CB 5F        	bit 3,a
+ 325  9D83
+ 326  9D83 C4 13 BE     	call nz,Compara_con_coordenadas_de_disparo
+ 327  9D86
+ 328  9D86              ; Existe colisión en esta entidad por un disparo de Amadeus ???
+ 329  9D86
+ 330  9D86 DD 7E 03     	ld a,(ix+3)												; (ix+3) - (Impacto)
+ 331  9D89 CB 4F        	bit 1,a
+ 332  9D8B C4 7C 9A     	call nz,Genera_explosion
+ 333  9D8E 20 22        	jr nz,Gestiona_siguiente_entidad
+ 334  9D90
+ 335  9D90 DD 7E 03     	ld a,(ix+3)												; ld a,(Impacto)
+ 336  9D93 A7           	and a
+ 337  9D94 28 0C        	jr z,3F
+ 338  9D96
+ 339  9D96              ; IMPACTO en entidad por colisión con Amadeus.
+ 340  9D96
+ 341  9D96              ; 5/7/24
+ 342  9D96              ; Nota importante:
+ 343  9D96              ; Dos entidades pueden chocar entre ellas en zona de Amadeus. La rutina [Detecta_colision_nave_entidad] comprobará si existe colisión con la última entidad gestionada, (colisionada) y _
+ 344  9D96              ;	_en caso de no existir colisión pondrá su .db (Impacto) a "0" pero esa 1ª entidad "colisionada" seguirá manteniendo su .db (Impacto) a "1" por lo que para considerarse "colisión",_
+ 345  9D96              ;	_es requisito imprescindible que Amadeus tenga su .db (Impacto) también a "1"; en caso contrario colocaremos el .db (Impacto) de la entidad a "0" para que se vuelva a gestionar.
+ 346  9D96
+ 347  9D96 3A F1 91     	ld a,(Impacto_Amadeus)
+ 348  9D99 A7           	and a
+ 349  9D9A C4 7C 9A     	call nz,Genera_explosion
+ 350  9D9D 20 13        	jr nz,Gestiona_siguiente_entidad
+ 351  9D9F
+ 352  9D9F              ; 	Falsa colisión !!!
+ 353  9D9F
+ 354  9D9F 32 0B 96     	ld (Impacto),a											; Colocamos el .db (Impacto) de la entidad en curso a "0".
+ 355  9DA2
+ 356  9DA2              ; -------------------------------------------
+ 357  9DA2
+ 358  9DA2              ; 	Movement !!!
+ 359  9DA2
+ 360  9DA2 CD 38 97     3 call Ajusta_velocidad_entidad								; Ajusta el perfil de velocidad de la entidad en función de (Contader_de_vueltas).
+ 361  9DA5 CD E0 AA     	call Scanlines_generator
+ 362  9DA8
+ 363  9DA8              ; -------------------------------------------
+ 364  9DA8
+ 365  9DA8              ;	TODO: Generamos disparo ???
+ 366  9DA8
+ 367  9DA8 3A 6D 96     	ld a,(Permiso_de_disparo_Entidades)
+ 368  9DAB A7           	and a
+ 369  9DAC C4 10 BC     	call nz,Entidad_genera_disparo_si_procede
+ 370  9DAF
+ 371  9DAF CD 72 BF     4 call Colision_Entidad_Amadeus								; Si hay posibilidad de COLISION, set 2,(Impacto2) y (Impacto) de entidad en curso a "1".
+ 372  9DB2
+ 373  9DB2              Gestiona_siguiente_entidad:
+ 374  9DB2
+ 375  9DB2 CD 4D 99     	call Incrementa_punteros_de_cajas
+ 376  9DB5
+ 377  9DB5 C1           	pop bc
+ 378  9DB6
+ 379  9DB6 05           	dec b
+ 380  9DB7 C2 5E 9D     	jp nz,Bucle_de_entidades
+ 381  9DBA
+ 382  9DBA 21 83 96     	ld hl,Impacto2 											; Inicializamos el FLAG de impacto.
+ 383  9DBD CB 9E        	res 3,(hl)
+ 384  9DBF
+ 385  9DBF              ; 	Hemos gestionado todas las entidades.					--------------------------------------------------------------------------------------------------
+ 386  9DBF
+ 387  9DBF CD 33 98     	call Inicializa_India_y_limpia_Tabla_de_impresion 		; Inicializa el puntero (India_SP) y sanea la (Tabla_para_ordenar_entidades_antes_de_pintar).
+ 388  9DC2 CD 4A 98     	call Ordena_tabla_de_pintado
+ 389  9DC5 CD 28 99     	call Inicia_punteros_de_cajas 							; Hemos terminado de mover todas las entidades. Nos situamos al principio del índice de entidades.
+ 390  9DC8
+ 391  9DC8 CD E2 97     	call Borra_diferencia
+ 392  9DCB
+ 393  9DCB 3A 7B 96     	ld a,(Ctrl_3)
+ 394  9DCE CB 5F        	bit 3,a
+ 395  9DD0 20 04        	jr nz,Gestion_de_Amadeus
+ 396  9DD2
+ 397  9DD2 EB           	ex de,hl
+ 398  9DD3 71           	ld (hl),c
+ 399  9DD4 23           	inc hl
+ 400  9DD5 70           	ld (hl),b												; Nuevo techo, mayor que el anterior.
+ 401  9DD6
+ 402  9DD6              ;	! GESTIONA AMADEUS !!!!!!!!!!
+ 403  9DD6
+ 404  9DD6              Gestion_de_Amadeus:
+ 405  9DD6
+ 406  9DD6 21 7D 96     	ld hl,Ctrl_5
+ 407  9DD9 CB 76        	bit 6,(hl)
+ 408  9DDB 28 2E        	jr z,7F
+ 409  9DDD
+ 410  9DDD              ;	El bit 6 de (Ctrl_5) indica que la partida ha terminado. Ahora el .defw (Entidad_sospechosa_de_colision) es un temporizador_
+ 411  9DDD              ;	_de 16 bits que determina cuanto tiempo va a estar el mensaje "GAME OVER" en pantalla.
+ 412  9DDD
+ 413  9DDD              ;	GAME OVER !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+ 414  9DDD
+ 415  9DDD              ;	Desactiva controles KEMPSTON.
+ 416  9DDD              ;	Reponemos los controles KEYBOARD en caso de haber seleccionado joystick SINCLAIR.
+ 417  9DDD              ;	Si la caja de 4 bytes (Sinclair_db_box) está vacía no habrá transvase de datos.
+ 418  9DDD
+ 419  9DDD CD 64 C0     	call Game_over_noise	; v2. Ok.
+ 420  9DE0
+ 421  9DE0 21 DA 96     	ld hl,Ctrl_7
+ 422  9DE3 CB 8E        	res 1,(hl)
+ 423  9DE5
+ 424  9DE5 21 6F 92     	ld hl,Keyboard_db_box
+ 425  9DE8 7E           	ld a,(hl)
+ 426  9DE9 A7           	and a
+ 427  9DEA 28 0E        	jr z,Game_over_00
+ 428  9DEC
+ 429  9DEC              ;	Restaura los controles de teclado. Partida anterior con SINCLAIR JOYSTICK..
+ 430  9DEC
+ 431  9DEC 06 04        	ld b,4
+ 432  9DEE 2B           	dec hl
+ 433  9DEF 11 FA 96     	ld de,Move_LEFT-1
+ 434  9DF2
+ 435  9DF2              Restore_keyboard_controls
+ 436  9DF2
+ 437  9DF2 23           	inc hl
+ 438  9DF3 13           	inc de
+ 439  9DF4
+ 440  9DF4 7E           	ld a,(hl)
+ 441  9DF5 12           	ld (de),a
+ 442  9DF6 AF           	xor a
+ 443  9DF7 77           	ld (hl),a
+ 444  9DF8
+ 445  9DF8 10 F8        	djnz Restore_keyboard_controls
+ 446  9DFA
+ 447  9DFA              Game_over_00
+ 448  9DFA
+ 449  9DFA 2A 84 96     	ld hl,(Entidad_sospechosa_de_colision)
+ 450  9DFD 2B           	dec hl
+ 451  9DFE
+ 452  9DFE 7C           	ld a,h
+ 453  9DFF B5           	or l
+ 454  9E00 CC 29 A9     	call z,Enter_name_screen
+ 455  9E03 CA 44 9C     	jp z,Main_menu
+ 456  9E06
+ 457  9E06 22 84 96     	ld (Entidad_sospechosa_de_colision),hl
+ 458  9E09 18 55        	jr End_frame
+ 459  9E0B
+ 460  9E0B 21 7B 96     7 ld hl,Ctrl_3
+ 461  9E0E CB 76        	bit 6,(hl)
+ 462  9E10 28 14        	jr z,Amadeus_vivo
+ 463  9E12
+ 464  9E12              ; 	Amadeus ha sido destruido.
+ 465  9E12              ; 	Decrementa (Temp_new_live).
+ 466  9E12
+ 467  9E12 21 90 96     	ld hl,Temp_new_live
+ 468  9E15 35           	dec (hl)
+ 469  9E16 20 48        	jr nz,End_frame
+ 470  9E18
+ 471  9E18              ; 	Una vida menos. Reinicia Amadeus, reinicia Shield. (aparece nueva nave).
+ 472  9E18
+ 473  9E18 21 BB 96     	ld hl,Lives
+ 474  9E1B 35           	dec (hl)
+ 475  9E1C
+ 476  9E1C CC 01 AA     	call z,game_over	; v2. Ok.
+ 477  9E1F 28 3F        	jr z,End_frame
+ 478  9E21
+ 479  9E21              New_Amadeus:
+ 480  9E21
+ 481  9E21 CD FF 96     	call Reinicia_Amadeus
+ 482  9E24 18 3A        	jr End_frame
+ 483  9E26
+ 484  9E26              ; 	Hay Impacto???, Existe movimiento???, Disparamos???, Pausamos el juego???
+ 485  9E26
+ 486  9E26              Amadeus_vivo:
+ 487  9E26
+ 488  9E26 3A F1 91     	ld a,(Impacto_Amadeus)
+ 489  9E29 A7           	and a
+ 490  9E2A C4 4F 9B     	call nz,Genera_explosion_Amadeus
+ 491  9E2D 20 31        	jr nz,End_frame
+ 492  9E2F
+ 493  9E2F 3A 4B 96     	ld a,(Numero_parcial_de_entidades)
+ 494  9E32 A7           	and a
+ 495  9E33 CC 0D AA     	call z,Dispara_salida_de_amadeus
+ 496  9E36
+ 497  9E36              ;	Control.
+ 498  9E36
+ 499  9E36 CD 72 A1     	call Main_keyboard_routine
+ 500  9E39 CD 2E A1     	call Kempston_control
+ 501  9E3C
+ 502  9E3C 21 14 96     	ld hl,Ctrl_2
+ 503  9E3F CB 76        	bit 6,(hl)
+ 504  9E41 28 10        	jr z,2F
+ 505  9E43
+ 506  9E43              ;	Se ha iniciado la salida de Amadeus por la parte baja de la pantalla, NIVEL SUPERADO.
+ 507  9E43
+ 508  9E43 21 29 96     	ld hl,Cuad_objeto                                       ; 2ª Función de (Cuad_objeto).
+ 509  9E46 35           	dec (hl)												; DEC temporizador, (FRAME rate) de la transición de salida.
+ 510  9E47 20 0A        	jr nz,2F												; No forzamos la impresión de Amadeus si no ha habido pulsación de teclas.
+ 511  9E49
+ 512  9E49              ;	Forzamos la impresión de Amadeus e inicializamos el temporizador.
+ 513  9E49
+ 514  9E49 3E 02        	ld a,2
+ 515  9E4B 77           	ld (hl),a												; INICIALIZA el temporizador, (FRAME/rate) de la transición de salida.
+ 516  9E4C
+ 517  9E4C 21 7B 96     	ld hl,Ctrl_3
+ 518  9E4F CB EE        	set 5,(hl)
+ 519  9E51
+ 520  9E51 18 07        	jr Vivo_y_coleando
+ 521  9E53
+ 522  9E53 21 7B 96     2 ld hl,Ctrl_3
+ 523  9E56 CB 6E        	bit 5,(hl)
+ 524  9E58 28 06        	jr z,End_frame											; NO hemos pulsado tecla, NO hay transición.
+ 525  9E5A
+ 526  9E5A              Vivo_y_coleando
+ 527  9E5A
+ 528  9E5A CD 8F 97     	call Change_Amadeus
+ 529  9E5D CD 56 AB     	call Genera_datos_de_impresion_Amadeus					; Genera los datos de impresión de la nave.
+ 530  9E60
+ 531  9E60              End_frame:
+ 532  9E60
+ 533  9E60              ; 	23/08/24 Llegados a este punto: NO HAY POSIBILIDAD DE GENERAR MÁS DISPAROS.
+ 534  9E60              ; 	Generamos los datos de impresión en el álbum_de_pintado y limpiamos el sobrante de datos del anterior FRAME si toca.
+ 535  9E60
+ 536  9E60 CD 88 AC     	call Genera_datos_de_impresion_disparos_Entidades
+ 537  9E63 CD D3 BE     	call Genera_datos_de_impresion_disparos_Amadeus			; Genera los datos de impresión de los disparos de Amadeus y entidades.
+ 538  9E66 CD 60 BE     	call Calcula_bytes_pintado_disparos
+ 539  9E69 CD 6D BE     	call Limpia_album_de_pintado_disparos_entidades
+ 540  9E6C
+ 541  9E6C              ; ------------ ------------- --------------
+ 542  9E6C
+ 543  9E6C 2A 59 96     	ld hl,(Album_de_borrado)
+ 544  9E6F 22 57 96     	ld (Scanlines_album_SP),hl
+ 545  9E72
+ 546  9E72 21 4E 91     	ld hl,Tabla_de_borrado
+ 547  9E75 22 79 96     	ld (India_3_SP),hl
+ 548  9E78
+ 549  9E78 21 7B 96     	ld hl,Ctrl_3
+ 550  9E7B CB C6        	set 0,(hl) 												; Indica Frame completo.
+ 551  9E7D
+ 552  9E7D CB 9E        	res 3,(hl)
+ 553  9E7F CB A6        	res 4,(hl)
+ 554  9E81
+ 555  9E81 21 7C 96     	ld hl,Ctrl_4
+ 556  9E84 CB 86        	res 0,(hl)
+ 557  9E86
+ 558  9E86 AF           	xor a
+ 559  9E87 D3 FE        	out ($fe),a
+ 560  9E89
+ 561  9E89 76           	halt
+ 562  9E8A
+ 563  9E8A C3 FC 9C     	jp Main
+ 564  9E8D
+ 565  9E8D              ;	-----------------------------------------------------------------------------------------
+ 566  9E8D
+ 567  9E8D
+ 568  9E8D              	include "Generic_functions.asm"
 # file opened: Generic_functions.asm
    1+ 9E8D              ; ******************************************************************************************************************************************************************************************
    2+ 9E8D              ;
@@ -6164,7 +6167,7 @@
  841+ A033 C9               ret
  842+ A034
 # file closed: Generic_functions.asm
-2067  A034              	include "Keyboard_routines.asm"
+ 569  A034              	include "Keyboard_routines.asm"
 # file opened: Keyboard_routines.asm
    1+ A034
    2+ A034              ; ------------------------------------------------------------------------
@@ -6559,7 +6562,7 @@
  391+ A15E A7           	and a
  392+ A15F C0           	ret nz 													; No leemos SHIELD, estamos ejecutando escudo.
  393+ A160
- 394+ A160 CD BB 9B     	call Inicia_Shield
+ 394+ A160 CD 68 99     	call Inicia_Shield
  395+ A163
  396+ A163              ; ----- Shield iniciado
  397+ A163
@@ -6603,12 +6606,12 @@
  435+ A187
  436+ A187 3A FE 96         ld a,(Move_SHIELD)
  437+ A18A BB               cp e
- 438+ A18B CC BB 9B     	call z,Inicia_Shield
+ 438+ A18B CC 68 99     	call z,Inicia_Shield
  439+ A18E 28 09        	jr z,2F 												; SHIELD iniciado.
  440+ A190
  441+ A190 3A FE 96     	ld a,(Move_SHIELD)
  442+ A193 BA               cp d
- 443+ A194 CC BB 9B     	call z,Inicia_Shield
+ 443+ A194 CC 68 99     	call z,Inicia_Shield
  444+ A197 20 0E        	jr nz,1F
  445+ A199
  446+ A199              ; ----- Shield iniciado
@@ -7003,7 +7006,7 @@
  835+ A2BF C9           	ret
  836+ A2C0
 # file closed: Keyboard_routines.asm
-2068  A2C0              	include "Rutinas_de_inicio_y_niveles.asm"
+ 570  A2C0              	include "Rutinas_de_inicio_y_niveles.asm"
 # file opened: Rutinas_de_inicio_y_niveles.asm
    1+ A2C0              ; -----------------------------------------------------------------------
    2+ A2C0              ;
@@ -7793,7 +7796,7 @@
  786+ A571              ; ****************************************************************************
  787+ A571              ; ****************************************************************************
  788+ A571
- 789+ A571 CD 06 9B     	call Codifica_Puntero_de_impresion
+ 789+ A571 CD B3 98     	call Codifica_Puntero_de_impresion
  790+ A574 CD A2 A5     	call Guarda_movimiento_masticado
  791+ A577 CD 91 BA     	call Movimiento
  792+ A57A
@@ -8313,7 +8316,7 @@
 1306+ A6B5
 1307+ A6B5              ; Preparamos los punteros de las cajas de entidades:
 1308+ A6B5
-1309+ A6B5 CD 7B 9B     	call Inicia_punteros_de_cajas									; Situa (Puntero_store_caja) en el 1er .db de la 1ª caja del índice de entidades.
+1309+ A6B5 CD 28 99     	call Inicia_punteros_de_cajas									; Situa (Puntero_store_caja) en el 1er .db de la 1ª caja del índice de entidades.
 1310+ A6B8              ;																	; Situa (Puntero_restore_caja) en el 1er .db de la 2ª caja del índice de cajas de entidades.
 1311+ A6B8 CD F8 A7     	call Inicializa_Numero_parcial_de_entidades						; Actualiza (Numero_de_entidades) y (Numero_parcial_de_entidades).
 1312+ A6BB
@@ -8358,7 +8361,7 @@
 1351+ A6D8 22 0C 96     	ld (Puntero_de_impresion),hl
 1352+ A6DB 22 2A 96     	ld (Columnas),hl 												; También limpia (Sprite_completo).
 1353+ A6DE
-1354+ A6DE CD A0 9B     	call Incrementa_punteros_de_cajas
+1354+ A6DE CD 4D 99     	call Incrementa_punteros_de_cajas
 1355+ A6E1
 1356+ A6E1              ; Siguiente entidad del Nivel.
 1357+ A6E1
@@ -9120,7 +9123,7 @@
 2113+ A914
 2114+ A914
 # file closed: Rutinas_de_inicio_y_niveles.asm
-2069  A914              	include "Transiciones_y_efectos.asm"
+ 571  A914              	include "Transiciones_y_efectos.asm"
 # file opened: Transiciones_y_efectos.asm
    1+ A914              ; ----------------------------------------------------------
    2+ A914              ;
@@ -9230,7 +9233,7 @@
  106+ A964 CB 9E        	res 3,(hl)
  107+ A966
  108+ A966 01 FF FF     	ld bc,$ffff
- 109+ A969 CD B5 9B     	call DELAY
+ 109+ A969 CD 62 99     	call DELAY
  110+ A96C
  111+ A96C C9           	ret
  112+ A96D
@@ -9804,7 +9807,7 @@
  680+ AADE 18 D7        	jr Construye_rayo
  681+ AAE0
 # file closed: Transiciones_y_efectos.asm
-2070  AAE0              	include "Genera_datos_de_impresion.asm"
+ 572  AAE0              	include "Genera_datos_de_impresion.asm"
 # file opened: Genera_datos_de_impresion.asm
    1+ AAE0              ; ---------------------------------------------------------------------------------------------------------------------------------------
    2+ AAE0              ;
@@ -9830,7 +9833,7 @@
   22+ AAE0
   23+ AAE0              Scanlines_generator:
   24+ AAE0
-  25+ AAE0 CD 37 9B     	call Take_movement
+  25+ AAE0 CD E4 98     	call Take_movement
   26+ AAE3 CD 2F AB         call Decodifica_Puntero_de_impresion
   27+ AAE6
   28+ AAE6 C5               push bc
@@ -9865,7 +9868,7 @@
   57+ AB05 CB 7F            bit 7,a
   58+ AB07 20 03        	jr nz,1F
   59+ AB09
-  60+ AB09 CD 64 9A     	call Entidad_a_Tabla_de_pintado									; Almacena la (Coordenada_Y) y dirección dentro de (Scanlines_album_SP) de la entidad en curso.
+  60+ AB09 CD 11 98     	call Entidad_a_Tabla_de_pintado									; Almacena la (Coordenada_Y) y dirección dentro de (Scanlines_album_SP) de la entidad en curso.
   61+ AB0C
   62+ AB0C F1           1 pop af
   63+ AB0D
@@ -10457,7 +10460,7 @@
  649+ ACD6 18 B6            jr 1B
  650+ ACD8
 # file closed: Genera_datos_de_impresion.asm
-2071  ACD8              	include "Print_routines.asm"
+ 573  ACD8              	include "Print_routines.asm"
 # file opened: Print_routines.asm
    1+ ACD8              ; ------------------------------------------------------------------------
    2+ ACD8              ;
@@ -12708,7 +12711,7 @@
 2247+ B4D1 C9               ret
 2248+ B4D2
 # file closed: Print_routines.asm
-2072  B4D2              	include "Draw_XOR.asm"
+ 574  B4D2              	include "Draw_XOR.asm"
 # file opened: Draw_XOR.asm
    1+ B4D2              ; ------------------------------------------------------------------
    2+ B4D2              ;
@@ -13496,7 +13499,7 @@
  784+ B743
  785+ B743
 # file closed: Draw_XOR.asm
-2073  B743              	include "Direcciones.asm"
+ 575  B743              	include "Direcciones.asm"
 # file opened: Direcciones.asm
    1+ B743              ; ******************************************************************************************************************************************************************************************
    2+ B743              ;
@@ -14356,7 +14359,7 @@
  856+ BA90 C9           	ret
  857+ BA91
 # file closed: Direcciones.asm
-2074  BA91              	include "Movimiento.asm"
+ 576  BA91              	include "Movimiento.asm"
 # file opened: Movimiento.asm
    1+ BA91              ; ----- ----- ----- ----- -----
    2+ BA91              ;
@@ -14746,7 +14749,7 @@
  386+ BBF4 C9           4 ret
  387+ BBF5
 # file closed: Movimiento.asm
-2075  BBF5              	include "Disparo.asm"
+ 577  BBF5              	include "Disparo.asm"
 # file opened: Disparo.asm
    1+ BBF5              ;------------------------------------------
    2+ BBF5              ;
@@ -16200,7 +16203,7 @@
 1450+ C064
 1451+ C064
 # file closed: Disparo.asm
-2076  C064              	include "Sound.asm"
+ 578  C064              	include "Sound.asm"
 # file opened: Sound.asm
    1+ C064              ; ----------------------------------------------------------
    2+ C064              ;
@@ -16377,7 +16380,7 @@
  173+ C0CF              Pause_1:
  174+ C0CF
  175+ C0CF 01 00 40         ld bc,$4000
- 176+ C0D2 CD B5 9B     	call DELAY 												; PAUSE. Pausa entre notas, las tres primeras se ejecutan ligadas.
+ 176+ C0D2 CD 62 99     	call DELAY 												; PAUSE. Pausa entre notas, las tres primeras se ejecutan ligadas.
  177+ C0D5
  178+ C0D5              Note_4:
  179+ C0D5
@@ -16398,7 +16401,7 @@
  194+ C0E9              Pause_2:
  195+ C0E9
  196+ C0E9 01 00 40         ld bc,$4000
- 197+ C0EC CD B5 9B     	call DELAY 												; PAUSE.
+ 197+ C0EC CD 62 99     	call DELAY 												; PAUSE.
  198+ C0EF
  199+ C0EF              Note_6:
  200+ C0EF
@@ -16427,7 +16430,7 @@
  223+ C10E              Pause_3:
  224+ C10E
  225+ C10E 01 00 10         ld bc,$1000
- 226+ C111 CD B5 9B     	call DELAY 												; PAUSE.
+ 226+ C111 CD 62 99     	call DELAY 												; PAUSE.
  227+ C114
  228+ C114              Note_9:
  229+ C114
@@ -16450,7 +16453,7 @@
  246+ C128              Pause_4:
  247+ C128
  248+ C128 01 00 40         ld bc,$4000
- 249+ C12B CD B5 9B         call DELAY 												; PAUSE.
+ 249+ C12B CD 62 99         call DELAY 												; PAUSE.
  250+ C12E
  251+ C12E              Note_11:
  252+ C12E
@@ -16463,7 +16466,7 @@
  259+ C138              Pause_5:
  260+ C138
  261+ C138 01 F0 5F         ld bc,$5ff0
- 262+ C13B CD B5 9B         call DELAY 												; PAUSE.
+ 262+ C13B CD 62 99         call DELAY 												; PAUSE.
  263+ C13E
  264+ C13E              Note_12:
  265+ C13E
@@ -16802,7 +16805,7 @@
  598+ C225
  599+ C225
 # file closed: Sound.asm
-2077  C225              	include "Print_text_msg.asm"
+ 579  C225              	include "Print_text_msg.asm"
 # file opened: Print_text_msg.asm
    1+ C225              ; ----------------------------------------------------------
    2+ C225              ;
@@ -17152,7 +17155,7 @@
  346+ C333 10 FA            djnz 3B
  347+ C335
  348+ C335 01 00 06         ld bc,$0600                                               ; Velocidad del borrado del mensaje.
- 349+ C338 CD B5 9B         call DELAY
+ 349+ C338 CD 62 99         call DELAY
  350+ C33B
  351+ C33B E1               pop hl
  352+ C33C
@@ -17276,7 +17279,7 @@
  470+ C37F              ;   Retardo antes de leer el teclado. Evita que la rutina de escaneo recoga la tecla "D" , última pulsación en el menú principal.
  471+ C37F
  472+ C37F 01 FF FD         ld bc,$fdff
- 473+ C382 CD B5 9B         call DELAY
+ 473+ C382 CD 62 99         call DELAY
  474+ C385
  475+ C385 D9               exx                                                     ; Pasamos a los registros principales.
  476+ C386
@@ -17349,15 +17352,15 @@
  543+ C3B6              ;   DELAY before EXIT to Main menu.
  544+ C3B6
  545+ C3B6 01 FF FF         ld bc,$ffff
- 546+ C3B9 CD B5 9B         call DELAY
+ 546+ C3B9 CD 62 99         call DELAY
  547+ C3BC 01 FF FF         ld bc,$ffff
- 548+ C3BF CD B5 9B         call DELAY
+ 548+ C3BF CD 62 99         call DELAY
  549+ C3C2 01 FF FF         ld bc,$ffff
- 550+ C3C5 CD B5 9B         call DELAY
+ 550+ C3C5 CD 62 99         call DELAY
  551+ C3C8 01 FF FF         ld bc,$ffff
- 552+ C3CB CD B5 9B         call DELAY                                              ; DELAY before EXIT to Main menu.
+ 552+ C3CB CD 62 99         call DELAY                                              ; DELAY before EXIT to Main menu.
  553+ C3CE 01 FF FF         ld bc,$ffff
- 554+ C3D1 CD B5 9B         call DELAY
+ 554+ C3D1 CD 62 99         call DELAY
  555+ C3D4
  556+ C3D4              ; Clean Define menu.
  557+ C3D4
@@ -18027,7 +18030,7 @@
 1221+ C5FC
 1222+ C5FC
 # file closed: Print_text_msg.asm
-2078  C5FC              	include "Niveles.asm"
+ 580  C5FC              	include "Niveles.asm"
 # file opened: Niveles.asm
    1+ C5FC              ; --------------------------------------------------------------------------------------------------------------
    2+ C5FC
@@ -18140,11 +18143,11 @@
  109+ C638
  110+ C638
 # file closed: Niveles.asm
-2079  C638
-2080  C638
-2081  C638              	SAVESNA "Amadeus.sna", START
-2082  C638
-2083  C638
-2084  C638
-2085  C638
+ 581  C638
+ 582  C638
+ 583  C638              	SAVESNA "Amadeus.sna", START
+ 584  C638
+ 585  C638
+ 586  C638
+ 587  C638
 # file closed: Main.asm
