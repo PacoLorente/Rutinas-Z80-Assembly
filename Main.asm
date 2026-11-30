@@ -14,9 +14,21 @@
 	include "Patrones_de_mov.asm"
 	include "Variables_de_programa.asm"
 	include "Main_routines.asm"
+	include "Generic_functions.asm"
+	include "Keyboard_routines.asm"
+	include "Rutinas_de_inicio_y_niveles.asm"
+	include "Transiciones_y_efectos.asm"
+	include "Genera_datos_de_impresion.asm"
+	include "Print_routines.asm"
+	include "Draw_XOR.asm"
+	include "Direcciones.asm"
+	include "Movimiento.asm"
+	include "Disparo.asm"
+	include "Sound.asm"
+	include "Print_text_msg.asm"
+	include "Niveles.asm"
 
-
-; 	INICIO  *************************************************************************************************************************************************************************
+; 	Main routine  ------------------------------------
 ;
 ;	19/7/25
 
@@ -452,6 +464,7 @@ Game_over_00
 	ld a,h
 	or l
 	call z,Enter_name_screen
+
 	jp z,Main_menu
 
 	ld (Entidad_sospechosa_de_colision),hl
@@ -561,24 +574,6 @@ End_frame:
 	halt												
 
 	jp Main
-
-;	-----------------------------------------------------------------------------------------
-
-
-	include "Generic_functions.asm"
-	include "Keyboard_routines.asm"
-	include "Rutinas_de_inicio_y_niveles.asm"
-	include "Transiciones_y_efectos.asm"
-	include "Genera_datos_de_impresion.asm"
-	include "Print_routines.asm"
-	include "Draw_XOR.asm"
-	include "Direcciones.asm"
-	include "Movimiento.asm"
-	include "Disparo.asm"
-	include "Sound.asm"
-	include "Print_text_msg.asm"
-	include "Niveles.asm"
-
 
 	SAVESNA "Amadeus.sna", START
 
