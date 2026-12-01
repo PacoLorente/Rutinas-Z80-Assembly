@@ -1864,7 +1864,7 @@ Situa_en_indice_de_digitos_grandes: 					; Subrutina de [Num_de_entidades_a_deci
 ;	Utilizaremos estas variables para construir el marcador de 5 dígitos digital que muestra nuestra puntuación.
 ;
 
-Score_a_BCD:
+Score_to_decimal:
 
 ; En 1er lugar inicializamos la variable de Ctrl, (Score_hex) y todos los dígitos BCD del marcador SCORE.
 

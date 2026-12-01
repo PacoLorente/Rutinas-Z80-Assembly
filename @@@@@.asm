@@ -8,6 +8,7 @@ Cambiar la rutina de impresión de Amadeus, NO IMPLEMENTAR FUNCIÓN XOR !!!
 
 Rutinas v2. Ok. :   ; v2. Ok.
 
+calcula_tercio:
 make_stars:
 Main_menu_key:
 Define_menu:
@@ -43,6 +44,8 @@ Extrae_numero_aleatorio_y_avanza:
 Num_de_entidades_a_decimal:
 Inicializa_Nivel:
 Print_enemy_counter:
+Actualiza_Score:
+
 
 ;>>> Variables o cajas que NO SE REINICIAN NUNCA !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
@@ -104,7 +107,7 @@ Estas 2 variables sólo se utilizan en las pantallas de menú. Se pueden utiliza
 (Puntero_de_vidas) ..... defw Tabla_marcador_de_vidas [Pinta_Vida], [Borra_vida] ----- REINICIA GAME OVER !!!
 (Puntero_de_escudos) .....defw Tabla_marcador_de_escudos [Pinta_Escudo] ----- REINICIA GAME OVER !!!
 
-
+(Score_hex) ..... defw $0000 Actualiza_Score [Main_routines] ----- REINICIA GAME OVER !!!
 
 
 

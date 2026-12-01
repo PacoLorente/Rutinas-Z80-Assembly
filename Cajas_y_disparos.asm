@@ -97,8 +97,8 @@ Indice_de_cajas_master:
 
 Caja_master_1:
 
-	db 0 											; (Clase).
-	db 0 											; (Tipo).
+	db 0 											; (Clase). (1,2,3,...).
+	db 0 											; (Tipo). (BadSat), (BadPlate), ...
 	db 0											; (Contador_de_vueltas).
 	db 0											; (Impacto).
 	defw 0											; (Puntero_de_impresion).
@@ -278,15 +278,15 @@ Caja_5
 
 Indice_de_definiciones_de_entidades:
 
-	defw Entidad_Tipo_Badsat
-	defw Entidad_Tipo_Badsat
-	defw Entidad_Tipo_Badsat
-	defw Entidad_Tipo_Badplate
-	defw Entidad_Tipo_Badplate
-	defw Entidad_Tipo_Badplate
+	defw Entidad_Tipo_Badsat 						; (Clase) 1
+	defw Entidad_Tipo_Badsat 						; (Clase) 2
+	defw Entidad_Tipo_Badsat 						; (Clase) 4
+	defw Entidad_Tipo_Badplate 						; (Clase) 5
+	defw Entidad_Tipo_Badplate 						; (Clase) 6
+	defw Entidad_Tipo_Badplate 						; (Clase) 7
 
 ; Entidades (Tipo) BADSAT. (Satélites poseidos). 
-; (Clase): 1,2 y 3
+; (Clase)s: 1,2 y 3
 
 Entidad_Tipo_Badsat:
 
@@ -299,7 +299,7 @@ Entidad_Tipo_Badsat:
 
 
 ; Entidades (Tipo) BADPLATE. (Platillos volantes).
-; (Clase): 4 y 5
+; (Clase)s: 4 y 5
 
 Entidad_Tipo_Badplate:
 

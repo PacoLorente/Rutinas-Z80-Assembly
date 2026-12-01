@@ -444,7 +444,7 @@ Puntero_decenas_grandes defw 0 								;      "       "           "      "      
 
 ; SCORE PANEL:
 
-Score_hex defw 0
+Score_hex defw 0                                            ; Almacena la puntuación actual, $0000.
 
 Score_BCD_unidades db 0
 Score_BCD_decenas db 0

@@ -1103,8 +1103,8 @@ Siguiente_frame_explosion:
 ; Numero_parcial_de_entidades db 0							; Nº de cajas que contiene un bloque de entidades. (6 Cajas).
 ; Entidades_en_curso db 0									; Entidades en pantalla.
 
-	call Incrementa_Score
-	call Score_a_BCD
+	call Actualiza_Score	; v2. Ok.
+	call Score_to_decimal
 	call Actualiza_Punteros_Score 							; Actualizamos los dígitos BCD del marcador Score, (Score_hex) y fijamos los punteros BCD_Score.
 
 	call Decrementa_techo 									; Cada vez que eliminamos a una entidad decrementamos el valor de (Max_time_to_appear_entities).
@@ -1393,20 +1393,34 @@ Decrementa_techo:
 
 ; ------------------------------
 ;
-;	24/6/26
+;	1/12/26
 ;
-;	INPUTS: IX apunta al prumer .db (Clase) de la caja de entidades.
+;	Actualiza la puntuación, (Score_hex).
+;
+;	Los dos factores a tener en cuenta para actualizar la puntuación son:
+;
+;		1. Tercio de pantalla donde se encuentra la entidad alcanzada, (máx. puntuación en el 1er tercio, mín. en el 3°).
+;		2. Velocidad de la entidad, (Contador_de_vueltas) = "$01,$02,$04,$08,$10 y $20". A mayor n° de vueltas, mayor velocidad de la entidad y por lo tanto,_
+; 			_ mayor puntuación.
+;
+;	(Score_hex)= (Tercio_de_pantalla) + (Contador_de_vueltas).
+;
+;	INPUTS: IX apunta al primer byte, (Clase) de la caja de la entidad en curso.
+;	MODIFY:	AF, HL y BC, (Score_hex).
+;
+;	OUTPUT;	Update (Score_hex).
 
-Incrementa_Score:
 
-	ld a,(ix+1)
-	ld b,a 									; (Tipo) de entidad en B. BadSat, Badplate, ...
+Actualiza_Score:
+
+	ld b,(ix+1) 							; (Tipo) de entidad en B. (BadSat, Badplate, ...).
 
 	ld hl,Tabla_de_puntuacion -1
+
 1 inc hl
 	djnz 1B
 
-	ld c,(hl) 								; C contiene la puntuación BASE.
+	ld c,(hl) 								; C contiene la puntuación BASE de la entidad (Tipo).
 
 ;											; Tabla_de_puntuacion base, (1er tercio de pantalla).
 
@@ -1419,33 +1433,34 @@ Incrementa_Score:
 	ld l,(ix+4)
 	ld h,(ix+5) 							; Carga HL con el (Puntero_de_impresion) de esta entidad para calcular en que tercio de la pantalla se encuentra.
 
-	call calcula_tercio
-	jr z,vel                                ; Puntuación BASE en el 1er tercio de pantalla.
+	call calcula_tercio	; v2. Ok.
+	jr z,Add_vel                            ; Puntuación BASE si la entidad se encuentra en el 1er tercio de pantalla.
 
 	dec c
 	dec c
 	dec c
 
 	dec a
-	jr z,vel 								; (Puntuación Base)-3 en el 2º tercio.
+	jr z,Add_vel 							; (Puntuación Base)-3 si la entidad se encuentra en el 2º tercio.
 
 	dec c
-	dec c 									; (Puntuación Base)-5 en el 3er tercio.
+	dec c 									; (Puntuación Base)-5 si la entidad se encuentra en el 3er tercio.
 
-vel
+Add_vel:
 
-	ld a,(ix+10)
+	ld a,(ix+2) 							; Cargamos A con el (Contador_de_vueltas): "$01,$02,$04,$08,$10 y $20".
 
 	add c
-	ld c,a 									; A la puntuación le sumamos el perfil de velocidad.
+	ld c,a 									; A la puntuación le sumamos el perfil de velocidad, (Contador_de_vueltas).
 
-suma
+Update_SCORE:
 
 	and a
+
 	ld hl,(Score_hex)
 	adc hl,bc
 
-	ld (Score_hex),hl
+	ld (Score_hex),hl 						; Puntuación actualizada.
 
 	ret
 
