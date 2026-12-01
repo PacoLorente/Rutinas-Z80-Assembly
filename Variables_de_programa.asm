@@ -452,7 +452,7 @@ Score_BCD_centenas db 0
 Score_BCD_unidades_de_millar db 0
 Score_BCD_decenas_de_millar db 0
 
-Puntero_de_unidades_Score defw Cero_Score
+Puntero_de_unidades_Score defw Cero_Score 					; Apuntan a los .data que forman los NUEVE dígitos decimales. Inicialmente "0".
 Puntero_de_decenas_Score defw Cero_Score
 Puntero_de_centenas_Score defw Cero_Score
 Puntero_de_um_Score defw Cero_Score

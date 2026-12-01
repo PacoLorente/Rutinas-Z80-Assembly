@@ -144,7 +144,7 @@ Siete_Score equ $3db8
 Ocho_Score equ $3dc0
 Nueve_Score equ $3dc8
 
-Unidades_Score equ $4057
+Unidades_Score equ $4057 												; Dirección de mem. de pantalla donde imprimimos el primer scan. de las unidades. 
 Unidades_Score_1 equ Unidades_Score + 256
 Unidades_Score_2 equ Unidades_Score_1 + 256
 Unidades_Score_3 equ Unidades_Score_2 + 256

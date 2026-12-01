@@ -265,66 +265,75 @@ Force_Amd_attr:
 
 ; ---------------------------------------------------------------------------
 ;
-;   16/10/25
+;   01/12/26
 ;
-;   Imprime el contador de 16 bits SCORE.
-
+;   Imprime el marcador dela PUNTUACIÓN en pantalla.
+;
+;   Direcciones de memoria ROM. Datos que forman los dígitos decimales del Spectrum.
+;
+;   Cero_Score equ $3d80
+;   Uno_Score equ $3d88
+;   Dos_Score equ $3d90
+;   Tres_Score equ $3d98
+;   Cuatro_Score equ $3da0
+;   Cinco_Score equ $3da8
+;   Seis_Score equ $3db0
+;   Siete_Score equ $3db8
+;   Ocho_Score equ $3dc0
+;   Nueve_Score equ $3dc8
 
 Print_Score_Counter:
 
-;   En 1er lugar fijamos los attr.
+;   En 1er lugar fijamos los attr. del marcador de puntuación.
 
-;   Attr.
-
-    ld hl,Unidades_Score                                           ; $4057
-    call Calcula_direccion_atributos
-
-    ld a,%01000111
-    ld b,5
+    ld hl,$5857                                                     ; Dirección de atributos de pantalla de las unidades del marcador de puntuación.
+    ld a,%01000111                                                  ; Attrs.: BRIGHT, BLACK PAPER, WHITE INK.
+    ld b,5                                                          ; Nº de chars. que tiene el marcador, (00000).
 
 1 ld (hl),a
     dec l
     djnz 1B
 
-;   Utilizamos la pila.
+;   PRINT UNIDADES.
 
-    ld (Stack),sp
-
-;   Unidades.
-
-;   Extraemos los binarios que forman el cdígito popeando con la pila.
-
-    ld sp,(Puntero_de_unidades_Score)
-
-    pop hl
-
-    ld a,l
+    ld hl,(Puntero_de_unidades_Score)                               ; 1º de los 7 bytes, (DATA ROM).
+ 
+    ld a,(hl)
     ld (Unidades_Score),a
-    ld a,h
+    
+    inc l
+
+    ld a,(hl)
     ld (Unidades_Score_1),a
 
-    pop hl
+    inc l
 
-    ld a,l
+    ld a,(hl)
     ld (Unidades_Score_2),a
 
-    ld a,h
+    inc l
+
+    ld a,(hl)
     ld (Unidades_Score_3),a
 
-    pop hl
+    inc l
 
-    ld a,l
+    ld a,(hl)
     ld (Unidades_Score_4),a
 
-    ld a,h
+    inc l
+
+    ld a,(hl)
     ld (Unidades_Score_5),a
 
-    pop hl
+    inc l
 
-    ld a,l
+    ld a,(hl)
     ld (Unidades_Score_6),a
 
-    ld a,h
+    inc l
+
+    ld a,(hl)
     ld (Unidades_Score_7),a
 
 ;   Consulta dígito de Ctrl.
@@ -333,40 +342,46 @@ Print_Score_Counter:
     and %11111110
     jp z,Exit_1
 
-;   Decenas.
+;   PRINT DECENAS.
 
-2 ld sp,(Puntero_de_decenas_Score)
+    ld hl,(Puntero_de_decenas_Score)
 
-    pop hl
-
-    ld a,l
+    ld a,(hl)
     ld (Decenas_Score),a
 
-    ld a,h
+    inc l
+
+    ld a,(hl)
     ld (Decenas_Score_1),a
 
-    pop hl
+    inc l
 
-    ld a,l
+    ld a,(hl)
     ld (Decenas_Score_2),a
 
-    ld a,h
+    inc l
+
+    ld a,(hl)
     ld (Decenas_Score_3),a
 
-    pop hl
+    inc l
 
-    ld a,l
+    ld a,(hl)
     ld (Decenas_Score_4),a
 
-    ld a,h
+    inc l
+
+    ld a,(hl)
     ld (Decenas_Score_5),a
 
-    pop hl
+    inc l
 
-    ld a,l
+    ld a,(hl)
     ld (Decenas_Score_6),a
 
-    ld a,h
+    inc l
+
+    ld a,(hl)
     ld (Decenas_Score_7),a
 
 ;   Consulta dígito de Ctrl.
@@ -377,38 +392,44 @@ Print_Score_Counter:
 
 ;   Centenas.
 
-    ld sp,(Puntero_de_centenas_Score)
+    ld hl,(Puntero_de_centenas_Score)
 
-    pop hl
-
-    ld a,l
+    ld a,(hl)
     ld (Centenas_Score),a
 
-    ld a,h
+    inc l
+
+    ld a,(hl)
     ld (Centenas_Score_1),a
 
-    pop hl
+    inc l
 
-    ld a,l
+    ld a,(hl)
     ld (Centenas_Score_2),a
 
-    ld a,h
+    inc l
+
+    ld a,(hl)
     ld (Centenas_Score_3),a
 
-    pop hl
+    inc l
 
-    ld a,l
+    ld a,(hl)
     ld (Centenas_Score_4),a
 
-    ld a,h
+    inc l
+
+    ld a,(hl)
     ld (Centenas_Score_5),a
 
-    pop hl
+    inc l
 
-    ld a,l
+    ld a,(hl)
     ld (Centenas_Score_6),a
 
-    ld a,h
+    inc l
+
+    ld a,(hl)
     ld (Centenas_Score_7),a
 
 ;   Consulta dígito de Ctrl.
@@ -419,38 +440,44 @@ Print_Score_Counter:
 
 ;   Unidades_de_millar.
 
-    ld sp,(Puntero_de_um_Score)
+    ld hl,(Puntero_de_um_Score)
 
-    pop hl
-
-    ld a,l
+    ld a,(hl)
     ld (Unidades_de_millar_Score),a
 
-    ld a,h
+    inc l
+
+    ld a,(hl)
     ld (Unidades_de_millar_Score_1),a
 
-    pop hl
+    inc l
 
-    ld a,l
+    ld a,(hl)
     ld (Unidades_de_millar_Score_2),a
 
-    ld a,h
+    inc l
+
+    ld a,(hl)
     ld (Unidades_de_millar_Score_3),a
 
-    pop hl
+    inc l
 
-    ld a,l
+    ld a,(hl)
     ld (Unidades_de_millar_Score_4),a
 
-    ld a,h
+    inc l
+
+    ld a,(hl)
     ld (Unidades_de_millar_Score_5),a
 
-    pop hl
+    inc l
 
-    ld a,l
+    ld a,(hl)
     ld (Unidades_de_millar_Score_6),a
 
-    ld a,h
+    inc l
+
+    ld a,(hl)
     ld (Unidades_de_millar_Score_7),a
 
 ;   Decenas_de_millar.
@@ -461,46 +488,50 @@ Print_Score_Counter:
     and %11110000
     jr z,Exit_1
 
-    ld sp,(Puntero_de_dm_Score)
+    ld hl,(Puntero_de_dm_Score)
 
-    pop hl
-
-    ld a,l
+    ld a,(hl)
     ld (Decenas_de_millar_Score),a
 
-    ld a,h
+    inc l
+
+    ld a,(hl)
     ld (Decenas_de_millar_Score_1),a
 
-    pop hl
+    inc l
 
-    ld a,l
+    ld a,(hl)
     ld (Decenas_de_millar_Score_2),a
 
-    ld a,h
+    inc l
+
+    ld a,(hl)
     ld (Decenas_de_millar_Score_3),a
 
-    pop hl
+    inc l
 
-    ld a,l
+    ld a,(hl)
     ld (Decenas_de_millar_Score_4),a
 
-    ld a,h
+    inc l
+
+    ld a,(hl)
     ld (Decenas_de_millar_Score_5),a
 
-    pop hl
+    inc l
 
-    ld a,l
+    ld a,(hl)
     ld (Decenas_de_millar_Score_6),a
 
-    ld a,h
+    inc l
+
+    ld a,(hl)
     ld (Decenas_de_millar_Score_7),a
 
 Exit_1
 
     xor a
     ld (Score_Ctrl),a
-
-    ld sp,(Stack)
 
     ret
 
