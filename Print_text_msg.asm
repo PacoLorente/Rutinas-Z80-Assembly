@@ -191,8 +191,8 @@ Make_Score_max_msg:
 ;   Para ello necesitamos el ASCII CODE de cada dígito del marcador SCORE.
 
     ld bc,$0500                              ; El marcador SCORE consta de 5 dígitos decimales.
-    ld hl,Score_BCD_decenas_de_millar        ; Para evitar imprimir "0", crearemos el mensaje de izquierda a derecha.
-;                                            ; Inicialmente (Score_BCD_decenas_de_millar).
+    ld hl,Score_DEC_decenas_de_millar        ; Para evitar imprimir "0", crearemos el mensaje de izquierda a derecha.
+;                                            ; Inicialmente (Score_DEC_decenas_de_millar).
     ld de,Score_max_msg
 
 KEY_CODE_de_BCD:

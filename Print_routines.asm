@@ -339,7 +339,7 @@ Print_Score_Counter:
 ;   Consulta dígito de Ctrl.
 
     ld a,(Score_Ctrl)
-    and %11111110
+    and %11111111
     jp z,Exit_1
 
 ;   PRINT DECENAS.
@@ -387,7 +387,7 @@ Print_Score_Counter:
 ;   Consulta dígito de Ctrl.
 
     ld a,(Score_Ctrl)
-    and %11111100
+    and %11111110
     jp z,Exit_1
 
 ;   Centenas.
@@ -435,7 +435,7 @@ Print_Score_Counter:
 ;   Consulta dígito de Ctrl.
 
     ld a,(Score_Ctrl)
-    and %11111000
+    and %11111100
     jr z,Exit_1
 
 ;   Unidades_de_millar.
@@ -485,7 +485,7 @@ Print_Score_Counter:
 ;   Consulta dígito de Ctrl.
 
     ld a,(Score_Ctrl)
-    and %11110000
+    and %11111000
     jr z,Exit_1
 
     ld hl,(Puntero_de_dm_Score)

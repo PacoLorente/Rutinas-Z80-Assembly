@@ -1103,6 +1103,8 @@ Siguiente_frame_explosion:
 ; Numero_parcial_de_entidades db 0							; Nº de cajas que contiene un bloque de entidades. (6 Cajas).
 ; Entidades_en_curso db 0									; Entidades en pantalla.
 
+;	PUNTUACIÓN:
+
 	call Actualiza_Score	; v2. Ok.
 	call Score_to_decimal
 	call Actualiza_Punteros_Score 							; Actualizamos los dígitos BCD del marcador Score, (Score_hex) y fijamos los punteros BCD_Score.
@@ -1511,3 +1513,156 @@ Next_level:
 	call Actualiza_punteros_de_Nivel
 
 	jp Init_level
+
+;---------------------------------------------------------------------------------------------------------------
+;
+;	02/12/26
+;
+;	Convierte el contenido hexadecimal de (Score_hex) a un valor DECIMAL. 
+;	El valor "decimal" de cada uno de los 5 dígitos es almacenado en las variables:
+;
+;	Score_DEC_unidades
+;	Score_DEC_decenas
+;	Score_DEC_centenas
+;	Score_DEC_unidades_de_millar
+;	Score_DEC_decenas_de_millarr 
+;
+;	10000d ..... $2710 ..... set (4) (Score_Ctrl)
+;	 1000d ..... $03e8 .....  "  (3)
+;	  100d ..... $0064 .....     (2)
+;	   10d ..... $000a .....     (1)
+;
+;	Utilizaremos estas variables para construir el marcador de 5 dígitos digital que muestra nuestra puntuación.
+;
+
+Score_to_decimal:
+
+; En 1er lugar inicializamos variables:
+
+;	di
+;	jr $
+;	ei
+
+	xor a 											; También coloca a "0" el FLAG "C".
+
+	ld (Score_DEC_unidades),a
+	ld (Score_DEC_decenas),a
+	ld (Score_DEC_centenas),a 
+	ld (Score_DEC_unidades_de_millar),a
+	ld (Score_DEC_decenas_de_millar),a
+
+	ld hl,(Score_hex)
+	ld de,Score_Ctrl 								; DE apunta al byte de control de Score, (Score_Ctrl). Inicialmente $0000.
+
+	ld bc,$2710 									; $2710 = 10000d.
+
+;	Averigua cuantas decenas de millar contiene (Score_hex).
+
+1 sbc hl,bc
+	jr c, Decenas_de_millar
+
+	push hl
+
+	ld hl, Score_DEC_decenas_de_millar
+	inc (hl) 										; Incrementa las decenas de millar.
+
+	pop hl
+
+; Activamos FLAG. Permiso para imprimir todos los dígitos BCD de Score.
+
+	ex de,hl
+	set 3,(hl) 										; Existen decenas de millar.
+	ex de,hl
+
+	jr 1B
+
+Decenas_de_millar
+
+	and a                                           ; Elimina la suma del Carry a ADC.
+	adc hl,bc 										; Recupera valor de (Score_hex) en HL tras comprobar qeu no hay decenas de millar.
+
+	ld bc,$03e8 									; $03e8 = 1000d.
+
+	and a 											; Elimina la resta del Carry a SBC.
+2 sbc hl,bc 										; Averigua cuantas unidades de millar contiene (Score_hex).
+
+	jr c, Unidades_de_millar
+
+	push hl
+
+	ld hl, Score_DEC_unidades_de_millar
+	inc (hl)
+
+	pop hl
+
+; Activamos FLAG. Permiso para imprimir los 4 últimos dígitos BCD de Score.
+
+	ex de,hl
+	set 2,(hl)
+	ex de,hl
+
+	jr 2B
+
+Unidades_de_millar
+
+	and a
+	adc hl,bc 										; Recupera el valor inicial en HL tras 
+
+	ld bc,$0064 									; $0064 = 100d.
+
+	and a
+3 sbc hl,bc
+
+	jr c, Centenas
+
+	push hl
+
+	ld hl, Score_DEC_centenas
+	inc (hl)
+
+	pop hl
+
+; Activamos FLAG. Permiso para imprimir los 3 últimos dígitos BCD de Score.
+
+	ex de,hl
+	set 1,(hl)
+	ex de,hl
+
+	jr 3B
+
+Centenas
+
+	and a
+	adc hl,bc
+
+	ld bc,$000a										; $000a = 10d.
+
+	and a
+4 sbc hl,bc
+
+	jr c, Decenas
+
+	push hl
+
+	ld hl, Score_DEC_decenas
+	inc (hl)
+
+	pop hl
+
+; Activamos FLAG. Permiso para imprimir los 2 últimos dígitos BCD de Score.
+
+	ex de,hl
+	set 0,(hl)
+	ex de,hl
+
+	jr 4B
+
+Decenas
+
+	and a
+	adc hl,bc 										; Recupera valor de HL.
+
+	ld a,l
+	ld (Score_DEC_unidades),a
+
+	ret

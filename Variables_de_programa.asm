@@ -446,11 +446,11 @@ Puntero_decenas_grandes defw 0 								;      "       "           "      "      
 
 Score_hex defw 0                                            ; Almacena la puntuación actual, $0000.
 
-Score_BCD_unidades db 0
-Score_BCD_decenas db 0
-Score_BCD_centenas db 0
-Score_BCD_unidades_de_millar db 0
-Score_BCD_decenas_de_millar db 0
+Score_DEC_unidades db 0
+Score_DEC_decenas db 0
+Score_DEC_centenas db 0
+Score_DEC_unidades_de_millar db 0
+Score_DEC_decenas_de_millar db 0
 
 Puntero_de_unidades_Score defw Cero_Score 					; Apuntan a los .data que forman los NUEVE dígitos decimales. Inicialmente "0".
 Puntero_de_decenas_Score defw Cero_Score
@@ -458,8 +458,17 @@ Puntero_de_centenas_Score defw Cero_Score
 Puntero_de_um_Score defw Cero_Score
 Puntero_de_dm_Score defw Cero_Score
 
-Score_Ctrl db 0 											; Byte de control. Se utiliza para no mostrar todos los dígitos de Score.
+Score_Ctrl db 0 											; Byte de control. Se utiliza para no mostrar todos los dígitos de Score en pantalla.
 ; 															; Se irán imprimiendo dñigitos conforme la puntuación vaya creciendo.
+;
+;															; Inicialmente "%0000 0000"
+;
+;															; Bit_3 a "1" Imprime el marcador SCORE completo, (indica que existen decenas de millar).
+; 															; Bit_2 a "1" Existen unidades de millar.
+; 															; Bit_1 a "1" Existen centenas.
+; 															; Bit_0 a "1" Existen decenas.
+
+; 															; Las unidades siempre se imprimirán en pantalla.
 
 Variables_DRAW2:
 
