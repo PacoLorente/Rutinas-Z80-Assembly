@@ -45,6 +45,7 @@ Num_de_entidades_a_decimal:
 Inicializa_Nivel:
 Print_enemy_counter:
 Actualiza_Score:
+Score_to_decimal:
 
 
 ;>>> Variables o cajas que NO SE REINICIAN NUNCA !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -87,8 +88,13 @@ Estas 2 variables sólo se utilizan en las pantallas de menú. Se pueden utiliza
 (Puntero_unidades_grandes) ..... defw 0	[Num_de_entidades_a_decimal] ----- NO REINICIA !!!	
 (Puntero_decenas_grandes) ..... defw 0 [Num_de_entidades_a_decimal] ----- NO REINICIA !!!	
 
+(Score_DEC_unidades) ..... db 0 [Score_to_decimal] ----- NO REINICIA !!!
+(Score_DEC_decenas) ..... db 0 [Score_to_decimal] ----- NO REINICIA !!!
+(Score_DEC_centenas) ..... db 0 [Score_to_decimal] ----- NO REINICIA !!!
+(Score_DEC_unidades_de_millar) ..... db 0 [Score_to_decimal] ----- NO REINICIA !!!
+(Score_DEC_decenas_de_millar) ..... db 0 [Score_to_decimal] ----- NO REINICIA !!!
 
-
+(Score_Ctrl) ..... db 0 [Score_to_decimal] ----- NO REINICIA !!!
 
 
 

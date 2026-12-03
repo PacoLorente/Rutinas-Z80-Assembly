@@ -531,7 +531,7 @@ Print_Score_Counter:
 Exit_1
 
     xor a
-    ld (Score_Ctrl),a
+    ld (Score_Ctrl),a                                               ; Inicializa (Score_Ctrl) siempre que imprimimos el marcador.
 
     ret
 

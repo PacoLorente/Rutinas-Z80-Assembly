@@ -470,10 +470,6 @@ Score_Ctrl db 0 											; Byte de control. Se utiliza para no mostrar todos l
 
 ; 															; Las unidades siempre se imprimirán en pantalla.
 
-; 															; Los bits 4,5,6 y 7 quedan LIBRES !!!!
-
-
-
 Variables_DRAW2:
 
 ; --------------------------------------------------

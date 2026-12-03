@@ -1106,13 +1106,7 @@ Siguiente_frame_explosion:
 ;	PUNTUACIÓN:
 
 	call Actualiza_Score	; v2. Ok.
-
-	di
-	jr $
-	ei
-
-
-	call Score_to_decimal
+	call Score_to_decimal	; v2. Ok.
 	call Actualiza_Punteros_Score 							; Actualizamos los dígitos BCD del marcador Score, (Score_hex) y fijamos los punteros BCD_Score.
 
 	call Decrementa_techo 									; Cada vez que eliminamos a una entidad decrementamos el valor de (Max_time_to_appear_entities).
@@ -1442,6 +1436,7 @@ Actualiza_Score:
 	ld h,(ix+5) 							; Carga HL con el (Puntero_de_impresion) de esta entidad para calcular en que tercio de la pantalla se encuentra.
 
 	call calcula_tercio	; v2. Ok.
+
 	jr z,Add_vel                            ; Puntuación BASE si la entidad se encuentra en el 1er tercio de pantalla.
 
 	dec c
@@ -1492,7 +1487,21 @@ Update_SCORE:
 ;
 ;	Utilizaremos estas variables para construir el marcador de 5 dígitos digital que muestra nuestra puntuación.
 ;
-;	MODIFY: AF, HL, BC y DE. 
+;	La byte contenido en la variable (Score_Ctrl) nos indica si el marcador dispone de decenas y/o unidades de millar, centenas o decenas.
+;	Se utiliza para no mostrar todos los dígitos de Score en pantalla.
+;
+; 															; Se irán imprimiendo dñigitos conforme la puntuación vaya creciendo.
+;
+;															; Inicialmente "%0000 0000"
+;
+;															; Bit_3 a "1" Imprime el marcador SCORE completo, (indica que existen decenas de millar).
+; 															; Bit_2 a "1" Existen unidades de millar.
+; 															; Bit_1 a "1" Existen centenas.
+; 															; Bit_0 a "1" Existen decenas.
+;
+; 															; Las unidades siempre se imprimirán en pantalla.
+;
+;	MODIFY: AF, HL, BC y DE.
 ;
 ;			(Score_DEC_unidades)
 ;			(Score_DEC_decenas)
@@ -1512,18 +1521,18 @@ Update_SCORE:
 
 Score_to_decimal:
 
-; En 1er lugar inicializamos variables:
+; Cada vez que iniciamos la rutina, inicializamos las variables:
 
 	xor a 											; También coloca a "0" el FLAG "C".
 
 	ld (Score_DEC_unidades),a
 	ld (Score_DEC_decenas),a
-	ld (Score_DEC_centenas),a 
+	ld (Score_DEC_centenas),a
 	ld (Score_DEC_unidades_de_millar),a
 	ld (Score_DEC_decenas_de_millar),a
 
 	ld hl,(Score_hex)
-	ld de,Score_Ctrl 								; DE apunta al byte de control de Score, (Score_Ctrl). Inicialmente $0000.
+	ld de,Score_Ctrl 								; DE apunta a la variable de control
 
 Decenas_de_millar:
 
@@ -1640,6 +1649,107 @@ Unidades:
 
 	ret
 	
+; -------------------------------------------------------------------
+;
+;	03/12/26
+;
+
+Actualiza_Punteros_Score:
+
+	di
+	jr $
+	ei
+
+	call Init_Score_Pointers 									; Inicializa los Punteros_Score.
+
+	ld de,Score_DEC_unidades
+	ld b,5
+
+; ---------------------
+
+1 ld a,(de)
+
+	exx
+
+	ld hl, Indice_de_digitos_score
+
+	and a
+	call nz, Actualiza_puntero_score
+
+; ---------------------
+
+Next_Pointer
+
+	exx
+
+	inc de 														; Siguiente byte BCD de Score.
+
+	inc hl
+	inc hl 														; Siguiente puntero.
+
+	djnz 1B
+
+	exx
+
+	ret
+
+; ---------------------
+
+Actualiza_puntero_score
+
+	ld b,a
+
+1 inc hl
+	inc hl
+
+	djnz 1B
+
+	call Extrae_address
+
+	push hl
+	pop iy
+
+	exx
+
+	ld a,iyl
+	ld (hl),a	                                            	; Actualiza la dirección hacia la que debe apuntar el puntero correspondiente.
+
+	inc hl
+
+	ld a,iyh
+	ld (hl),a
+
+	dec hl
+
+	exx
+
+	ret
+
+; ----------------------------------------------------
+;
+;	31/12/26
+;
+;	Inicializa los cinco (Punteros_Score) con "Cero_Score", ($3d80).
+;
+;	MODIFY: HL
+;
+;	OUTPUT: (A)="0".
+;			HL = Puntero_de_unidades_Score
+
+Init_Score_Pointers:
+
+	ld hl,Cero_Score
+
+	ld (Puntero_de_unidades_Score),hl
+	ld (Puntero_de_decenas_Score),hl
+	ld (Puntero_de_centenas_Score),hl
+	ld (Puntero_de_um_Score),hl
+	ld (Puntero_de_dm_Score),hl
+
+	ld hl,Puntero_de_unidades_Score
+
+	ret
+
 ; ------------------------------------------------------------------------
 ;
 ;	08/04/26
