@@ -444,13 +444,13 @@ Puntero_decenas_grandes defw 0 								;      "       "           "      "      
 
 ; SCORE PANEL:
 
-Score_hex defw 0                                            ; Almacena la puntuación actual, $0000.
+Score_hex defw 0                                            ; Almacena la puntuación actual (notación hexadecimal).
 
-Score_DEC_unidades db 0
-Score_DEC_decenas db 0
-Score_DEC_centenas db 0
-Score_DEC_unidades_de_millar db 0
-Score_DEC_decenas_de_millar db 0
+Score_DEC_unidades db 0 									; Almacena las unidades, (decimal) del marcador SCORE.
+Score_DEC_decenas db 0 										; Almacena las decenas, (decimal) del marcador SCORE.
+Score_DEC_centenas db 0 									; Almacena las centenas, (decimal) del marcador SCORE.
+Score_DEC_unidades_de_millar db 0 							; Almacena las unidades de millar, (decimal) del marcador SCORE.
+Score_DEC_decenas_de_millar db 0 							; Almacena las decenas de millar, (decimal) del marcador SCORE.
 
 Puntero_de_unidades_Score defw Cero_Score 					; Apuntan a los .data que forman los NUEVE dígitos decimales. Inicialmente "0".
 Puntero_de_decenas_Score defw Cero_Score
@@ -469,6 +469,10 @@ Score_Ctrl db 0 											; Byte de control. Se utiliza para no mostrar todos l
 ; 															; Bit_0 a "1" Existen decenas.
 
 ; 															; Las unidades siempre se imprimirán en pantalla.
+
+; 															; Los bits 4,5,6 y 7 quedan LIBRES !!!!
+
+
 
 Variables_DRAW2:
 
