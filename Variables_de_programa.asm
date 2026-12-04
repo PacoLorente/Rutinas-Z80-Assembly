@@ -446,11 +446,11 @@ Puntero_decenas_grandes defw 0 								;      "       "           "      "      
 
 Score_hex defw 0                                            ; Almacena la puntuación actual (notación hexadecimal).
 
-Score_DEC_unidades db 0 									; Almacena las unidades, (decimal) del marcador SCORE.
-Score_DEC_decenas db 0 										; Almacena las decenas, (decimal) del marcador SCORE.
-Score_DEC_centenas db 0 									; Almacena las centenas, (decimal) del marcador SCORE.
-Score_DEC_unidades_de_millar db 0 							; Almacena las unidades de millar, (decimal) del marcador SCORE.
-Score_DEC_decenas_de_millar db 0 							; Almacena las decenas de millar, (decimal) del marcador SCORE.
+Unidades_marcador_SCORE db 0 								; Almacena las unidades, (decimal) del marcador SCORE.
+Decenas_marcador_SCORE db 0 								; Almacena las decenas, (decimal) del marcador SCORE.
+Centenas_marcador_SCORE db 0 								; Almacena las centenas, (decimal) del marcador SCORE.
+Unidades_de_millar_marcador_SCORE db 0 						; Almacena las unidades de millar, (decimal) del marcador SCORE.
+Decenas_de_millar_marcador_SCORE db 0 						; Almacena las decenas de millar, (decimal) del marcador SCORE.
 
 Puntero_de_unidades_Score defw Cero_Score 					; Apuntan a los .data que forman los NUEVE dígitos decimales. Inicialmente "0".
 Puntero_de_decenas_Score defw Cero_Score

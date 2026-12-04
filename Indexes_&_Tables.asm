@@ -209,3 +209,16 @@ Tabla_de_puntuacion:
 	db 40
 	db 50
 	db 60
+
+Indice_de_digitos_score:
+
+    DEFW    Cero_Score
+    DEFW    Uno_Score
+    DEFW    Dos_Score
+    DEFW    Tres_Score
+    DEFW    Cuatro_Score
+    DEFW    Cinco_Score
+    DEFW    Seis_Score
+    DEFW    Siete_Score
+    DEFW    Ocho_Score
+    DEFW    Nueve_Score

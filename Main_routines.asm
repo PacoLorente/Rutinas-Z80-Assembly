@@ -1474,11 +1474,11 @@ Update_SCORE:
 ;	Convierte el contenido hexadecimal de (Score_hex) a un valor DECIMAL. 
 ;	El valor "decimal" de cada uno de los 5 dígitos es almacenado en las variables:
 ;
-;	Score_DEC_unidades
-;	Score_DEC_decenas
-;	Score_DEC_centenas
-;	Score_DEC_unidades_de_millar
-;	Score_DEC_decenas_de_millarr 
+;	Unidades_marcador_SCORE
+;	Decenas_marcador_SCORE
+;	Centenas_marcador_SCORE
+;	Unidades_de_millar_marcador_SCORE
+;	Decenas_de_millar_marcador_SCOREr 
 ;
 ;	10000d ..... $2710 ..... set (4) (Score_Ctrl)
 ;	 1000d ..... $03e8 .....  "  (3)
@@ -1503,20 +1503,20 @@ Update_SCORE:
 ;
 ;	MODIFY: AF, HL, BC y DE.
 ;
-;			(Score_DEC_unidades)
-;			(Score_DEC_decenas)
-;			(Score_DEC_centenas) 
-;			(Score_DEC_unidades_de_millar)
-;			(Score_DEC_decenas_de_millar)
+;			(Unidades_marcador_SCORE)
+;			(Decenas_marcador_SCORE)
+;			(Centenas_marcador_SCORE) 
+;			(Unidades_de_millar_marcador_SCORE)
+;			(Decenas_de_millar_marcador_SCORE)
 ; 			(Score_Ctrl) 						
 ;
 ;	OUTPUT: Actualiza:
 ;
-;			(Score_DEC_unidades)
-;			(Score_DEC_decenas)
-;			(Score_DEC_centenas) 
-;			(Score_DEC_unidades_de_millar)
-;			(Score_DEC_decenas_de_millar)
+;			(Unidades_marcador_SCORE)
+;			(Decenas_marcador_SCORE)
+;			(Centenas_marcador_SCORE) 
+;			(Unidades_de_millar_marcador_SCORE)
+;			(Decenas_de_millar_marcador_SCORE)
 ; 			(Score_Ctrl) 				
 
 Score_to_decimal:
@@ -1525,11 +1525,11 @@ Score_to_decimal:
 
 	xor a 											; También coloca a "0" el FLAG "C".
 
-	ld (Score_DEC_unidades),a
-	ld (Score_DEC_decenas),a
-	ld (Score_DEC_centenas),a
-	ld (Score_DEC_unidades_de_millar),a
-	ld (Score_DEC_decenas_de_millar),a
+	ld (Unidades_marcador_SCORE),a
+	ld (Decenas_marcador_SCORE),a
+	ld (Centenas_marcador_SCORE),a
+	ld (Unidades_de_millar_marcador_SCORE),a
+	ld (Decenas_de_millar_marcador_SCORE),a
 
 	ld hl,(Score_hex)
 	ld de,Score_Ctrl 								; DE apunta a la variable de control
@@ -1545,7 +1545,7 @@ Decenas_de_millar:
 
 	push hl
 
-	ld hl, Score_DEC_decenas_de_millar
+	ld hl, Decenas_de_millar_marcador_SCORE
 	inc (hl) 										; Incrementa las decenas de millar.
 
 	pop hl
@@ -1572,7 +1572,7 @@ Unidades_de_millar:
 
 	push hl
 
-	ld hl, Score_DEC_unidades_de_millar
+	ld hl, Unidades_de_millar_marcador_SCORE
 	inc (hl) 										; Incrementa las unidades de millar.
 
 	pop hl
@@ -1599,7 +1599,7 @@ Centenas:
 
 	push hl
 
-	ld hl, Score_DEC_centenas
+	ld hl, Centenas_marcador_SCORE
 	inc (hl) 										; Incrementa las centenas.
 
 	pop hl
@@ -1626,7 +1626,7 @@ Decenas:
 
 	push hl
 
-	ld hl, Score_DEC_decenas
+	ld hl, Decenas_marcador_SCORE
 	inc (hl) 										; Incrementa las decenas.
 
 	pop hl
@@ -1645,7 +1645,7 @@ Unidades:
 	adc hl,bc 										; Recupera valor de (Score_hex) en HL tras comprobar que no hay decenas.
 
 	ld a,l
-	ld (Score_DEC_unidades),a 						; Incrementa las unidades.
+	ld (Unidades_marcador_SCORE),a 					; Incrementa las unidades.
 
 	ret
 	
@@ -1653,6 +1653,7 @@ Unidades:
 ;
 ;	03/12/26
 ;
+;	MODIFY: HL, DE
 
 Actualiza_Punteros_Score:
 
@@ -1660,49 +1661,36 @@ Actualiza_Punteros_Score:
 	jr $
 	ei
 
-	call Init_Score_Pointers 									; Inicializa los Punteros_Score.
+;	916 t/states
+;	1066 t/states
+;	1066 t/states
+;	916 t/states
+;	1066 t/states .......... 1006 t/states
 
-	ld de,Score_DEC_unidades
-	ld b,5
+	call Init_Score_Pointers	; v2. Ok. 						; Inicializa los cinco Punteros_Score. Estos apuntan a la dirección ROM donde se encuentran_
+; 																; _ los bytes que forman los dígitos, (0-9).
 
-; ---------------------
+	ld de,Unidades_marcador_SCORE 								; Origen, (DE) indica el nº de avances a través del Indice_de_digitos_score.
+	ld hl,Puntero_de_unidades_Score 							; Destino. (HL) contendrá la dirección de los datos, (ROM) que construyen el dígito correspondiente.
+	ld b,5 														; Nº de Punteros_SCORE que hemos de actualizar.
 
-1 ld a,(de)
-
+	exx 
+	ld hl,Indice_de_digitos_score 								; HL´ Posicionado en el 1er puntero del índice.
 	exx
 
-	ld hl, Indice_de_digitos_score
+;	Extraemos la dirección ROM correspondiente del índice.
 
+	ld a,(de)
 	and a
-	call nz, Actualiza_puntero_score
-
-; ---------------------
-
-Next_Pointer
+	jr z, Actualiza_siguiente_puntero_Score
 
 	exx
-
-	inc de 														; Siguiente byte BCD de Score.
-
-	inc hl
-	inc hl 														; Siguiente puntero.
-
-	djnz 1B
-
-	exx
-
-	ret
-
-; ---------------------
-
-Actualiza_puntero_score
 
 	ld b,a
 
 1 inc hl
 	inc hl
-
-	djnz 1B
+	djnz 1B 													; HL posicionado en el puntero correspondiente del Indice_de_digitos_score.
 
 	call Extrae_address
 
@@ -1711,30 +1699,110 @@ Actualiza_puntero_score
 
 	exx
 
-	ld a,iyl
-	ld (hl),a	                                            	; Actualiza la dirección hacia la que debe apuntar el puntero correspondiente.
 
-	inc hl
 
-	ld a,iyh
-	ld (hl),a
+Actualiza_siguiente_puntero_Score:
 
-	dec hl
+	jr $
 
-	exx
 
-	ret
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+;	ld hl,Puntero_de_unidades_Score
+;	ld de,Unidades_marcador_SCORE
+;	ld b,5
+
+; ---------------------
+
+;1 ld a,(de)
+
+;	exx
+
+;	ld hl, Indice_de_digitos_score
+
+;	and a
+;	call nz, Actualiza_puntero_score
+
+; ---------------------
+
+;Next_Pointer
+
+;	exx
+
+;	inc de 														; Siguiente byte BCD de Score.
+
+;	inc hl
+;	inc hl 														; Siguiente puntero.
+
+;	djnz 1B
+
+;	exx
+
+;	ret
+
+; ---------------------
+
+;;Actualiza_puntero_score
+
+;;	ld b,a
+
+;;1 inc hl
+;;	inc hl
+
+;;	djnz 1B
+
+;;	call Extrae_address
+
+;;	push hl
+;;	pop iy
+
+;;	exx
+
+;;	ld a,iyl
+;;	ld (hl),a	                                            	; Actualiza la dirección hacia la que debe apuntar el puntero correspondiente.
+
+;	inc hl
+
+;	ld a,iyh
+;	ld (hl),a
+
+;	dec hl
+
+;	exx
+
+;	ret
 
 ; ----------------------------------------------------
 ;
-;	31/12/26
+;	04/12/26
+;
+;	Sub. [Actualiza_Punteros_Score].
 ;
 ;	Inicializa los cinco (Punteros_Score) con "Cero_Score", ($3d80).
 ;
-;	MODIFY: HL
+;	MODIFY: HL. 
 ;
-;	OUTPUT: (A)="0".
-;			HL = Puntero_de_unidades_Score
+;	OUTPUT: HL = Puntero_de_unidades_Score
+;
+;			(Puntero_de_unidades_Score) = Cero_Score, ($3d80).
+;			(Puntero_de_decenas_Score) = Cero_Score, ($3d80).
+;			(Puntero_de_centenas_Score) = Cero_Score, ($3d80).
+;			(Puntero_de_um_Score) = Cero_Score, ($3d80).
+;			(Puntero_de_dm_Score) = Cero_Score, ($3d80).
 
 Init_Score_Pointers:
 
@@ -1745,8 +1813,6 @@ Init_Score_Pointers:
 	ld (Puntero_de_centenas_Score),hl
 	ld (Puntero_de_um_Score),hl
 	ld (Puntero_de_dm_Score),hl
-
-	ld hl,Puntero_de_unidades_Score
 
 	ret
 

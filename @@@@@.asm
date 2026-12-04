@@ -88,11 +88,11 @@ Estas 2 variables sólo se utilizan en las pantallas de menú. Se pueden utiliza
 (Puntero_unidades_grandes) ..... defw 0	[Num_de_entidades_a_decimal] ----- NO REINICIA !!!	
 (Puntero_decenas_grandes) ..... defw 0 [Num_de_entidades_a_decimal] ----- NO REINICIA !!!	
 
-(Score_DEC_unidades) ..... db 0 [Score_to_decimal] ----- NO REINICIA !!!
-(Score_DEC_decenas) ..... db 0 [Score_to_decimal] ----- NO REINICIA !!!
-(Score_DEC_centenas) ..... db 0 [Score_to_decimal] ----- NO REINICIA !!!
-(Score_DEC_unidades_de_millar) ..... db 0 [Score_to_decimal] ----- NO REINICIA !!!
-(Score_DEC_decenas_de_millar) ..... db 0 [Score_to_decimal] ----- NO REINICIA !!!
+(Unidades_marcador_SCORE) ..... db 0 [Score_to_decimal] ----- NO REINICIA !!!
+(Decenas_marcador_SCORE) ..... db 0 [Score_to_decimal] ----- NO REINICIA !!!
+(Centenas_marcador_SCORE) ..... db 0 [Score_to_decimal] ----- NO REINICIA !!!
+(Unidades_de_millar_marcador_SCORE) ..... db 0 [Score_to_decimal] ----- NO REINICIA !!!
+(Decenas_de_millar_marcador_SCORE) ..... db 0 [Score_to_decimal] ----- NO REINICIA !!!
 
 (Score_Ctrl) ..... db 0 [Score_to_decimal] ----- NO REINICIA !!!
 
@@ -115,7 +115,11 @@ Estas 2 variables sólo se utilizan en las pantallas de menú. Se pueden utiliza
 
 (Score_hex) ..... defw $0000 Actualiza_Score [Main_routines] ----- REINICIA GAME OVER !!!
 
-
+(Puntero_de_unidades_Score) ..... defw Cero_Score [Actualiza_Punteros_Score] ----- REINICIA GAME OVER !!!
+(Puntero_de_decenas_Score) ..... defw Cero_Score [Actualiza_Punteros_Score] ----- REINICIA GAME OVER !!!
+(Puntero_de_centenas_Score) ..... defw Cero_Score [Actualiza_Punteros_Score] ----- REINICIA GAME OVER !!!
+(Puntero_de_um_Score) ..... defw Cero_Score [Actualiza_Punteros_Score] ----- REINICIA GAME OVER !!!
+(Puntero_de_dm_Score) ..... defw Cero_Score [Actualiza_Punteros_Score] ----- REINICIA GAME OVER !!!
 
 
 
