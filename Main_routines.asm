@@ -1668,51 +1668,54 @@ Actualiza_Punteros_Score:
 ;	1066 t/states .......... 1006 t/states
 
 	call Init_Score_Pointers	; v2. Ok. 						; Inicializa los cinco Punteros_Score. Estos apuntan a la dirección ROM donde se encuentran_
-; 																; _ los bytes que forman los dígitos, (0-9).
 
-	ld de,Unidades_marcador_SCORE 								; Origen, (DE) indica el nº de avances a través del Indice_de_digitos_score.
-	ld hl,Puntero_de_unidades_Score 							; Destino. (HL) contendrá la dirección de los datos, (ROM) que construyen el dígito correspondiente.
-	ld b,5 														; Nº de Punteros_SCORE que hemos de actualizar.
+	ld (Stack),sp 												; Guardamos el contenido de (SP) para recuperarlo antes de salir de la rutina.
+; 																; Vamos a utilizar el puntero (SP) para extraer la dirección de memoria a la que apuntan los punteros del índice de dígitos_SCORE.	
 
-	exx 
-	ld hl,Indice_de_digitos_score 								; HL´ Posicionado en el 1er puntero del índice.
-	exx
+	ld de,Puntero_de_unidades_Score +2							; DE apunta a variable  que almacenan la dirección ROM donde se encuantran los .db que forman los dígitos.
+	ld hl,Unidades_marcador_SCORE 								; HL apunta a las variables que almacenan los 5 dígitos que forman el marcador SCORE.
+; 																; Empezamos por las UNIDADES.	
 
-;	Extraemos la dirección ROM correspondiente del índice.
+	ld a,5
+2 ex af,af                                                    	; A´ actuará como contador. (Hay que actualizar 5 punteros_SCORE).
 
-	ld a,(de)
-	and a
-	jr z, Actualiza_siguiente_puntero_Score
+	ld sp,Indice_de_digitos_score       
 
-	exx
+ 	ld a,(hl)                                                   
+ 	and a
+ 	jr z, Next_variable
 
-	ld b,a
+;	Sitúa SP en el puntero correspondiente del índice.
 
-1 inc hl
-	inc hl
-	djnz 1B 													; HL posicionado en el puntero correspondiente del Indice_de_digitos_score.
+1 inc sp
+	inc sp
 
-	call Extrae_address
+	djnz 1B
 
-	push hl
-	pop iy
+	pop bc 														; Dirección ROM en BC.
 
-	exx
+	ex de,hl
 
+	ld sp,hl
 
+	push bc
 
-Actualiza_siguiente_puntero_Score:
+	ex de,hl
 
-	jr $
+Next_variable:
 
+	inc de
+	inc de 														; Siguiente (Puntero_de_unidades_Score) +2
 
+	inc hl 														; Siguiente dígito del marcador SCORE.
 
+;	end ?
 
+	ex af,af
 
+	dec a 
 
-
-
-
+	jr nz,2B
 
 
 

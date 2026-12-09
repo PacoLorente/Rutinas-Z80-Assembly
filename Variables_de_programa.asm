@@ -452,7 +452,7 @@ Centenas_marcador_SCORE db 0 								; Almacena las centenas, (decimal) del marc
 Unidades_de_millar_marcador_SCORE db 0 						; Almacena las unidades de millar, (decimal) del marcador SCORE.
 Decenas_de_millar_marcador_SCORE db 0 						; Almacena las decenas de millar, (decimal) del marcador SCORE.
 
-Puntero_de_unidades_Score defw Cero_Score 					; Apuntan a los .data que forman los NUEVE dígitos decimales. Inicialmente "0".
+Puntero_de_unidades_Score defw Cero_Score 					; Apuntan a los bytes del set de la (ROM) que construyen los 9 dígitos decimales. Inicialmente "0".
 Puntero_de_decenas_Score defw Cero_Score
 Puntero_de_centenas_Score defw Cero_Score
 Puntero_de_um_Score defw Cero_Score
