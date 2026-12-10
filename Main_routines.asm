@@ -1651,143 +1651,133 @@ Unidades:
 	
 ; -------------------------------------------------------------------
 ;
-;	03/12/26
+;	10/12/26
 ;
 ;	MODIFY: HL, DE
 
 Actualiza_Punteros_Score:
 
-	di
-	jr $
-	ei
+	call Init_Score_Pointers
 
-;	916 t/states
-;	1066 t/states
-;	1066 t/states
-;	916 t/states
-;	1066 t/states .......... 1006 t/states
+Fija_Puntero_de_UNIDADES_SC:
 
-	call Init_Score_Pointers	; v2. Ok. 						; Inicializa los cinco Punteros_Score. Estos apuntan a la dirección ROM donde se encuentran_
+	ld a,(Unidades_marcador_SCORE)
+	and a
+	jr z,Fija_Puntero_de_DECENAS_SC
 
-	ld (Stack),sp 												; Guardamos el contenido de (SP) para recuperarlo antes de salir de la rutina.
-; 																; Vamos a utilizar el puntero (SP) para extraer la dirección de memoria a la que apuntan los punteros del índice de dígitos_SCORE.	
+	ld de,Indice_de_digitos_score
 
-	ld de,Puntero_de_unidades_Score +2							; DE apunta a variable  que almacenan la dirección ROM donde se encuantran los .db que forman los dígitos.
-	ld hl,Unidades_marcador_SCORE 								; HL apunta a las variables que almacenan los 5 dígitos que forman el marcador SCORE.
-; 																; Empezamos por las UNIDADES.	
+	ld b,a
 
-	ld a,5
-2 ex af,af                                                    	; A´ actuará como contador. (Hay que actualizar 5 punteros_SCORE).
-
-	ld sp,Indice_de_digitos_score       
-
- 	ld a,(hl)                                                   
- 	and a
- 	jr z, Next_variable
-
-;	Sitúa SP en el puntero correspondiente del índice.
-
-1 inc sp
-	inc sp
-
+1 inc de
+	inc de
 	djnz 1B
 
-	pop bc 														; Dirección ROM en BC.
-
-	ex de,hl
-
-	ld sp,hl
-
-	push bc
-
-	ex de,hl
-
-Next_variable:
+	ld a,(de)
+	ld l,a
 
 	inc de
-	inc de 														; Siguiente (Puntero_de_unidades_Score) +2
 
-	inc hl 														; Siguiente dígito del marcador SCORE.
+	ld a,(de)
+	ld h,a
 
-;	end ?
+	ld (Puntero_de_unidades_Score),hl
 
-	ex af,af
+Fija_Puntero_de_DECENAS_SC:
 
-	dec a 
+	ld a,(Decenas_marcador_SCORE)
+	and a
+	jr z,Fija_Puntero_de_CENTENAS_SC
 
-	jr nz,2B
+	ld b,a
 
+	ld de,Indice_de_digitos_score
 
+2 inc de
+	inc de
+	djnz 2B
 
+	ld a,(de)
+	ld l,a
 
+	inc de
 
+	ld a,(de)
+	ld h,a
 
+	ld (Puntero_de_decenas_Score),hl
 
+Fija_Puntero_de_CENTENAS_SC:
 
+	ld a,(Centenas_marcador_SCORE)
+	and a
+	jr z,Fija_Puntero_UNIDADES_MILLAR_SC
 
-;	ld hl,Puntero_de_unidades_Score
-;	ld de,Unidades_marcador_SCORE
-;	ld b,5
+	ld b,a
 
-; ---------------------
+	ld de,Indice_de_digitos_score
 
-;1 ld a,(de)
+3 inc de
+	inc de
+	djnz 3B
 
-;	exx
+	ld a,(de)
+	ld l,a
 
-;	ld hl, Indice_de_digitos_score
+	inc de
 
-;	and a
-;	call nz, Actualiza_puntero_score
+	ld a,(de)
+	ld h,a
 
-; ---------------------
+	ld (Puntero_de_centenas_Score),hl
 
-;Next_Pointer
+Fija_Puntero_UNIDADES_MILLAR_SC:
 
-;	exx
+	ld a,(Unidades_de_millar_marcador_SCORE)
+	and a
+	jr z,Fija_Puntero_DECENAS_MILLAR_SC
 
-;	inc de 														; Siguiente byte BCD de Score.
+	ld b,a
 
-;	inc hl
-;	inc hl 														; Siguiente puntero.
+	ld de,Indice_de_digitos_score
 
-;	djnz 1B
+4 inc de
+	inc de
+	djnz 4B
 
-;	exx
+	ld a,(de)
+	ld l,a
 
-;	ret
+	inc de
 
-; ---------------------
+	ld a,(de)
+	ld h,a
 
-;;Actualiza_puntero_score
+	ld (Puntero_de_um_Score),hl
 
-;;	ld b,a
+Fija_Puntero_DECENAS_MILLAR_SC:
 
-;;1 inc hl
-;;	inc hl
+	ld a,(Decenas_de_millar_marcador_SCORE)
+	and a
+	ret z
 
-;;	djnz 1B
+	ld b,a
 
-;;	call Extrae_address
+5 inc de
+	inc de
+	djnz 5B
 
-;;	push hl
-;;	pop iy
+	ld a,(de)
+	ld l,a
 
-;;	exx
+	inc de
 
-;;	ld a,iyl
-;;	ld (hl),a	                                            	; Actualiza la dirección hacia la que debe apuntar el puntero correspondiente.
+	ld a,(de)
+	ld h,a
 
-;	inc hl
+	ld (Puntero_de_dm_Score),hl
 
-;	ld a,iyh
-;	ld (hl),a
-
-;	dec hl
-
-;	exx
-
-;	ret
+	ret
 
 ; ----------------------------------------------------
 ;
