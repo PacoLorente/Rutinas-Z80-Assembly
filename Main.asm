@@ -117,9 +117,11 @@ Init_level:
 
 	push bc 												; PUSH (Numero_de_entidades) / (Clase).
 
-;	jr $
+	call Print_Score_Counter	; v2. Ok.
 
-	call Print_Score_Counter
+;	Retardo antes de que aparezca el msg. del nivel.
+
+;	jr $ ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 	ld bc,$ffff
     call DELAY

@@ -265,9 +265,9 @@ Force_Amd_attr:
 
 ; ---------------------------------------------------------------------------
 ;
-;   01/12/26
+;   10/12/26
 ;
-;   Imprime el marcador dela PUNTUACIÓN en pantalla.
+;   Imprime el marcador de la PUNTUACIÓN en pantalla.
 ;
 ;   Direcciones de memoria ROM. Datos que forman los dígitos decimales del Spectrum.
 ;
@@ -281,6 +281,8 @@ Force_Amd_attr:
 ;   Siete_Score equ $3db8
 ;   Ocho_Score equ $3dc0
 ;   Nueve_Score equ $3dc8
+;
+;   MODIFY: AF, B y HL.
 
 Print_Score_Counter:
 

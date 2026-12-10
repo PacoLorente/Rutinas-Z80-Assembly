@@ -1107,7 +1107,7 @@ Siguiente_frame_explosion:
 
 	call Actualiza_Score	; v2. Ok.
 	call Score_to_decimal	; v2. Ok.
-	call Actualiza_Punteros_Score 							; Actualizamos los dígitos BCD del marcador Score, (Score_hex) y fijamos los punteros BCD_Score.
+	call Actualiza_Punteros_Score	; v2. Ok. 				; Actualizamos los dígitos BCD del marcador Score, (Score_hex) y fijamos los punteros BCD_Score.
 
 	call Decrementa_techo 									; Cada vez que eliminamos a una entidad decrementamos el valor de (Max_time_to_appear_entities).
 
@@ -1653,11 +1653,31 @@ Unidades:
 ;
 ;	10/12/26
 ;
-;	MODIFY: HL, DE
+;	En función del contenido de las variables:
+;
+;	Unidades_marcador_SCORE db 0 								; Almacena las unidades, (decimal) del marcador SCORE.
+;	Decenas_marcador_SCORE db 0 								; Almacena las decenas, (decimal) del marcador SCORE.
+;	Centenas_marcador_SCORE db 0 								; Almacena las centenas, (decimal) del marcador SCORE.
+;	Unidades_de_millar_marcador_SCORE db 0 						; Almacena las unidades de millar, (decimal) del marcador SCORE.
+;	Decenas_de_millar_marcador_SCORE db 0 						; Almacena las decenas de millar, (decimal) del marcador SCORE.
+;
+;	Actualiza las variables:
+;
+;	Puntero_de_unidades_Score defw Cero_Score 					
+;	Puntero_de_decenas_Score defw Cero_Score
+;	Puntero_de_centenas_Score defw Cero_Score
+;	Puntero_de_um_Score defw Cero_Score
+;	Puntero_de_dm_Score defw Cero_Score
+;
+;	Cada una de estas variables almacena la dirección de memoria (ROM) donde se encuentran los 8 bytes que componen el dígito correspondiente.
+;
+;	MODIFY: AF y HL.
 
 Actualiza_Punteros_Score:
 
-	call Init_Score_Pointers
+	call Init_Score_Pointers 									; Todos los Punteros_Score se inicializan con "Cero_Score".
+
+	ld (Stack),sp 												
 
 Fija_Puntero_de_UNIDADES_SC:
 
@@ -1665,21 +1685,15 @@ Fija_Puntero_de_UNIDADES_SC:
 	and a
 	jr z,Fija_Puntero_de_DECENAS_SC
 
-	ld de,Indice_de_digitos_score
-
+	ld sp,Indice_de_digitos_score 								; Utilizamos SP para desplazarnos por el Indice_de_digitos_score y_
+; 																; _volcar la dirección ROM correspondiente en HL.
 	ld b,a
 
-1 inc de
-	inc de
+1 inc sp
+	inc sp
 	djnz 1B
 
-	ld a,(de)
-	ld l,a
-
-	inc de
-
-	ld a,(de)
-	ld h,a
+	pop hl
 
 	ld (Puntero_de_unidades_Score),hl
 
@@ -1691,19 +1705,13 @@ Fija_Puntero_de_DECENAS_SC:
 
 	ld b,a
 
-	ld de,Indice_de_digitos_score
+	ld sp,Indice_de_digitos_score
 
-2 inc de
-	inc de
+2 inc sp
+	inc sp
 	djnz 2B
 
-	ld a,(de)
-	ld l,a
-
-	inc de
-
-	ld a,(de)
-	ld h,a
+	pop hl
 
 	ld (Puntero_de_decenas_Score),hl
 
@@ -1715,19 +1723,13 @@ Fija_Puntero_de_CENTENAS_SC:
 
 	ld b,a
 
-	ld de,Indice_de_digitos_score
+	ld sp,Indice_de_digitos_score
 
-3 inc de
-	inc de
+3 inc sp
+	inc sp
 	djnz 3B
 
-	ld a,(de)
-	ld l,a
-
-	inc de
-
-	ld a,(de)
-	ld h,a
+	pop hl
 
 	ld (Puntero_de_centenas_Score),hl
 
@@ -1739,19 +1741,13 @@ Fija_Puntero_UNIDADES_MILLAR_SC:
 
 	ld b,a
 
-	ld de,Indice_de_digitos_score
+	ld sp,Indice_de_digitos_score
 
-4 inc de
-	inc de
+4 inc sp
+	inc sp
 	djnz 4B
 
-	ld a,(de)
-	ld l,a
-
-	inc de
-
-	ld a,(de)
-	ld h,a
+	pop hl
 
 	ld (Puntero_de_um_Score),hl
 
@@ -1759,23 +1755,21 @@ Fija_Puntero_DECENAS_MILLAR_SC:
 
 	ld a,(Decenas_de_millar_marcador_SCORE)
 	and a
-	ret z
+	jr z,6F
 
 	ld b,a
 
-5 inc de
-	inc de
+	ld sp,Indice_de_digitos_score
+
+5 inc sp
+	inc sp
 	djnz 5B
 
-	ld a,(de)
-	ld l,a
-
-	inc de
-
-	ld a,(de)
-	ld h,a
+	pop hl 
 
 	ld (Puntero_de_dm_Score),hl
+
+6 ld sp,(Stack)
 
 	ret
 
