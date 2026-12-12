@@ -269,6 +269,8 @@ ASCII_CODE_de_KEYCODE:
 
 Print_level_msg:
 
+    jr $
+
     ld hl,(Puntero_de_mensajes_de_niveles)
     call Extrae_address
 
@@ -297,7 +299,7 @@ Print_level_msg:
 ;    ld b,150                                                   ; TEMPORIZADOR DE CARACTERES ON !!!
     ld b,1
 
-    call Print_text_msg
+    call Print_text_msg ; v2. Ok.
 
     ret
 

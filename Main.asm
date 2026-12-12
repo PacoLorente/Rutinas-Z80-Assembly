@@ -124,11 +124,13 @@ Init_level:
 ;	jr $ ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 	ld bc,$ffff
-    call DELAY
+    call DELAY	; v2. Ok.
 	ld bc,$afff
-    call DELAY
+    call DELAY	; v2. Ok.
 
 ;	Imprime mensaje de nivel.
+
+;	jr $
 
 	call Print_level_msg
 	call No_zeros

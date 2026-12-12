@@ -57,6 +57,8 @@ Indice_Badplate_izq:
 	defw Badplate_f9							 
 	defw Badplate_f8	 									
 
+	org $8900
+
 Badplate:
 
 	DEFB	$03,$00,$00,$00,$80,$00,$00,$80

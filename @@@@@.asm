@@ -4,7 +4,7 @@ Cambiar la rutina de impresión de Amadeus, NO IMPLEMENTAR FUNCIÓN XOR !!!
 
 ; ------------------------------------------------------------------------------------------------------- ;
 
-;> Print_Score_Counter (Print_routines) > 
+;> call Print_level_msg (Main.asm) > Print_level_msg (Print_text_msg.asm)
 
 Rutinas v2. Ok. :   ; v2. Ok.
 
@@ -48,6 +48,7 @@ Actualiza_Score:
 Score_to_decimal:
 Actualiza_Punteros_Score:
 Print_Score_Counter:
+DELAY:
 
 ;>>> Variables o cajas que NO SE REINICIAN NUNCA !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
