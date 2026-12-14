@@ -264,17 +264,34 @@ ASCII_CODE_de_KEYCODE:
 
 ; ----------------------------------------------------------
 ;
-;   25/3/26
+;   14/12/26
 ;
+;   Estructura de un mensaje de nivel.
+;
+;   Msg_1 db 8,5
+;   defm "FLIES",0
+;
+;       El 1er byte, ($08), indica que sumamos +8 columnas a la dirección de pantalla donde se imprime el msg. de nivel, ($4826).
+;
+;       Fila_msg_de_nivel equ Line_9 + 6		 Los mensajes de nivel se imprimen en la fila 9, columna 6, (antes del centrado).
+
+
+
+
 
 Print_level_msg:
 
-    jr $
-
-    ld hl,(Puntero_de_mensajes_de_niveles)
+    ld hl,(Puntero_de_mensajes_de_niveles)                      ; Inicialmente situado en el 1er puntero de ((Msg_level_index)).
     call Extrae_address
 
-;   HL apunta al 1er .db del mensaje de niveles, (centrado en pantalla del msg).
+    inc de
+    inc de
+
+    ld (Puntero_de_mensajes_de_niveles),de                      ; (Puntero_de_mensajes_de_niveles) situado ya en el siguiente nivel.
+
+;   HL apunta al 1er byte del mensaje. (Cantidad de columnas que sumamos a "Fila_msg_de_nivel" para centrar el msg. de texto en pantalla).
+
+    jr $
 
     ld de,Fila_msg_de_nivel                                     ; Línea de impresión de los mensajes de nivel $4826.
 

@@ -446,11 +446,11 @@
  151+ 83A7
  152+ 83A7 3A 41 96     	ld a,(Ctrl_5)
  153+ 83AA CB 77        	bit 6,a
- 154+ 83AC C4 87 C3     	call nz,Print_Game_Over 										; Imprime "GAME OVER" si LIVES = "0".
+ 154+ 83AC C4 8D C3     	call nz,Print_Game_Over 										; Imprime "GAME OVER" si LIVES = "0".
  155+ 83AF
  156+ 83AF 3A 03 96     	ld a,(Ctrl_1)
  157+ 83B2 CB 47        	bit 0,a
- 158+ 83B4 C4 69 C3     	call nz,Print_DONE 												; Imprime "DONE" si hemos eliminado a la última entidad del nivel.
+ 158+ 83B4 C4 6F C3     	call nz,Print_DONE 												; Imprime "DONE" si hemos eliminado a la última entidad del nivel.
  159+ 83B7
  160+ 83B7 C1           	pop bc
  161+ 83B8 D1           	pop de
@@ -1768,9 +1768,9 @@
  182+ 90CC
  183+ 90CC              Indice_de_niveles:
  184+ 90CC
- 185+ 90CC 95 C3            defw Nivel_1
- 186+ 90CE A4 C3            defw Nivel_2
- 187+ 90D0 BD C3            defw Nivel_3
+ 185+ 90CC 9B C3            defw Nivel_1
+ 186+ 90CE AA C3            defw Nivel_2
+ 187+ 90D0 C3 C3            defw Nivel_3
  188+ 90D2              ;   defw Nivel_4
  189+ 90D2
  190+ 90D2              ;   ...
@@ -3133,7 +3133,7 @@
  430+ 967B
  431+ 967B CC 90        Puntero_indice_NIVELES defw Indice_de_niveles				; Inicialmente situado en el 1er puntero del índice de niveles, (defw Nivel_1).
  432+ 967D
- 433+ 967D 90 90        Puntero_de_mensajes_de_niveles defw Msg_level_index 		; Inicialmente apunta al mensaje del nivel 1.
+ 433+ 967D 90 90        Puntero_de_mensajes_de_niveles defw Msg_level_index 		; Inicialmente apunta al 1er puntero de ((Msg_level_index)), Nivel 1.
  434+ 967F 03           Lives db 3
  435+ 9680 03           Shields db 3 												; Nº de Shields
  436+ 9681
@@ -5027,7 +5027,7 @@
 1810+ 9CCF 21 40 96     	ld hl,Ctrl_4
 1811+ 9CD2 CB AE        	res 5,(hl)
 1812+ 9CD4
-1813+ 9CD4 CD 78 C3     	call Clean_DONE   								;	Inicializa FLAF: (Nivel superado) y limpia el mensaje DONE.
+1813+ 9CD4 CD 7E C3     	call Clean_DONE   								;	Inicializa FLAF: (Nivel superado) y limpia el mensaje DONE.
 1814+ 9CD7
 1815+ 9CD7 CD 33 A7     	call Replace_Amadeus_attr_zone 					;	Repone los atributos de las 2 últimas líneas de pantalla para que la entrada de Amadeus del siguiente nivel sea azul.
 1816+ 9CDA
@@ -5037,7 +5037,7 @@
 1820+ 9CE0
 1821+ 9CE0 CD 1F A1     	call Actualiza_punteros_de_Nivel
 1822+ 9CE3
-1823+ 9CE3 C3 57 C4     	jp Init_level
+1823+ 9CE3 C3 5D C4     	jp Init_level
 1824+ 9CE6
 # file closed: Main_routines.asm
   17  9CE6              	include "Generic_functions.asm"
@@ -6236,7 +6236,7 @@
  308+ 9F65 7B           	ld a,e
  309+ 9F66 FE 11        	cp $11 		 											; "K" key_code.
  310+ 9F68 CC 05 BF     	call z,BEEP	; v2. Ok.									; "K" key is pressed. Play BEEP and show Controls keys screen.
- 311+ 9F6B CC DD C1     	call z,Show_controls_keys ; v2. Ok.
+ 311+ 9F6B CC E3 C1     	call z,Show_controls_keys ; v2. Ok.
  312+ 9F6E C8           	ret z
  313+ 9F6F
  314+ 9F6F              ;	"E" key was pressed ?
@@ -6258,7 +6258,7 @@
  330+ 9F81 FE 16        	cp $16
  331+ 9F83 CC 05 BF     	call z,BEEP
  332+ 9F86
- 333+ 9F86 CC DF C0     	call z,Define_menu	; v2. Ok.	 						; "D" key_code.
+ 333+ 9F86 CC E5 C0     	call z,Define_menu	; v2. Ok.	 						; "D" key_code.
  334+ 9F89 C8           	ret z
  335+ 9F8A
  336+ 9F8A 18 D1        	jr Main_menu_key
@@ -6472,7 +6472,7 @@
  544+ A05E
  545+ A05E 22 5B 96     	ld (Start_counter),hl 									;
  546+ A061
- 547+ A061 CD CC C2     	call Clean_Show_controls_menu	; v2. Ok. 				; SET in BLACK las 6 líneas de la pantalla SHOW CONTROLS MENU.
+ 547+ A061 CD D2 C2     	call Clean_Show_controls_menu	; v2. Ok. 				; SET in BLACK las 6 líneas de la pantalla SHOW CONTROLS MENU.
  548+ A064
  549+ A064 21 42 96     	ld hl,Ctrl_6
  550+ A067 CB CE        	set 1,(hl) 												; Indica más adelante que volvemos al menú principal.
@@ -6537,7 +6537,7 @@
  609+ A083 22 5B 96     	ld (Start_counter),hl 									; Inicializa temporizador.
  610+ A086
  611+ A086 21 C0 50         ld hl,Line_22
- 612+ A089 CD F1 C2         call CLean_file	; v2. Ok.  								; Clean "Press FIRE to START", (Line_22).
+ 612+ A089 CD F7 C2         call CLean_file	; v2. Ok.  								; Clean "Press FIRE to START", (Line_22).
  613+ A08C
  614+ A08C C9           	ret
  615+ A08D
@@ -6554,7 +6554,7 @@
  626+ A099              ;	Clean Kempston menu.
  627+ A099
  628+ A099 21 C0 50         ld hl,Line_22
- 629+ A09C CD F1 C2         call CLean_file	; v2. Ok.								; SET to BLACK "Press Fire to START".
+ 629+ A09C CD F7 C2         call CLean_file	; v2. Ok.								; SET to BLACK "Press Fire to START".
  630+ A09F
  631+ A09F C9           	ret
  632+ A0A0
@@ -6609,7 +6609,7 @@
  681+ A0BE              ;	Clean msg.
  682+ A0BE
  683+ A0BE 21 C0 50         ld hl,Line_22
- 684+ A0C1 CD F1 C2         call CLean_file 										; Borra "Press Fire to START".
+ 684+ A0C1 CD F7 C2         call CLean_file 										; Borra "Press Fire to START".
  685+ A0C4
  686+ A0C4 C9           	ret
  687+ A0C5
@@ -6669,7 +6669,7 @@
  741+ A0D9 21 9E 96     	ld hl,Ctrl_7
  742+ A0DC CB CE        	set 1,(hl) 												; Indica: JOYSTICK KEMPSTON ON.
  743+ A0DE
- 744+ A0DE CD 9B C2     	call Clean_main_menu	; v2. Ok.
+ 744+ A0DE CD A1 C2     	call Clean_main_menu	; v2. Ok.
  745+ A0E1
  746+ A0E1 CD E9 A0     	call Sub_Press_FIRE_ 									; Print "Press FIRE to START". en la parte baja de la pantalla.
  747+ A0E4
@@ -6719,7 +6719,7 @@
  791+ A0F7
  792+ A0F7              Active_sinclair_joystick:
  793+ A0F7
- 794+ A0F7 CD 9B C2     	call Clean_main_menu	; v2. Ok.
+ 794+ A0F7 CD A1 C2     	call Clean_main_menu	; v2. Ok.
  795+ A0FA
  796+ A0FA CD E9 A0     	call Sub_Press_FIRE_ 									; Print "Press FIRE to START". en la parte baja de la pantalla.
  797+ A0FD
@@ -8024,7 +8024,7 @@
 1257+ A4E6
 1258+ A4E6 CD 0F A6     	call Calcula_salto_en_BC
 1259+ A4E9
-1260+ A4E9 21 D6 C3     	ld hl,Indice_de_tablas_Random
+1260+ A4E9 21 DC C3     	ld hl,Indice_de_tablas_Random
 1261+ A4EC A7           	and a
 1262+ A4ED ED 4A        	adc hl,bc
 1263+ A4EF 22 F5 95     	ld (Puntero_tabla_Random),hl
@@ -16600,1695 +16600,1712 @@
  264+ C08C
  265+ C08C              ; ----------------------------------------------------------
  266+ C08C              ;
- 267+ C08C              ;   25/3/26
+ 267+ C08C              ;   14/12/26
  268+ C08C              ;
- 269+ C08C
- 270+ C08C              Print_level_msg:
- 271+ C08C
- 272+ C08C 18 FE            jr $
- 273+ C08E
- 274+ C08E 2A 7D 96         ld hl,(Puntero_de_mensajes_de_niveles)
- 275+ C091 CD 1A 9D         call Extrae_address
- 276+ C094
- 277+ C094              ;   HL apunta al 1er .db del mensaje de niveles, (centrado en pantalla del msg).
- 278+ C094
- 279+ C094 11 26 48         ld de,Fila_msg_de_nivel                                     ; Línea de impresión de los mensajes de nivel $4826.
- 280+ C097
- 281+ C097 46               ld b,(hl)
- 282+ C098 48               ld c,b                                                      ; Columnas a incrementar el carro de impresión en B y C.
- 283+ C099
- 284+ C099 1C           1 inc e
- 285+ C09A 10 FD            djnz 1B                                                     ; DE contiene la dirección donde imprimiremos el 1er char.
- 286+ C09C
- 287+ C09C 23               inc hl                                                      ; HL apunta al 2º .db del mensaje de niveles, (nº de caracteres que tiene el msg).
- 288+ C09D
- 289+ C09D 46               ld b,(hl)
- 290+ C09E ED 43 BC 96      ld (Desplazamiento_level_msg),bc                            ; Guarda el desplazamiento del carro, (para centrar el mensage) y el nº de chars.
- 291+ C0A2              ;                                                               ; Estos datos son necesarios para borrar el mensaje más adelante.
- 292+ C0A2              ;                                                               ; (B) contiene la longitud del msg.
- 293+ C0A2              ;                                                               ; (C) contiene el n° de columnas a sumar a $4826.
- 294+ C0A2 23               inc hl
- 295+ C0A3
- 296+ C0A3              ;   HL apunta al "msg" a imprimir. Asignamos attrs. y temporización.
- 297+ C0A3
- 298+ C0A3 3E 47            ld a,%01000111                                              ; attrs. Paper white, black ink.
- 299+ C0A5              ;    ld b,150                                                   ; TEMPORIZADOR DE CARACTERES ON !!!
- 300+ C0A5 06 01            ld b,1
- 301+ C0A7
- 302+ C0A7 CD E8 9D         call Print_text_msg
- 303+ C0AA
- 304+ C0AA C9               ret
- 305+ C0AB
- 306+ C0AB              ; -------------------------------------------------------
- 307+ C0AB              ;
- 308+ C0AB              ;   27/03/26
- 309+ C0AB
- 310+ C0AB              Clear_level_msg:
- 311+ C0AB
- 312+ C0AB 21 26 48         ld hl,Fila_msg_de_nivel
- 313+ C0AE
- 314+ C0AE 3A BC 96         ld a,(Desplazamiento_level_msg)
- 315+ C0B1 47               ld b,a
- 316+ C0B2
- 317+ C0B2 2C           1 inc l
- 318+ C0B3 10 FD            djnz 1B
- 319+ C0B5
- 320+ C0B5 3A BD 96         ld a,(Counter_msg_char)
- 321+ C0B8 3D               dec a
- 322+ C0B9 47               ld b,a
- 323+ C0BA
- 324+ C0BA 2C           2 inc l
- 325+ C0BB 10 FD            djnz 2B                                                     ; HL está situado en el último char. a borrar.
- 326+ C0BD
- 327+ C0BD 3C               inc a
- 328+ C0BE
- 329+ C0BE 47               ld b,a
- 330+ C0BF
- 331+ C0BF              ;   Estamos en el último char. del mensaje de nivel.
- 332+ C0BF
- 333+ C0BF 1E FE        5 ld e,%11111110                                              ; Utilizaremos esta máscara para ir borrando. Comenzamos con el último bit.
- 334+ C0C1
- 335+ C0C1 C5               push bc                                                   ; PUSH nº de chars -1.
- 336+ C0C2
- 337+ C0C2 06 08            ld b,8                                                    ; 8 bits. 8 interacciones para borrar un byte.
- 338+ C0C4 C5           4 push bc
- 339+ C0C5
- 340+ C0C5 06 08            ld b,8
- 341+ C0C7
- 342+ C0C7 E5               push hl
- 343+ C0C8
- 344+ C0C8 7E           3 ld a,(hl)
- 345+ C0C9 A3               and e
- 346+ C0CA 77               ld (hl),a
- 347+ C0CB 24               inc h
- 348+ C0CC 10 FA            djnz 3B
- 349+ C0CE
- 350+ C0CE 01 00 06         ld bc,$0600                                               ; Velocidad del borrado del mensaje.
- 351+ C0D1 CD 8D 9E         call DELAY
- 352+ C0D4
- 353+ C0D4 E1               pop hl
- 354+ C0D5
- 355+ C0D5 CB 23            sla e
- 356+ C0D7
- 357+ C0D7 C1               pop bc
- 358+ C0D8 10 EA            djnz 4B
- 359+ C0DA
- 360+ C0DA 2D               dec l
- 361+ C0DB C1               pop bc
- 362+ C0DC 10 E1            djnz 5B
- 363+ C0DE
- 364+ C0DE C9               ret
- 365+ C0DF
- 366+ C0DF              ; ----------------------------------------------------------
- 367+ C0DF              ;
- 368+ C0DF              ;   24/10/26
- 369+ C0DF              ;
- 370+ C0DF              ;   Esta función nos permite cambiar las teclas asignadas a los controles de Amadeus.
- 371+ C0DF              ;   Por defecto las teclas que controlan nuestra nave son:
- 372+ C0DF              ;
- 373+ C0DF              ;   Move_LEFT db $24
- 374+ C0DF              ;   Move_RIGHT db $1c
- 375+ C0DF              ;   Move_FIRE db $04
- 376+ C0DF              ;   Move_SHIELD db $20
- 377+ C0DF
- 378+ C0DF              ;   Move_LEFT_ASCII_CODE db "1"
- 379+ C0DF              ;   ds 5
- 380+ C0DF              ;   Move_RIGHT_ASCII_CODE db "2"
- 381+ C0DF              ;   ds 5
- 382+ C0DF              ;   Move_FIRE_ASCII_CODE db "5"
- 383+ C0DF              ;   ds 5
- 384+ C0DF              ;   Move_SHIELD_ASCII_CODE db "SPACE"
- 385+ C0DF              ;   ds 1
- 386+ C0DF              ;
- 387+ C0DF              ;   Hemos creado una tabla de punteros con los .defw que contienen los datos necesarios para definir e imprimir_
- 388+ C0DF              ;   _ cada uno de los 4 controles.
- 389+ C0DF              ;
- 390+ C0DF              ;   Los datos son los siguientes:
- 391+ C0DF              ;
- 392+ C0DF              ;   Left_key_parameters: defw b1                                ; Cadena de texto: "LEFT".
- 393+ C0DF              ;       defw Line_12 + 12                                       ; Dirección de pantalla, Fila 12, columna 12.
- 394+ C0DF              ;       defw Move_LEFT
- 395+ C0DF              ;       defw Move_LEFT_ASCII_CODE
- 396+ C0DF              ;       db 4                                                    ; N° de chars. que forman la cadena de texto "LEFT".
- 397+ C0DF              ;       db 4                                                    ; N° de espacios que separan en pantalla la cadena de texto de la tecla definida.
- 398+ C0DF              ;
- 399+ C0DF              ;   Utilizaremos la variable: (Puntero_de_impresion) para guardar la posición del puntero indicial, (hl).
- 400+ C0DF              ;   Nota: Antes de salir de la función restauraremos su valor a "$0000".
- 401+ C0DF              ;
- 402+ C0DF              ;   MODIFY: AF, HL, HL´, DE, DE´, BC, IX
- 403+ C0DF              ;   OUTPUT: (Z), Set_1 (Ctrl_6).  Indica regreso al Menú Principal.
- 404+ C0DF
- 405+ C0DF              Define_menu:
- 406+ C0DF
- 407+ C0DF              ;   Borramos el menú principal.
- 408+ C0DF
- 409+ C0DF CD 9B C2         call Clean_main_menu    ; v2. Ok.
- 410+ C0E2
- 411+ C0E2              ;   Imprime el título: "DEFINE MENU:".
- 412+ C0E2
- 413+ C0E2 21 2D 93         ld hl,b0                                                ; Cadena de texto: "DEFINE CONTROLS KEYS:".
- 414+ C0E5 11 09 48         ld de,Line_8 + 9                                        ; Dirección de pantalla, Fila 8, columna 9.
- 415+ C0E8 3E 46            ld a,%01000110                                          ; Attrs.: BRIGHT, BLACK PAPER, YELLOW INK.
- 416+ C0EA 06 00            ld b,0                                                  ; No efecto "Máquina de escribir".
- 417+ C0EC
- 418+ C0EC CD E8 9D         call Print_text_msg ; v2. Ok.                           ; PRINT "DEFINE CONTROLS KEYS:"
- 419+ C0EF
- 420+ C0EF              ;   Para guardar el puntero del índice: `Define_menu_index_parameters´, (array con los parámetros que forman los 4 campos_
- 421+ C0EF              ;   _ que construyen el menú DEFINE), utilizaremos la variable: (Puntero_de_impresion).
- 422+ C0EF
- 423+ C0EF              ;   Inicializamos (Puntero_de_impresion), situándolo en el primer campo del índice.
- 424+ C0EF
- 425+ C0EF              ;   INICIALIZACIÓN:
- 426+ C0EF
- 427+ C0EF 21 1E 90         ld hl,Define_menu_index_parameters
- 428+ C0F2 22 D0 95         ld (Puntero_de_impresion),hl
- 429+ C0F5
- 430+ C0F5              Abastecimiento:
- 431+ C0F5
- 432+ C0F5 CD 1A 9D         call Extrae_address                                     ; HL apunta ahora al 1er parámetro del campo correspondiente, (La cadena de texto).
- 433+ C0F8
- 434+ C0F8 7C               ld a,h
- 435+ C0F9 B5               or l
- 436+ C0FA 28 50            jr z, All_keys_defined                                  ; Detecta fín de tabla de punteros.
- 437+ C0FC
- 438+ C0FC              ;   Utilizamos la pila para abastecer a los registros con los parámetros necesarios:
- 439+ C0FC
- 440+ C0FC ED 73 15 96      ld (Stack),sp
- 441+ C100
- 442+ C100 F9               ld sp,hl
- 443+ C101
- 444+ C101 D9               exx
- 445+ C102
- 446+ C102 E1               pop hl                                                  ; HL' apunta a la cadena de texto a imprimir, "LEFT", "RIGHT", "FIRE", "SHIELD".
- 447+ C103 D1               pop de                                                  ; DE' contiene la dirección de pantalla donde se imprime el primer char. del msg. de texto.
- 448+ C104
- 449+ C104 06 00            ld b,0                                                  ; No efecto "Máquina de escribir".
- 450+ C106
- 451+ C106 D9               exx
- 452+ C107
- 453+ C107 E1               pop hl                                                  ; HL apunta a la variable de sistema que almacenará el KEYCODE de la tecla pulsada.
- 454+ C108 D1               pop de                                                  ; DE apunta a la variable de sistema que almacenará el ASCII_CODE de la tecla pulsada.
- 455+ C109 C1               pop bc                                                  ; (BC) contiene: (N° de chars / n° de spaces).
- 456+ C10A
- 457+ C10A 3E C7            ld a,%11000111                                          ; Attrs.: FLASH, BRIGHT, BLACK PAPER, WHITE INK.
- 458+ C10C
- 459+ C10C ED 7B 15 96      ld sp,(Stack)
- 460+ C110
- 461+ C110              ;   FUNCIÓN ---------------------------------------------------------------------------------------------------------------------------
- 462+ C110
- 463+ C110 D9               exx                                                     ; ' Registers. (HL') contiene la cadena de texto y (DE') la dirección de pantalla.
- 464+ C111
- 465+ C111 D5               push de                                                 ; PUSH Carro de impresión.
- 466+ C112
- 467+ C112 CD E8 9D         call Print_text_msg                                     ; PRINT con FLASH la cadena "LEFT", "RIGHT", "FIRE", "SHIELD".
- 468+ C115
- 469+ C115 D5               push de
- 470+ C116 DD E1            pop ix                                                  ; IX contiene la posición actualizada del carro de impresión tras imprimir la cadena de texto.
- 471+ C118
- 472+ C118              ;   Retardo antes de leer el teclado. Evita que la rutina de escaneo recoga la tecla "D" , última pulsación en el menú principal.
- 473+ C118
- 474+ C118 01 FF FD         ld bc,$fdff
- 475+ C11B CD 8D 9E         call DELAY
- 476+ C11E
- 477+ C11E D9               exx                                                     ; Pasamos a los registros principales.
- 478+ C11F
- 479+ C11F              ;                                                           ; HL apunta a la variable de sistema que almacenará el KEYCODE de la tecla pulsada.
- 480+ C11F              ;                                                           ; DE apunta a la variable de sistema que almacenará el ASCII_CODE de la tecla pulsada.
- 481+ C11F              ;                                                           ; (BC) contiene: (N° de chars / n° de spaces).
- 482+ C11F
- 483+ C11F C5               push bc
- 484+ C120 E5               push hl
- 485+ C121 D5               push de                                                 ; Guarda regs. se destruirán en [Define_key].
- 486+ C122
- 487+ C122 CD 7F C1         call Define_key ; v2. Ok.                               ; Almacena Key_code y ASCII_code en sus respectivas variables.
- 488+ C125
- 489+ C125 D1               pop de
- 490+ C126 E1               pop hl
- 491+ C127 C1               pop bc
- 492+ C128
- 493+ C128              ;   Tecla definida. Actualiza (Numero_de_teclas_definidas).
- 494+ C128
- 495+ C128 3A BE 96         ld a,(Numero_de_teclas_definidas)
- 496+ C12B 3C               inc a
- 497+ C12C 32 BE 96         ld (Numero_de_teclas_definidas),a
- 498+ C12F
- 499+ C12F              ;   We've defined a new key. Este hecho lo indicamos eliminando el FLASH de la cadena de texto "LEFT", "RIGHT", ETC... e imprimiendo la nueva_
- 500+ C12F              ;   _ tecla asignada después de un espacio, (C) contiene el n° de espacios que separa cadena de texto de tecla elegida.
- 501+ C12F
- 502+ C12F E1               pop hl                                                  ; POP Carro de impresión inicial en HL.
- 503+ C130
- 504+ C130 3E 47            ld a,%01000111                                          ; Attrs.: BRIGHT, BLACK PAPER, WHITE INK.
- 505+ C132
- 506+ C132 CD 32 9D         call Asigna_B_Attr  ; v2. Ok.                           ; Cambia attrs a la cadena de texto, NO FLASH.
- 507+ C135
- 508+ C135              ;   Preparamos registros para imprimir la KEY definida.
- 509+ C135
- 510+ C135 EB               ex de,hl
- 511+ C136
- 512+ C136 DD E5            push ix
- 513+ C138 D1               pop de                                                  ; Posición del carro de impresión tras imprimir la cadena de texto.
- 514+ C139
- 515+ C139 41               ld b,c                                                  ; N° de espacios en B.
- 516+ C13A
- 517+ C13A 1C           1 inc e
- 518+ C13B 10 FD            djnz 1B                                                 ; Carro de impresión + SPACES.
- 519+ C13D
- 520+ C13D 3E 68            ld a,%01101000                                          ; Attrs.: BRIGHT, CYAN PAPER, BLACK INK.
- 521+ C13F
- 522+ C13F CD E8 9D         call Print_text_msg                                     ; Print DEFINED KEY.
- 523+ C142
- 524+ C142              Incrementa_puntero_de_parametros:
- 525+ C142
- 526+ C142
- 527+ C142 2A D0 95         ld hl,(Puntero_de_impresion)
- 528+ C145
- 529+ C145 23               inc hl
- 530+ C146 23               inc hl
- 531+ C147
- 532+ C147 22 D0 95         ld (Puntero_de_impresion),hl
- 533+ C14A
- 534+ C14A 18 A9            jr Abastecimiento
- 535+ C14C
- 536+ C14C              All_keys_defined:
- 537+ C14C
- 538+ C14C              ;   All keys are defined.
- 539+ C14C
- 540+ C14C              ;   Guardamos los nuevos KEYCODE de las teclas definidas en ((Keyboard_db_box)).
- 541+ C14C
- 542+ C14C CD 13 A1         call Store_CONTROLS_in_Keyboard_db_box                  ; Almacena los actuales controles, (KEYBOARD KEYCODES) en la caja de teclado_
- 543+ C14F              ;                                                           ; _ y reemplaza los antiguos.
- 544+ C14F
- 545+ C14F              ;   DELAY before EXIT to Main menu.
- 546+ C14F
- 547+ C14F 01 FF FF         ld bc,$ffff
- 548+ C152 CD 8D 9E         call DELAY
- 549+ C155 01 FF FF         ld bc,$ffff
- 550+ C158 CD 8D 9E         call DELAY
- 551+ C15B 01 FF FF         ld bc,$ffff
- 552+ C15E CD 8D 9E         call DELAY
- 553+ C161 01 FF FF         ld bc,$ffff
- 554+ C164 CD 8D 9E         call DELAY                                              ; DELAY before EXIT to Main menu.
- 555+ C167 01 FF FF         ld bc,$ffff
- 556+ C16A CD 8D 9E         call DELAY
- 557+ C16D
- 558+ C16D              ; Clean Define menu.
- 559+ C16D
- 560+ C16D CD 7C C2         call Clean_Define_menu
- 561+ C170
- 562+ C170 21 42 96         ld hl,Ctrl_6
- 563+ C173 CB CE            set 1,(hl)                                              ; Bit 1 "1", means: Return to Main menu.
- 564+ C175
- 565+ C175              ; Variables utilizadas a "0".
- 566+ C175
- 567+ C175 AF               xor a
- 568+ C176 32 BE 96         ld (Numero_de_teclas_definidas),a
- 569+ C179
- 570+ C179 67               ld h,a
- 571+ C17A 6C               ld l,h
- 572+ C17B
- 573+ C17B 22 D0 95         ld (Puntero_de_impresion),hl
- 574+ C17E
- 575+ C17E C9               ret
- 576+ C17F
- 577+ C17F              ; -----------------------------------------------------------------------------------------------------------
- 578+ C17F              ;
- 579+ C17F              ;   17/10/26
- 580+ C17F              ;
- 581+ C17F              ;   Asigna un nuevo KEYCODE y sustituye al contenido en la variable MOVE_xxx, (al que apunta H)L.
- 582+ C17F              ;   Nueva tecla para la función de movimiento, (KEYBOARD) a la que apunta HL.
- 583+ C17F              ;
- 584+ C17F              ;   Move_LEFT db $24
- 585+ C17F              ;   Move_RIGHT db $1c
- 586+ C17F              ;   Move_FIRE db $04
- 587+ C17F              ;   Move_SHIELD db $20
- 588+ C17F              ;
- 589+ C17F              ;   El nuevo KEYCODE también modificará el msg. de texto contenido en la correspondiente caja ASCII.
- 590+ C17F              ;
- 591+ C17F              ;   El msg. de texto será de un char. si es una tecla normal, "q", "s", "2", ..., etc.
- 592+ C17F              ;   El msg. de texto será de 5 chars. si es una tecla especial.
- 593+ C17F              ;
- 594+ C17F              ;   Special keys:
- 595+ C17F              ;
- 596+ C17F              ;   Symbol_key defm "SYMB.",0
- 597+ C17F              ;   Space_key defm "SPACE",0
- 598+ C17F              ;   Enter_key defm "ENTER",0
- 599+ C17F              ;   Caps_key defm "CAPS.",0
- 600+ C17F              ;
- 601+ C17F              ;   INPUTS: HL apunta a la variable que almacenará el correspondiente (KEY_CODE), ej: Move_LEFT.
- 602+ C17F              ;           DE apunta a la variable que almacenará el correspondiente (ASCII_CODE), ej: Move_LEFT_ASCII_CODE.
- 603+ C17F              ;
- 604+ C17F              ;           (Numero_de_teclas_definidas) contiene el n° de teclas YA DEFINIDAS.
- 605+ C17F              ;
- 606+ C17F              ;   MODIFY: AF, HL, BC y DE.
- 607+ C17F              ;
- 608+ C17F              ;   OUTPUT: (A) = "0".
- 609+ C17F
- 610+ C17F              Define_key:
- 611+ C17F
- 612+ C17F E5               push hl                                                 ; PUSH Puntero KEYCODE.
- 613+ C180 D5               push de                                                 ; PUSH Puntero ASCII_CODE.
- 614+ C181
- 615+ C181 CD 50 9F     3 call ROM_Key_Scan ; v2. Ok.                               ; Scan keyboard.
- 616+ C184
- 617+ C184              ;   Tras ejecutar[ROM_Key_Scan], (E) contiene el KEYCODE de la tecla pulsada.
- 618+ C184
- 619+ C184 3A BE 96         ld a,(Numero_de_teclas_definidas)                       ; N° de teclas ya definidas.
- 620+ C187 A7               and a
- 621+ C188 28 0B            jr z,2F                                                 ; (Numero_de_teclas_definidas)="0" Indica que estamos definiendo Move_LEFT.
- 622+ C18A              ;                                                           ; (Numero_de_teclas_definidas) se incrementa en una unidad cada vez que se define una tecla:
- 623+ C18A              ;
- 624+ C18A              ;                                                           ; Ej.: Si estamos definiendo Move_RIGHT, (Numero_de_teclas_definidas)="1"
- 625+ C18A              ;                                                           ;      Si estamos definiendo Move_FIRE, (Numero_de_teclas_definidas)="2"
- 626+ C18A              ;                                                           ;      Si estamos definiendo Move_SHIELD, (Numero_de_teclas_definidas)="3"
- 627+ C18A
- 628+ C18A 47               ld b,a                                                  ; Así, (B) contiene el nº de teclas definidas -1.
- 629+ C18B
- 630+ C18B              ;   (Numero_de_teclas_definidas) contiene el n° de comparativas que realizaremos entre el nuevo KEYCODE definido y los anteriormente definidos.
- 631+ C18B              ;   Así evitaremos que se asigne una misma tecla para varias funciones distintas.
- 632+ C18B
- 633+ C18B 21 BF 96         ld hl,Move_LEFT                                         ; 1er KEYCODE a comparar.
- 634+ C18E
- 635+ C18E 7E           1 ld a,(hl)                                                 ; KEY_CODE de Move_LEFT en A.
- 636+ C18F BB               cp e                                                    ; Comparo con el Key_code recién adquirido.
- 637+ C190 28 EF            jr z,3B                                                 ; Esta tecla ya se definió anteriormente. Volvemos a escanear el teclado.
- 638+ C192
- 639+ C192 23               inc hl                                                  ; Next KEYCODE to compare.
- 640+ C193
- 641+ C193 10 F9            djnz 1B
- 642+ C195
- 643+ C195 7B           2 ld a,e                                                    ; KEY_code en A.
- 644+ C196
- 645+ C196 D1               pop de                                                  ; POP Puntero ASCII_CODE.
- 646+ C197 E1               pop hl                                                  ; POP Puntero KEYCODE.
- 647+ C198
- 648+ C198 77               ld (hl),a                                               ; Key_code almacenado.
- 649+ C199
- 650+ C199              ;   Sonido, (BEEP) de la pulsación de las teclas, (cuando está autorizada). No se ejecuta [BEEP] si la tecla ya está definida.
- 651+ C199
- 652+ C199 CD 05 BF         call BEEP   ; v2. Ok.
- 653+ C19C
- 654+ C19C              ;   Special Key_code ???
- 655+ C19C
- 656+ C19C FE 18            cp $18
- 657+ C19E 28 19            jr z,Print_SYMB
- 658+ C1A0 FE 20            cp $20
- 659+ C1A2 28 1C            jr z,Print_SPACE
- 660+ C1A4 FE 21            cp $21
- 661+ C1A6 28 1F            jr z,Print_ENTER
- 662+ C1A8 FE 27            cp $27
- 663+ C1AA 28 22            jr z,Print_CAPS
- 664+ C1AC
- 665+ C1AC              ;   No special key_code.
- 666+ C1AC
- 667+ C1AC              ;   Seleccionamos el ASCII_code correspondiente y lo almacenamos.
- 668+ C1AC              ;
- 669+ C1AC              ;   Recordatorio: Cada caja ASCII consta de 6 bytes, esto es porque el msg. de texto que se almacena al pulsar una SPECIAL KEY consta de 5 caracteres.
- 670+ C1AC              ;   El 6° byte SIEMPRE contendrá "0" pues indica a [Print_text_msg], "FIN DE CADENA DE TEXTO".
- 671+ C1AC              ;
- 672+ C1AC              ;   Guardamos el ASCII_CODE seguido de "0" para indicar "fin de cadena de texto".
- 673+ C1AC              ;
- 674+ C1AC
- 675+ C1AC 4F               ld c,a
- 676+ C1AD 06 00            ld b,0
- 677+ C1AF
- 678+ C1AF 21 F6 8F         ld hl,Tabla_de_conversion_KEYCODE_ASCII_CODE
- 679+ C1B2
- 680+ C1B2 09               add hl,bc
- 681+ C1B3
- 682+ C1B3 7E               ld a,(hl)
- 683+ C1B4 12               ld (de),a
- 684+ C1B5
- 685+ C1B5 13               inc de
- 686+ C1B6
- 687+ C1B6 AF               xor a
- 688+ C1B7 12               ld (de),a                                                ; "0", indica a [Print_text_msg], "Fin de cadena de texto".
- 689+ C1B8
- 690+ C1B8 C9               ret
- 691+ C1B9
- 692+ C1B9              Print_SYMB:
- 693+ C1B9
- 694+ C1B9 21 54 93         ld hl,Symbol_key
- 695+ C1BC CD D5 C1         call Get_ascii_message
- 696+ C1BF C8               ret z
- 697+ C1C0
- 698+ C1C0              Print_SPACE:
- 699+ C1C0
- 700+ C1C0 21 5A 93         ld hl,Space_key
- 701+ C1C3 CD D5 C1         call Get_ascii_message
- 702+ C1C6 C8               ret z
- 703+ C1C7
- 704+ C1C7              Print_ENTER:
- 705+ C1C7
- 706+ C1C7 21 60 93         ld hl,Enter_key
- 707+ C1CA CD D5 C1         call Get_ascii_message
- 708+ C1CD C8               ret z
- 709+ C1CE
- 710+ C1CE              Print_CAPS:
- 711+ C1CE
- 712+ C1CE 21 66 93         ld hl,Caps_key
- 713+ C1D1 CD D5 C1         call Get_ascii_message
- 714+ C1D4 C8               ret z
- 715+ C1D5
- 716+ C1D5              ; --------------------------------------------------
- 717+ C1D5              ;
- 718+ C1D5              ;   18/10/26
- 719+ C1D5              ;
- 720+ C1D5              ;   Sub.: Almacena los 5 códigos ASCII que construyen la palabra de la SPECIAL KEY.:
- 721+ C1D5              ;
- 722+ C1D5              ;   Symbol_key defm "SYMB.",0
- 723+ C1D5              ;   Space_key defm "SPACE",0
- 724+ C1D5              ;   Enter_key defm "ENTER",0
- 725+ C1D5              ;   Caps_key defm "CAPS.",0
- 726+ C1D5              ;
- 727+ C1D5              ;   Al salir de la rutina tendremos en la caja correspondiente algo así:
- 728+ C1D5              ;
- 729+ C1D5              ;   $961e db $45, $4e, $54, $45, $52, $00 ..... Move_LEFT_ASCII_CODE db "SPACE",0
- 730+ C1D5              ;
- 731+ C1D5              ;   MODIFY: A, HL y DE.
- 732+ C1D5
- 733+ C1D5              Get_ascii_message:
- 734+ C1D5
- 735+ C1D5 7E               ld a,(hl)
- 736+ C1D6 12               ld (de),a
- 737+ C1D7
- 738+ C1D7 A7               and a
- 739+ C1D8 C8               ret z
- 740+ C1D9
- 741+ C1D9 23               inc hl
- 742+ C1DA 13               inc de
- 743+ C1DB
- 744+ C1DB 18 F8            jr Get_ascii_message
- 745+ C1DD
- 746+ C1DD              ; ----------------------------------------------------------
- 747+ C1DD              ;
- 748+ C1DD              ;   13/3/26
- 749+ C1DD              ;
- 750+ C1DD              ;   Pantalla de información. Imprime los controles, (teclas) que hemos seleccionado para nuestros movimientos_
- 751+ C1DD              ;   _ después de seleccionar "K", KEYBOARD en el menú principal. Una vez en esta pantalla si pulsamos START, (FIRE)_
- 752+ C1DD              ;   _ iniciaremos partida. Si no pulsamos START, pasado un tiempo volveremos al menú principal, (Set_1 Ctrl_6).
- 753+ C1DD              ;
- 754+ C1DD              ;   MODIFY: AF, HL, DE y BC.
- 755+ C1DD              ;
- 756+ C1DD              ;   OUTPUT: SET 1, (Ctrl_6) NO START PRESSED, (FIRE key). RETURN TO MAIN MENU.
- 757+ C1DD
- 758+ C1DD              Show_controls_keys:
- 759+ C1DD
- 760+ C1DD
- 761+ C1DD CD 9B C2         call Clean_main_menu    ; v2. Ok.
- 762+ C1E0
- 763+ C1E0              ;   Imprimimos CONTROLES.
- 764+ C1E0
- 765+ C1E0 21 EE 92         ld hl,a7                                                ; Cadena de texto: "Controls:".
- 766+ C1E3 11 0C 48         ld de,Line_8 + 12                                       ; Dirección de pantalla, Fila 8, columna 12. (1a línea).
- 767+ C1E6 06 00            ld b,0                                                  ; No efecto "Máquina de escribir".
- 768+ C1E8 3E 46            ld a,%01000110                                          ; Attrs.: BRIGHT, BLACK PAPER, YELLOW INK.
- 769+ C1EA
- 770+ C1EA              ;           HL apunta al mensage a imprimir, (msg).
- 771+ C1EA              ;           DE indica la fila de pantalla donde queremos imprimir el msg.
- 772+ C1EA              ;            A contiene los attrs. del msg.
- 773+ C1EA              ;            B Actúa como temporizador, ralentiza la impresión de caracteres, (simula una máquina de escribir).
- 774+ C1EA              ;              No actua cuando su valor es "0".
- 775+ C1EA              ;
- 776+ C1EA              ;   Recordatorio. TABLA DE ATRIBUTOS:
- 777+ C1EA              ;
- 778+ C1EA              ;   El formato: FBPPPIII (Flash, Brillo, Papel, Tinta).
- 779+ C1EA              ;
- 780+ C1EA              ;   COLORES: 0 ..... NEGRO
- 781+ C1EA              ;            1 ..... AZUL
- 782+ C1EA              ;            2 ..... ROJO
- 783+ C1EA              ;            3 ..... MAGENTA
- 784+ C1EA              ;            4 ..... VERDE
- 785+ C1EA              ;            5 ..... CIAN
- 786+ C1EA              ;            6 ..... AMARILLO
- 787+ C1EA              ;            7 ..... BLANCO
- 788+ C1EA              ;
- 789+ C1EA
- 790+ C1EA CD E8 9D         call Print_text_msg ; v2. Ok.                           ; PRINT "Controls:".
- 791+ C1ED
- 792+ C1ED              ;   Next line to print:                                     "Press "X" or "X" to move". -------------------------------------------
- 793+ C1ED
- 794+ C1ED 21 BF 96         ld hl,Move_LEFT                                         ; HL se sitúa en el KEYCODE de la tecla de control "Move_LEFT".
- 795+ C1F0 11 86 48         ld de,Line_12 + 6                                       ; Posición inicial de la 2a línea a imprimir.
- 796+ C1F3
- 797+ C1F3 CD FC C2         call Corrige_inicio_de_linea    ; v2. Ok.
- 798+ C1F6
- 799+ C1F6 23               inc hl                                                  ; HL se sitúa en el KEYCODE de la tecla de control "Move_RIGHT".
- 800+ C1F7
- 801+ C1F7 CD FC C2         call Corrige_inicio_de_linea                            ; Hemos DESPLAZADO el carro de impresión, si hemos seleccionado teclas especiales para_
- 802+ C1FA              ;                                                           ; _ los controles: (Move_LEFT) y (Move_RIGHT).
- 803+ C1FA
- 804+ C1FA              ;   PRINT LINE:
- 805+ C1FA
- 806+ C1FA 21 9A 92         ld hl,a0                                                ; Cadena de texto: "Press ".
- 807+ C1FD 3E 47            ld a,%01000111                                          ; Attrs.: BRIGHT, BLACK PAPER, WHITE INK.
- 808+ C1FF
- 809+ C1FF CD E8 9D         call Print_text_msg ; v2. Ok.                           ; PRINT "Press ".
- 810+ C202
- 811+ C202 1C               inc e                                                   ; +1 Columna, (space).
- 812+ C203
- 813+ C203              ;   Lo siguiente es imprimir el código ASCII correspondiente al KEYCODE (Move_LEFT).
- 814+ C203              ;   A menos que hayamos definido nuevos controles, por defecto el ASCII CODE de (Move_LEFT) es $31, tecla "1", KEYCODE $24.
- 815+ C203
- 816+ C203 21 37 92         ld hl,Move_LEFT_ASCII_CODE                              ; Move_LEFT_ASCII_CODE -----
- 817+ C206 3E 70            ld a,%01110000                                          ; Attrs.: BRIGHT, YELLOW PAPER, BLACK INK.
- 818+ C208
- 819+ C208 CD E8 9D         call Print_text_msg
- 820+ C20B
- 821+ C20B 1C               inc e                                                   ; +1 Columna, (space).
- 822+ C20C
- 823+ C20C 21 A1 92         ld hl,a1                                                ; Cadena de texto: "or ".
- 824+ C20F 3E 47            ld a,%01000111                                          ; Attrs.: BRIGHT, BLACK PAPER, WHITE INK.
- 825+ C211
- 826+ C211 CD E8 9D         call Print_text_msg                                     ; Print "or ".
- 827+ C214
- 828+ C214 1C               inc e                                                   ; +1 Columna, (space).
- 829+ C215
- 830+ C215              ;   Lo siguiente es imprimir el código ASCII correspondiente al KEYCODE (Move_RIGHT).
- 831+ C215              ;   A menos que hayamos definido nuevos controles, por defecto el ASCII CODE de (Move_RIGHT) es $32, tecla "2", KEYCODE $1c.
- 832+ C215
- 833+ C215 21 3D 92         ld hl,Move_RIGHT_ASCII_CODE                             ; Move_RIGHT_ASCII_CODE -----
- 834+ C218 3E 70            ld a,%01110000                                          ; Attrs.: BRIGHT, YELLOW PAPER, BLACK INK.
- 835+ C21A
- 836+ C21A CD E8 9D         call Print_text_msg
- 837+ C21D
- 838+ C21D 1C               inc e                                                   ; +1 Columna, (space).
- 839+ C21E
- 840+ C21E 21 A6 92         ld hl,a2                                                ; Cadena de texto: " to move ".
- 841+ C221 3E 47            ld a,%01000111                                          ; Attrs.: BRIGHT, BLACK PAPER, WHITE INK.
- 842+ C223
- 843+ C223 CD E8 9D         call Print_text_msg                                     ; Print " to move".
- 844+ C226
- 845+ C226 1C               inc e                                                   ; +1 Columna, (space).
- 846+ C227
- 847+ C227              ;   Next line.
- 848+ C227
- 849+ C227 21 B0 92         ld hl,a3                                                ; Cadena de texto: " LEFT and RIGHT.".
- 850+ C22A 11 C8 48         ld de,Line_14 + 8                                       ; Posición inicial del carro de impresión en esta línea, fila 14, columna 8.
- 851+ C22D 3E 47            ld a,%01000111                                          ; Attrs.: BRIGHT, BLACK PAPER, WHITE INK.
- 852+ C22F
- 853+ C22F CD E8 9D         call Print_text_msg                                     ; Print " LEFT and RIGHT.".
- 854+ C232
- 855+ C232              ;   Hay que corregir la posición donde escribiremos la tercera línea de texto si hemos definido "SPACE" o "ENTER"_
- 856+ C232              ;   _como alguna de las teclas de disparo o shield.
- 857+ C232
- 858+ C232 21 C1 96         ld hl,Move_FIRE                                         ; HL se sitúa en el KEYCODE de la tecla de control "Move_FIRE".
- 859+ C235 11 06 50         ld de,Line_16 + 6                                       ; Posición inicial del carro de impresión de esta 4a línea.
- 860+ C238
- 861+ C238 CD FC C2         call Corrige_inicio_de_linea    ; v2. Ok.
- 862+ C23B
- 863+ C23B 23               inc hl                                                  ; HL se sitúa en el KEYCODE de la tecla de control "Move_SHIELD".
- 864+ C23C
- 865+ C23C CD FC C2         call Corrige_inicio_de_linea                            ; Hemos corregido el carro de impresión, (si hemos pulsado teclas especiales).
- 866+ C23F
- 867+ C23F              ;   PRINT LINE:
- 868+ C23F
- 869+ C23F 21 9A 92         ld hl,a0                                                ; Cadena de texto: "Press ".
- 870+ C242 3E 47            ld a,%01000111                                          ; Attrs.: BRIGHT, BLACK PAPER, WHITE INK.
- 871+ C244
- 872+ C244 CD E8 9D         call Print_text_msg                                     ; Print "Press ".
- 873+ C247
- 874+ C247 1C               inc e                                                   ; +1 Columna, (space).
- 875+ C248
- 876+ C248              ;   Lo siguiente es imprimir el código ASCII correspondiente al KEYCODE (Move_FIRE).
- 877+ C248              ;   A menos que hayamos definido nuevos controles, por defecto el ASCII CODE de (Move_FIRE) es $35, tecla "5", KEYCODE $04.
- 878+ C248
- 879+ C248 21 43 92         ld hl,Move_FIRE_ASCII_CODE                              ; Move_FIRE_ASCII_CODE -----
- 880+ C24B 3E 70            ld a,%01110000                                          ; Attrs.: BRIGHT, YELLOW PAPER, BLACK INK.
- 881+ C24D
- 882+ C24D CD E8 9D         call Print_text_msg
- 883+ C250
- 884+ C250 1C               inc e                                                   ; +1 Columna, (space).
- 885+ C251
- 886+ C251 21 C1 92         ld hl,a4                                                ; Cadena de texto: " to FIRE and ".
- 887+ C254 3E 47            ld a,%01000111                                          ; Attrs.: BRIGHT, BLACK PAPER, WHITE INK.
- 888+ C256
- 889+ C256 CD E8 9D         call Print_text_msg                                     ; Print " to FIRE and ".
- 890+ C259
- 891+ C259 1C               inc e                                                   ; +1 Columna, (space).
- 892+ C25A
- 893+ C25A              ;   Lo siguiente es imprimir el código ASCII correspondiente al KEYCODE (Move_SHIELD).
- 894+ C25A              ;   A menos que hayamos definido nuevos controles, por defecto el ASCII CODE de (Move_SHIELD) es $53,$50,$41,$43,$45, tecla "SPACE", KEYCODE $20.
- 895+ C25A
- 896+ C25A 21 49 92         ld hl,Move_SHIELD_ASCII_CODE                            ; Move_SHIELD_ASCII_CODE -----
- 897+ C25D 3E 70            ld a,%01110000                                          ; Attrs.: BRIGHT, YELLOW PAPER, BLACK INK.
- 898+ C25F
- 899+ C25F CD E8 9D         call Print_text_msg
- 900+ C262
- 901+ C262              ;   Next line.
- 902+ C262
- 903+ C262 21 CF 92         ld hl,a5                                                ; Cadena de texto: "to SHIELD."
- 904+ C265 11 4B 50         ld de,Line_18 + 11                                      ; Posición inicial del carro de impresión de esta 5a línea.
- 905+ C268 3E 47            ld a,%01000111                                          ; attrs.
- 906+ C26A
- 907+ C26A CD E8 9D         call Print_text_msg                                     ; Print " to SHIELD.".
- 908+ C26D
- 909+ C26D              ;   Next line.
- 910+ C26D
- 911+ C26D 21 DA 92         ld hl,a6                                                ; Cadena de texto: "Press FIRE to START"
- 912+ C270 11 C7 50         ld de,Line_22 + 7                                       ; Posición inicial del carro de impresión de la última línea.
- 913+ C273 3E C5            ld a,%11000101                                          ; Attrs.: FLASH, BRIGHT, BLACK PAPER, CYAN INK.
- 914+ C275
- 915+ C275 CD E8 9D         call Print_text_msg                                     ; Print "Press FIRE to START".
- 916+ C278
- 917+ C278              ;   Scan KEYBOARD to START GAME.
- 918+ C278
- 919+ C278 CD 34 A0         call Press_START    ; v2. Ok.                           ; Activa el bit_1 de Ctrl_6 si no hemos pulsado START.
- 920+ C27B
- 921+ C27B C9           	ret
- 922+ C27C
- 923+ C27C              ; ----------------------------------------------------------
- 924+ C27C              ;
- 925+ C27C              ;   9/3/26
- 926+ C27C              ;
- 927+ C27C              ;   CLEAN MENUS ROUTINES.
- 928+ C27C
- 929+ C27C              Clean_Define_menu:
- 930+ C27C
- 931+ C27C 21 00 48         ld hl,Line_8
- 932+ C27F CD F1 C2         call CLean_file
- 933+ C282
- 934+ C282 21 80 48         ld hl,Line_12
- 935+ C285 CD F1 C2         call CLean_file
- 936+ C288
- 937+ C288 21 C0 48         ld hl,Line_14
- 938+ C28B CD F1 C2         call CLean_file
- 939+ C28E
- 940+ C28E 21 00 50         ld hl,Line_16
- 941+ C291 CD F1 C2         call CLean_file
- 942+ C294
- 943+ C294 21 40 50         ld hl,Line_18
- 944+ C297 CD F1 C2         call CLean_file
- 945+ C29A
- 946+ C29A C9               ret
- 947+ C29B
- 948+ C29B              ; -----------------------------------------------------------------------
- 949+ C29B              ;
- 950+ C29B              ;   11/10/26
- 951+ C29B              ;
- 952+ C29B              ;   Fija los atributos a NEGRO de las Filas del Menú Principal que contienen texto.
- 953+ C29B              ;
- 954+ C29B              ;   MODIFY: AF, HL y B.
- 955+ C29B
- 956+ C29B
- 957+ C29B              Clean_main_menu:
- 958+ C29B
- 959+ C29B 21 20 48         ld hl,Line_9
- 960+ C29E CD F1 C2         call CLean_file ; v2. Ok.
- 961+ C2A1
- 962+ C2A1 21 60 48         ld hl,Line_11
- 963+ C2A4 CD F1 C2         call CLean_file
- 964+ C2A7
- 965+ C2A7 21 A0 48         ld hl,Line_13
- 966+ C2AA CD F1 C2         call CLean_file
- 967+ C2AD
- 968+ C2AD 21 E0 48         ld hl,Line_15
- 969+ C2B0 CD F1 C2         call CLean_file
- 970+ C2B3
- 971+ C2B3 21 C0 50         ld hl,Line_22
- 972+ C2B6 CD F1 C2         call CLean_file
- 973+ C2B9
- 974+ C2B9 21 60 50         ld hl,Line_19
- 975+ C2BC CD F1 C2         call CLean_file
- 976+ C2BF
- 977+ C2BF 21 80 50         ld hl,Line_20
- 978+ C2C2 CD F1 C2         call CLean_file
- 979+ C2C5
- 980+ C2C5 21 A0 50         ld hl,Line_21
- 981+ C2C8 CD F1 C2         call CLean_file
- 982+ C2CB
- 983+ C2CB C9               ret
- 984+ C2CC
- 985+ C2CC              ; -----------------------------------------------------------------------
- 986+ C2CC              ;
- 987+ C2CC              ;   14/10/26
- 988+ C2CC              ;
- 989+ C2CC              ;   Fija los atributos a NEGRO de las 6 Filas de texto que componen la pantalla SHOW CONTROLS MENU.
- 990+ C2CC              ;
- 991+ C2CC              ;   MODIFY: AF, HL y B.
- 992+ C2CC
- 993+ C2CC              Clean_Show_controls_menu:
- 994+ C2CC
- 995+ C2CC 21 00 48         ld hl,Line_8
- 996+ C2CF CD F1 C2         call CLean_file
- 997+ C2D2
- 998+ C2D2 21 80 48         ld hl,Line_12
- 999+ C2D5 CD F1 C2         call CLean_file
-1000+ C2D8
-1001+ C2D8 21 C0 48         ld hl,Line_14
-1002+ C2DB CD F1 C2         call CLean_file
-1003+ C2DE
-1004+ C2DE 21 00 50         ld hl,Line_16
-1005+ C2E1 CD F1 C2         call CLean_file
-1006+ C2E4
-1007+ C2E4 21 40 50         ld hl,Line_18
-1008+ C2E7 CD F1 C2         call CLean_file
-1009+ C2EA
-1010+ C2EA 21 C0 50         ld hl,Line_22
-1011+ C2ED CD F1 C2         call CLean_file
-1012+ C2F0
-1013+ C2F0 C9               ret
-1014+ C2F1
-1015+ C2F1              ; ---------------------------------------------------------------------
-1016+ C2F1              ;
-1017+ C2F1              ;   11/10/26
-1018+ C2F1              ;
-1019+ C2F1              ;   Set BLACK attrs. a screen file.
-1020+ C2F1              ;
-1021+ C2F1              ;   El formato: FBPPPIII (Flash, Brillo, Papel, Tinta).
-1022+ C2F1              ;
-1023+ C2F1              ;   COLORES: 0 ..... NEGRO
-1024+ C2F1              ;            1 ..... AZUL
-1025+ C2F1              ;            2 ..... ROJO
-1026+ C2F1              ;            3 ..... MAGENTA
-1027+ C2F1              ;            4 ..... VERDE
-1028+ C2F1              ;            5 ..... CIAN
-1029+ C2F1              ;            6 ..... AMARILLO
-1030+ C2F1              ;            7 ..... BLANCO
-1031+ C2F1              ;
-1032+ C2F1              ;   INPUTS: HL contiene la dirección de pantalla del primer byte de la 1a columna de la fila, ej.: $4820, $4080, $5000, etc ..
-1033+ C2F1              ;
-1034+ C2F1              ;   MODIFY: AF, HL y B.
-1035+ C2F1
-1036+ C2F1              CLean_file:
-1037+ C2F1
-1038+ C2F1 CD 2A 9D         call Calcula_direccion_atributos    ; v2. Ok.
-1039+ C2F4
-1040+ C2F4 06 20            ld b,32                             ; B actúa como contador de columnas, ($20).
-1041+ C2F6 AF               xor a
-1042+ C2F7
-1043+ C2F7 77           1 ld (hl),a
-1044+ C2F8 23               inc hl
-1045+ C2F9 10 FC            djnz 1B
-1046+ C2FB
-1047+ C2FB C9               ret
-1048+ C2FC
-1049+ C2FC              ; ----------------------------------------------------------
-1050+ C2FC              ;
-1051+ C2FC              ;   12/10/26
-1052+ C2FC              ;
-1053+ C2FC              ;   Sitúa DOS columnas a la izquierda el comienzo de la línea de texto, (para que quede centrado), cuando el control_
-1054+ C2FC              ;   _ a analizar, (HL) sea una TECLA ESPECIAL.
-1055+ C2FC              ;
-1056+ C2FC              ;   Las teclas especiales se mostrarán en pantalla como cadenas de texto de 5 caracteres:
-1057+ C2FC              ;
-1058+ C2FC              ;   Special keys:
-1059+ C2FC              ;
-1060+ C2FC              ;   Symbol_key defm "SYMB."
-1061+ C2FC              ;   Space_key defm "SPACE"
-1062+ C2FC              ;   Enter_key defm "ENTER"
-1063+ C2FC              ;   Caps_key defm "CAPS."
-1064+ C2FC              ;
-1065+ C2FC              ;   MODIFY: AF, E.
-1066+ C2FC              ;
-1067+ C2FC              ;   INPUTS: HL apunta a la dirección que contiene el KEYCODE de la tecla de CONTROL a sondear:
-1068+ C2FC              ;
-1069+ C2FC              ;   Move_LEFT db $24
-1070+ C2FC              ;   Move_RIGHT db $1c
-1071+ C2FC              ;   Move_FIRE db $04
-1072+ C2FC              ;   Move_SHIELD db $20
-1073+ C2FC              ;
-1074+ C2FC              ;           (DE) contiene la dirección de pantalla del texto a imprimir: Fila/Columna.
-1075+ C2FC              ;
-1076+ C2FC              ;   OUTPUT: Retrocede DOS columnas a la izquierda el carro de impresión, (Columna donde se imprime la cadena de texto).
-1077+ C2FC
-1078+ C2FC              Corrige_inicio_de_linea:
-1079+ C2FC
-1080+ C2FC              ;  Compara el KEYCODE contenido en (HL) con el de las 4 SPECIAL KEYS.
-1081+ C2FC
-1082+ C2FC 3E 18            ld a,$18                                                ; "SYMBOL SHIFT" KEYCODE code.
-1083+ C2FE BE               cp (hl)
-1084+ C2FF 28 10            jr z,Retrocede_carro
-1085+ C301
-1086+ C301 3E 20            ld a,$20                                                ; "SPACE" KEYCODE.
-1087+ C303 BE               cp (hl)
-1088+ C304 28 0B            jr z,Retrocede_carro
-1089+ C306
-1090+ C306 3E 21            ld a,$21                                                ; "ENTER" KEYCODE.
-1091+ C308 BE               cp (hl)
-1092+ C309 28 06            jr z,Retrocede_carro
-1093+ C30B
-1094+ C30B 3E 27            ld a,$27                                                ; "CAPS SHIFT" KEYCODE.
-1095+ C30D BE               cp (hl)
-1096+ C30E 28 01            jr z,Retrocede_carro
-1097+ C310
-1098+ C310 C9               ret
-1099+ C311
-1100+ C311              ; --------------------------------
-1101+ C311
-1102+ C311              Retrocede_carro:
-1103+ C311
-1104+ C311 1D               dec e
-1105+ C312 1D               dec e
-1106+ C313
-1107+ C313 C9               ret
-1108+ C314
-1109+ C314              ; ----------------------------------------------------------
-1110+ C314              ;
-1111+ C314              ;   16/9/26
-1112+ C314              ;
-1113+ C314              ;   Print MAIN MENU.
-1114+ C314              ;
-1115+ C314              ;       KEYBOARD
-1116+ C314              ;       KEMPSTON
-1117+ C314              ;       SINCLAIR
-1118+ C314              ;       DEFINE
-1119+ C314              ;
-1120+ C314              ;   MODIFY: AF, HL, BC y DE.
-1121+ C314
-1122+ C314              Print_Main_menu:
-1123+ C314
-1124+ C314 21 56 92         ld hl,Keyboard                                          ; HL contiene el mensaje.
-1125+ C317 06 00            ld b,0                                                  ; NO TEMPORIZADOR.
-1126+ C319 11 2C 48         ld de,Line_9 + 12                                       ; Línea de pantalla donde se imprimirá el msg.
-1127+ C31C 3E 47            ld a,%01000111                                          ; attrs. Ink white.
-1128+ C31E
-1129+ C31E D5               push de
-1130+ C31F CD E8 9D         call Print_text_msg
-1131+ C322 E1               pop hl
-1132+ C323
-1133+ C323 06 50            ld b,%01010000                                          ; RED BRIGHT paper, BLACK ink.
-1134+ C325 CD 3C 9D         call Modify_first_char_attr
-1135+ C328
-1136+ C328 21 5F 92         ld hl,Kempstom                                          ; msg.
-1137+ C32B 01 00 00         ld bc,0                                                 ; NO TEMPORIZADOR.
-1138+ C32E 11 6C 48         ld de,Line_11 + 12                                      ; Línea de pantalla donde se imprimirá el msg.
-1139+ C331 3E 47            ld a,%01000111                                          ; attrs. Ink white.
-1140+ C333
-1141+ C333 D5               push de
-1142+ C334 CD E8 9D         call Print_text_msg
-1143+ C337 E1               pop hl
-1144+ C338
-1145+ C338 2C               inc l
-1146+ C339
-1147+ C339 06 70            ld b,%01110000                                          ; YELLOW BRIGHT paper, BLACK ink.
-1148+ C33B CD 3C 9D         call Modify_first_char_attr
-1149+ C33E
-1150+ C33E 21 68 92         ld hl,Interface                                         ; msg.
-1151+ C341 01 00 00         ld bc,0                                                 ; NO TEMPORIZADOR.
-1152+ C344 11 AC 48         ld de,Line_13 + 12                                      ; Línea de pantalla donde se imprimirá el msg.
-1153+ C347 3E 47            ld a,%01000111                                          ; attrs. Ink white.
-1154+ C349
-1155+ C349 D5               push de
-1156+ C34A CD E8 9D         call Print_text_msg
-1157+ C34D E1               pop hl
-1158+ C34E
-1159+ C34E 06 60            ld b,%01100000                                          ; GREEN BRIGHT paper, BLACK ink.
-1160+ C350 CD 3C 9D         call Modify_first_char_attr
-1161+ C353
-1162+ C353 21 71 92         ld hl,Define                                            ; msg.
-1163+ C356 01 00 00         ld bc,0                                                 ; NO TEMPORIZADOR.
-1164+ C359 11 EC 48         ld de,Line_15 + 12                                      ; Línea de pantalla donde se imprimirá el msg.
-1165+ C35C 3E 47            ld a,%01000111                                          ; attrs. Ink white.
-1166+ C35E
-1167+ C35E D5               push de
-1168+ C35F CD E8 9D         call Print_text_msg
-1169+ C362 E1               pop hl
-1170+ C363
-1171+ C363 06 48            ld b,%01001000                                          ; BLUE BRIGHT paper, BLACK ink.
-1172+ C365 CD 3C 9D         call Modify_first_char_attr
-1173+ C368
-1174+ C368 C9               ret
-1175+ C369
-1176+ C369              ; ----------------------------------------------------------
-1177+ C369              ;
-1178+ C369              ;   21/07/26
-1179+ C369              ;
-1180+ C369
-1181+ C369              Print_DONE:
-1182+ C369
-1183+ C369 01 00 00         ld bc,0
-1184+ C36C 21 8B 92         ld hl,Done                                              ; msg.
-1185+ C36F 11 6E 48         ld de,Line_11 + 14                                      ; Línea de pantalla donde se imprimirá el msg.
-1186+ C372 3E E0            ld a,%11100000                                          ; attrs.
-1187+ C374
-1188+ C374 CD E8 9D         call Print_text_msg
-1189+ C377
-1190+ C377 C9               ret
-1191+ C378
-1192+ C378              Clean_DONE
-1193+ C378
-1194+ C378 21 28 93         ld hl,a12                                               ; msg., "    ",
-1195+ C37B 11 6E 48         ld de,Line_11 + 14                                      ; Línea de pantalla donde se imprimirá el msg.
-1196+ C37E 3E 00            ld a,0                                                  ; attrs.
-1197+ C380
-1198+ C380 CD E8 9D         call Print_text_msg
-1199+ C383
-1200+ C383 C9               ret
-1201+ C384
-1202+ C384 AF               xor a
-1203+ C385 3C               inc a                                                   ; Fuerza NZ a la salida.
-1204+ C386
-1205+ C386 C9               ret
-1206+ C387
-1207+ C387              ; ----------------------------------------------------------
-1208+ C387              ;
-1209+ C387              ;   29/4/26
-1210+ C387              ;
-1211+ C387
-1212+ C387              Print_Game_Over:
-1213+ C387
-1214+ C387 21 90 92         ld hl,Game_Over                                         ; msg.
-1215+ C38A 11 6C 48         ld de,Line_11 + 12                                      ; Línea de pantalla donde se imprimirá el msg.
-1216+ C38D 3E 50            ld a,%01010000                                          ; attrs.
-1217+ C38F 06 00            ld b,0
-1218+ C391
-1219+ C391 CD E8 9D         call Print_text_msg
-1220+ C394
-1221+ C394 C9               ret
-1222+ C395
-1223+ C395
-1224+ C395
+ 269+ C08C              ;   Estructura de un mensaje de nivel.
+ 270+ C08C              ;
+ 271+ C08C              ;   Msg_1 db 8,5
+ 272+ C08C              ;   defm "FLIES",0
+ 273+ C08C              ;
+ 274+ C08C              ;       El 1er byte, ($08), indica que sumamos +8 columnas a la dirección de pantalla donde se imprime el msg. de nivel, ($4826).
+ 275+ C08C              ;
+ 276+ C08C              ;       Fila_msg_de_nivel equ Line_9 + 6		 Los mensajes de nivel se imprimen en la fila 9, columna 6, (antes del centrado).
+ 277+ C08C
+ 278+ C08C
+ 279+ C08C
+ 280+ C08C
+ 281+ C08C
+ 282+ C08C              Print_level_msg:
+ 283+ C08C
+ 284+ C08C 2A 7D 96         ld hl,(Puntero_de_mensajes_de_niveles)                      ; Inicialmente situado en el 1er puntero de ((Msg_level_index)).
+ 285+ C08F CD 1A 9D         call Extrae_address
+ 286+ C092
+ 287+ C092 13               inc de
+ 288+ C093 13               inc de
+ 289+ C094
+ 290+ C094 ED 53 7D 96      ld (Puntero_de_mensajes_de_niveles),de                      ; (Puntero_de_mensajes_de_niveles) situado ya en el siguiente nivel.
+ 291+ C098
+ 292+ C098              ;   HL apunta al 1er byte del mensaje. (Cantidad de columnas que sumamos a "Fila_msg_de_nivel" para centrar el msg. de texto en pantalla).
+ 293+ C098
+ 294+ C098 18 FE            jr $
+ 295+ C09A
+ 296+ C09A 11 26 48         ld de,Fila_msg_de_nivel                                     ; Línea de impresión de los mensajes de nivel $4826.
+ 297+ C09D
+ 298+ C09D 46               ld b,(hl)
+ 299+ C09E 48               ld c,b                                                      ; Columnas a incrementar el carro de impresión en B y C.
+ 300+ C09F
+ 301+ C09F 1C           1 inc e
+ 302+ C0A0 10 FD            djnz 1B                                                     ; DE contiene la dirección donde imprimiremos el 1er char.
+ 303+ C0A2
+ 304+ C0A2 23               inc hl                                                      ; HL apunta al 2º .db del mensaje de niveles, (nº de caracteres que tiene el msg).
+ 305+ C0A3
+ 306+ C0A3 46               ld b,(hl)
+ 307+ C0A4 ED 43 BC 96      ld (Desplazamiento_level_msg),bc                            ; Guarda el desplazamiento del carro, (para centrar el mensage) y el nº de chars.
+ 308+ C0A8              ;                                                               ; Estos datos son necesarios para borrar el mensaje más adelante.
+ 309+ C0A8              ;                                                               ; (B) contiene la longitud del msg.
+ 310+ C0A8              ;                                                               ; (C) contiene el n° de columnas a sumar a $4826.
+ 311+ C0A8 23               inc hl
+ 312+ C0A9
+ 313+ C0A9              ;   HL apunta al "msg" a imprimir. Asignamos attrs. y temporización.
+ 314+ C0A9
+ 315+ C0A9 3E 47            ld a,%01000111                                              ; attrs. Paper white, black ink.
+ 316+ C0AB              ;    ld b,150                                                   ; TEMPORIZADOR DE CARACTERES ON !!!
+ 317+ C0AB 06 01            ld b,1
+ 318+ C0AD
+ 319+ C0AD CD E8 9D         call Print_text_msg ; v2. Ok.
+ 320+ C0B0
+ 321+ C0B0 C9               ret
+ 322+ C0B1
+ 323+ C0B1              ; -------------------------------------------------------
+ 324+ C0B1              ;
+ 325+ C0B1              ;   27/03/26
+ 326+ C0B1
+ 327+ C0B1              Clear_level_msg:
+ 328+ C0B1
+ 329+ C0B1 21 26 48         ld hl,Fila_msg_de_nivel
+ 330+ C0B4
+ 331+ C0B4 3A BC 96         ld a,(Desplazamiento_level_msg)
+ 332+ C0B7 47               ld b,a
+ 333+ C0B8
+ 334+ C0B8 2C           1 inc l
+ 335+ C0B9 10 FD            djnz 1B
+ 336+ C0BB
+ 337+ C0BB 3A BD 96         ld a,(Counter_msg_char)
+ 338+ C0BE 3D               dec a
+ 339+ C0BF 47               ld b,a
+ 340+ C0C0
+ 341+ C0C0 2C           2 inc l
+ 342+ C0C1 10 FD            djnz 2B                                                     ; HL está situado en el último char. a borrar.
+ 343+ C0C3
+ 344+ C0C3 3C               inc a
+ 345+ C0C4
+ 346+ C0C4 47               ld b,a
+ 347+ C0C5
+ 348+ C0C5              ;   Estamos en el último char. del mensaje de nivel.
+ 349+ C0C5
+ 350+ C0C5 1E FE        5 ld e,%11111110                                              ; Utilizaremos esta máscara para ir borrando. Comenzamos con el último bit.
+ 351+ C0C7
+ 352+ C0C7 C5               push bc                                                   ; PUSH nº de chars -1.
+ 353+ C0C8
+ 354+ C0C8 06 08            ld b,8                                                    ; 8 bits. 8 interacciones para borrar un byte.
+ 355+ C0CA C5           4 push bc
+ 356+ C0CB
+ 357+ C0CB 06 08            ld b,8
+ 358+ C0CD
+ 359+ C0CD E5               push hl
+ 360+ C0CE
+ 361+ C0CE 7E           3 ld a,(hl)
+ 362+ C0CF A3               and e
+ 363+ C0D0 77               ld (hl),a
+ 364+ C0D1 24               inc h
+ 365+ C0D2 10 FA            djnz 3B
+ 366+ C0D4
+ 367+ C0D4 01 00 06         ld bc,$0600                                               ; Velocidad del borrado del mensaje.
+ 368+ C0D7 CD 8D 9E         call DELAY
+ 369+ C0DA
+ 370+ C0DA E1               pop hl
+ 371+ C0DB
+ 372+ C0DB CB 23            sla e
+ 373+ C0DD
+ 374+ C0DD C1               pop bc
+ 375+ C0DE 10 EA            djnz 4B
+ 376+ C0E0
+ 377+ C0E0 2D               dec l
+ 378+ C0E1 C1               pop bc
+ 379+ C0E2 10 E1            djnz 5B
+ 380+ C0E4
+ 381+ C0E4 C9               ret
+ 382+ C0E5
+ 383+ C0E5              ; ----------------------------------------------------------
+ 384+ C0E5              ;
+ 385+ C0E5              ;   24/10/26
+ 386+ C0E5              ;
+ 387+ C0E5              ;   Esta función nos permite cambiar las teclas asignadas a los controles de Amadeus.
+ 388+ C0E5              ;   Por defecto las teclas que controlan nuestra nave son:
+ 389+ C0E5              ;
+ 390+ C0E5              ;   Move_LEFT db $24
+ 391+ C0E5              ;   Move_RIGHT db $1c
+ 392+ C0E5              ;   Move_FIRE db $04
+ 393+ C0E5              ;   Move_SHIELD db $20
+ 394+ C0E5
+ 395+ C0E5              ;   Move_LEFT_ASCII_CODE db "1"
+ 396+ C0E5              ;   ds 5
+ 397+ C0E5              ;   Move_RIGHT_ASCII_CODE db "2"
+ 398+ C0E5              ;   ds 5
+ 399+ C0E5              ;   Move_FIRE_ASCII_CODE db "5"
+ 400+ C0E5              ;   ds 5
+ 401+ C0E5              ;   Move_SHIELD_ASCII_CODE db "SPACE"
+ 402+ C0E5              ;   ds 1
+ 403+ C0E5              ;
+ 404+ C0E5              ;   Hemos creado una tabla de punteros con los .defw que contienen los datos necesarios para definir e imprimir_
+ 405+ C0E5              ;   _ cada uno de los 4 controles.
+ 406+ C0E5              ;
+ 407+ C0E5              ;   Los datos son los siguientes:
+ 408+ C0E5              ;
+ 409+ C0E5              ;   Left_key_parameters: defw b1                                ; Cadena de texto: "LEFT".
+ 410+ C0E5              ;       defw Line_12 + 12                                       ; Dirección de pantalla, Fila 12, columna 12.
+ 411+ C0E5              ;       defw Move_LEFT
+ 412+ C0E5              ;       defw Move_LEFT_ASCII_CODE
+ 413+ C0E5              ;       db 4                                                    ; N° de chars. que forman la cadena de texto "LEFT".
+ 414+ C0E5              ;       db 4                                                    ; N° de espacios que separan en pantalla la cadena de texto de la tecla definida.
+ 415+ C0E5              ;
+ 416+ C0E5              ;   Utilizaremos la variable: (Puntero_de_impresion) para guardar la posición del puntero indicial, (hl).
+ 417+ C0E5              ;   Nota: Antes de salir de la función restauraremos su valor a "$0000".
+ 418+ C0E5              ;
+ 419+ C0E5              ;   MODIFY: AF, HL, HL´, DE, DE´, BC, IX
+ 420+ C0E5              ;   OUTPUT: (Z), Set_1 (Ctrl_6).  Indica regreso al Menú Principal.
+ 421+ C0E5
+ 422+ C0E5              Define_menu:
+ 423+ C0E5
+ 424+ C0E5              ;   Borramos el menú principal.
+ 425+ C0E5
+ 426+ C0E5 CD A1 C2         call Clean_main_menu    ; v2. Ok.
+ 427+ C0E8
+ 428+ C0E8              ;   Imprime el título: "DEFINE MENU:".
+ 429+ C0E8
+ 430+ C0E8 21 2D 93         ld hl,b0                                                ; Cadena de texto: "DEFINE CONTROLS KEYS:".
+ 431+ C0EB 11 09 48         ld de,Line_8 + 9                                        ; Dirección de pantalla, Fila 8, columna 9.
+ 432+ C0EE 3E 46            ld a,%01000110                                          ; Attrs.: BRIGHT, BLACK PAPER, YELLOW INK.
+ 433+ C0F0 06 00            ld b,0                                                  ; No efecto "Máquina de escribir".
+ 434+ C0F2
+ 435+ C0F2 CD E8 9D         call Print_text_msg ; v2. Ok.                           ; PRINT "DEFINE CONTROLS KEYS:"
+ 436+ C0F5
+ 437+ C0F5              ;   Para guardar el puntero del índice: `Define_menu_index_parameters´, (array con los parámetros que forman los 4 campos_
+ 438+ C0F5              ;   _ que construyen el menú DEFINE), utilizaremos la variable: (Puntero_de_impresion).
+ 439+ C0F5
+ 440+ C0F5              ;   Inicializamos (Puntero_de_impresion), situándolo en el primer campo del índice.
+ 441+ C0F5
+ 442+ C0F5              ;   INICIALIZACIÓN:
+ 443+ C0F5
+ 444+ C0F5 21 1E 90         ld hl,Define_menu_index_parameters
+ 445+ C0F8 22 D0 95         ld (Puntero_de_impresion),hl
+ 446+ C0FB
+ 447+ C0FB              Abastecimiento:
+ 448+ C0FB
+ 449+ C0FB CD 1A 9D         call Extrae_address                                     ; HL apunta ahora al 1er parámetro del campo correspondiente, (La cadena de texto).
+ 450+ C0FE
+ 451+ C0FE 7C               ld a,h
+ 452+ C0FF B5               or l
+ 453+ C100 28 50            jr z, All_keys_defined                                  ; Detecta fín de tabla de punteros.
+ 454+ C102
+ 455+ C102              ;   Utilizamos la pila para abastecer a los registros con los parámetros necesarios:
+ 456+ C102
+ 457+ C102 ED 73 15 96      ld (Stack),sp
+ 458+ C106
+ 459+ C106 F9               ld sp,hl
+ 460+ C107
+ 461+ C107 D9               exx
+ 462+ C108
+ 463+ C108 E1               pop hl                                                  ; HL' apunta a la cadena de texto a imprimir, "LEFT", "RIGHT", "FIRE", "SHIELD".
+ 464+ C109 D1               pop de                                                  ; DE' contiene la dirección de pantalla donde se imprime el primer char. del msg. de texto.
+ 465+ C10A
+ 466+ C10A 06 00            ld b,0                                                  ; No efecto "Máquina de escribir".
+ 467+ C10C
+ 468+ C10C D9               exx
+ 469+ C10D
+ 470+ C10D E1               pop hl                                                  ; HL apunta a la variable de sistema que almacenará el KEYCODE de la tecla pulsada.
+ 471+ C10E D1               pop de                                                  ; DE apunta a la variable de sistema que almacenará el ASCII_CODE de la tecla pulsada.
+ 472+ C10F C1               pop bc                                                  ; (BC) contiene: (N° de chars / n° de spaces).
+ 473+ C110
+ 474+ C110 3E C7            ld a,%11000111                                          ; Attrs.: FLASH, BRIGHT, BLACK PAPER, WHITE INK.
+ 475+ C112
+ 476+ C112 ED 7B 15 96      ld sp,(Stack)
+ 477+ C116
+ 478+ C116              ;   FUNCIÓN ---------------------------------------------------------------------------------------------------------------------------
+ 479+ C116
+ 480+ C116 D9               exx                                                     ; ' Registers. (HL') contiene la cadena de texto y (DE') la dirección de pantalla.
+ 481+ C117
+ 482+ C117 D5               push de                                                 ; PUSH Carro de impresión.
+ 483+ C118
+ 484+ C118 CD E8 9D         call Print_text_msg                                     ; PRINT con FLASH la cadena "LEFT", "RIGHT", "FIRE", "SHIELD".
+ 485+ C11B
+ 486+ C11B D5               push de
+ 487+ C11C DD E1            pop ix                                                  ; IX contiene la posición actualizada del carro de impresión tras imprimir la cadena de texto.
+ 488+ C11E
+ 489+ C11E              ;   Retardo antes de leer el teclado. Evita que la rutina de escaneo recoga la tecla "D" , última pulsación en el menú principal.
+ 490+ C11E
+ 491+ C11E 01 FF FD         ld bc,$fdff
+ 492+ C121 CD 8D 9E         call DELAY
+ 493+ C124
+ 494+ C124 D9               exx                                                     ; Pasamos a los registros principales.
+ 495+ C125
+ 496+ C125              ;                                                           ; HL apunta a la variable de sistema que almacenará el KEYCODE de la tecla pulsada.
+ 497+ C125              ;                                                           ; DE apunta a la variable de sistema que almacenará el ASCII_CODE de la tecla pulsada.
+ 498+ C125              ;                                                           ; (BC) contiene: (N° de chars / n° de spaces).
+ 499+ C125
+ 500+ C125 C5               push bc
+ 501+ C126 E5               push hl
+ 502+ C127 D5               push de                                                 ; Guarda regs. se destruirán en [Define_key].
+ 503+ C128
+ 504+ C128 CD 85 C1         call Define_key ; v2. Ok.                               ; Almacena Key_code y ASCII_code en sus respectivas variables.
+ 505+ C12B
+ 506+ C12B D1               pop de
+ 507+ C12C E1               pop hl
+ 508+ C12D C1               pop bc
+ 509+ C12E
+ 510+ C12E              ;   Tecla definida. Actualiza (Numero_de_teclas_definidas).
+ 511+ C12E
+ 512+ C12E 3A BE 96         ld a,(Numero_de_teclas_definidas)
+ 513+ C131 3C               inc a
+ 514+ C132 32 BE 96         ld (Numero_de_teclas_definidas),a
+ 515+ C135
+ 516+ C135              ;   We've defined a new key. Este hecho lo indicamos eliminando el FLASH de la cadena de texto "LEFT", "RIGHT", ETC... e imprimiendo la nueva_
+ 517+ C135              ;   _ tecla asignada después de un espacio, (C) contiene el n° de espacios que separa cadena de texto de tecla elegida.
+ 518+ C135
+ 519+ C135 E1               pop hl                                                  ; POP Carro de impresión inicial en HL.
+ 520+ C136
+ 521+ C136 3E 47            ld a,%01000111                                          ; Attrs.: BRIGHT, BLACK PAPER, WHITE INK.
+ 522+ C138
+ 523+ C138 CD 32 9D         call Asigna_B_Attr  ; v2. Ok.                           ; Cambia attrs a la cadena de texto, NO FLASH.
+ 524+ C13B
+ 525+ C13B              ;   Preparamos registros para imprimir la KEY definida.
+ 526+ C13B
+ 527+ C13B EB               ex de,hl
+ 528+ C13C
+ 529+ C13C DD E5            push ix
+ 530+ C13E D1               pop de                                                  ; Posición del carro de impresión tras imprimir la cadena de texto.
+ 531+ C13F
+ 532+ C13F 41               ld b,c                                                  ; N° de espacios en B.
+ 533+ C140
+ 534+ C140 1C           1 inc e
+ 535+ C141 10 FD            djnz 1B                                                 ; Carro de impresión + SPACES.
+ 536+ C143
+ 537+ C143 3E 68            ld a,%01101000                                          ; Attrs.: BRIGHT, CYAN PAPER, BLACK INK.
+ 538+ C145
+ 539+ C145 CD E8 9D         call Print_text_msg                                     ; Print DEFINED KEY.
+ 540+ C148
+ 541+ C148              Incrementa_puntero_de_parametros:
+ 542+ C148
+ 543+ C148
+ 544+ C148 2A D0 95         ld hl,(Puntero_de_impresion)
+ 545+ C14B
+ 546+ C14B 23               inc hl
+ 547+ C14C 23               inc hl
+ 548+ C14D
+ 549+ C14D 22 D0 95         ld (Puntero_de_impresion),hl
+ 550+ C150
+ 551+ C150 18 A9            jr Abastecimiento
+ 552+ C152
+ 553+ C152              All_keys_defined:
+ 554+ C152
+ 555+ C152              ;   All keys are defined.
+ 556+ C152
+ 557+ C152              ;   Guardamos los nuevos KEYCODE de las teclas definidas en ((Keyboard_db_box)).
+ 558+ C152
+ 559+ C152 CD 13 A1         call Store_CONTROLS_in_Keyboard_db_box                  ; Almacena los actuales controles, (KEYBOARD KEYCODES) en la caja de teclado_
+ 560+ C155              ;                                                           ; _ y reemplaza los antiguos.
+ 561+ C155
+ 562+ C155              ;   DELAY before EXIT to Main menu.
+ 563+ C155
+ 564+ C155 01 FF FF         ld bc,$ffff
+ 565+ C158 CD 8D 9E         call DELAY
+ 566+ C15B 01 FF FF         ld bc,$ffff
+ 567+ C15E CD 8D 9E         call DELAY
+ 568+ C161 01 FF FF         ld bc,$ffff
+ 569+ C164 CD 8D 9E         call DELAY
+ 570+ C167 01 FF FF         ld bc,$ffff
+ 571+ C16A CD 8D 9E         call DELAY                                              ; DELAY before EXIT to Main menu.
+ 572+ C16D 01 FF FF         ld bc,$ffff
+ 573+ C170 CD 8D 9E         call DELAY
+ 574+ C173
+ 575+ C173              ; Clean Define menu.
+ 576+ C173
+ 577+ C173 CD 82 C2         call Clean_Define_menu
+ 578+ C176
+ 579+ C176 21 42 96         ld hl,Ctrl_6
+ 580+ C179 CB CE            set 1,(hl)                                              ; Bit 1 "1", means: Return to Main menu.
+ 581+ C17B
+ 582+ C17B              ; Variables utilizadas a "0".
+ 583+ C17B
+ 584+ C17B AF               xor a
+ 585+ C17C 32 BE 96         ld (Numero_de_teclas_definidas),a
+ 586+ C17F
+ 587+ C17F 67               ld h,a
+ 588+ C180 6C               ld l,h
+ 589+ C181
+ 590+ C181 22 D0 95         ld (Puntero_de_impresion),hl
+ 591+ C184
+ 592+ C184 C9               ret
+ 593+ C185
+ 594+ C185              ; -----------------------------------------------------------------------------------------------------------
+ 595+ C185              ;
+ 596+ C185              ;   17/10/26
+ 597+ C185              ;
+ 598+ C185              ;   Asigna un nuevo KEYCODE y sustituye al contenido en la variable MOVE_xxx, (al que apunta H)L.
+ 599+ C185              ;   Nueva tecla para la función de movimiento, (KEYBOARD) a la que apunta HL.
+ 600+ C185              ;
+ 601+ C185              ;   Move_LEFT db $24
+ 602+ C185              ;   Move_RIGHT db $1c
+ 603+ C185              ;   Move_FIRE db $04
+ 604+ C185              ;   Move_SHIELD db $20
+ 605+ C185              ;
+ 606+ C185              ;   El nuevo KEYCODE también modificará el msg. de texto contenido en la correspondiente caja ASCII.
+ 607+ C185              ;
+ 608+ C185              ;   El msg. de texto será de un char. si es una tecla normal, "q", "s", "2", ..., etc.
+ 609+ C185              ;   El msg. de texto será de 5 chars. si es una tecla especial.
+ 610+ C185              ;
+ 611+ C185              ;   Special keys:
+ 612+ C185              ;
+ 613+ C185              ;   Symbol_key defm "SYMB.",0
+ 614+ C185              ;   Space_key defm "SPACE",0
+ 615+ C185              ;   Enter_key defm "ENTER",0
+ 616+ C185              ;   Caps_key defm "CAPS.",0
+ 617+ C185              ;
+ 618+ C185              ;   INPUTS: HL apunta a la variable que almacenará el correspondiente (KEY_CODE), ej: Move_LEFT.
+ 619+ C185              ;           DE apunta a la variable que almacenará el correspondiente (ASCII_CODE), ej: Move_LEFT_ASCII_CODE.
+ 620+ C185              ;
+ 621+ C185              ;           (Numero_de_teclas_definidas) contiene el n° de teclas YA DEFINIDAS.
+ 622+ C185              ;
+ 623+ C185              ;   MODIFY: AF, HL, BC y DE.
+ 624+ C185              ;
+ 625+ C185              ;   OUTPUT: (A) = "0".
+ 626+ C185
+ 627+ C185              Define_key:
+ 628+ C185
+ 629+ C185 E5               push hl                                                 ; PUSH Puntero KEYCODE.
+ 630+ C186 D5               push de                                                 ; PUSH Puntero ASCII_CODE.
+ 631+ C187
+ 632+ C187 CD 50 9F     3 call ROM_Key_Scan ; v2. Ok.                               ; Scan keyboard.
+ 633+ C18A
+ 634+ C18A              ;   Tras ejecutar[ROM_Key_Scan], (E) contiene el KEYCODE de la tecla pulsada.
+ 635+ C18A
+ 636+ C18A 3A BE 96         ld a,(Numero_de_teclas_definidas)                       ; N° de teclas ya definidas.
+ 637+ C18D A7               and a
+ 638+ C18E 28 0B            jr z,2F                                                 ; (Numero_de_teclas_definidas)="0" Indica que estamos definiendo Move_LEFT.
+ 639+ C190              ;                                                           ; (Numero_de_teclas_definidas) se incrementa en una unidad cada vez que se define una tecla:
+ 640+ C190              ;
+ 641+ C190              ;                                                           ; Ej.: Si estamos definiendo Move_RIGHT, (Numero_de_teclas_definidas)="1"
+ 642+ C190              ;                                                           ;      Si estamos definiendo Move_FIRE, (Numero_de_teclas_definidas)="2"
+ 643+ C190              ;                                                           ;      Si estamos definiendo Move_SHIELD, (Numero_de_teclas_definidas)="3"
+ 644+ C190
+ 645+ C190 47               ld b,a                                                  ; Así, (B) contiene el nº de teclas definidas -1.
+ 646+ C191
+ 647+ C191              ;   (Numero_de_teclas_definidas) contiene el n° de comparativas que realizaremos entre el nuevo KEYCODE definido y los anteriormente definidos.
+ 648+ C191              ;   Así evitaremos que se asigne una misma tecla para varias funciones distintas.
+ 649+ C191
+ 650+ C191 21 BF 96         ld hl,Move_LEFT                                         ; 1er KEYCODE a comparar.
+ 651+ C194
+ 652+ C194 7E           1 ld a,(hl)                                                 ; KEY_CODE de Move_LEFT en A.
+ 653+ C195 BB               cp e                                                    ; Comparo con el Key_code recién adquirido.
+ 654+ C196 28 EF            jr z,3B                                                 ; Esta tecla ya se definió anteriormente. Volvemos a escanear el teclado.
+ 655+ C198
+ 656+ C198 23               inc hl                                                  ; Next KEYCODE to compare.
+ 657+ C199
+ 658+ C199 10 F9            djnz 1B
+ 659+ C19B
+ 660+ C19B 7B           2 ld a,e                                                    ; KEY_code en A.
+ 661+ C19C
+ 662+ C19C D1               pop de                                                  ; POP Puntero ASCII_CODE.
+ 663+ C19D E1               pop hl                                                  ; POP Puntero KEYCODE.
+ 664+ C19E
+ 665+ C19E 77               ld (hl),a                                               ; Key_code almacenado.
+ 666+ C19F
+ 667+ C19F              ;   Sonido, (BEEP) de la pulsación de las teclas, (cuando está autorizada). No se ejecuta [BEEP] si la tecla ya está definida.
+ 668+ C19F
+ 669+ C19F CD 05 BF         call BEEP   ; v2. Ok.
+ 670+ C1A2
+ 671+ C1A2              ;   Special Key_code ???
+ 672+ C1A2
+ 673+ C1A2 FE 18            cp $18
+ 674+ C1A4 28 19            jr z,Print_SYMB
+ 675+ C1A6 FE 20            cp $20
+ 676+ C1A8 28 1C            jr z,Print_SPACE
+ 677+ C1AA FE 21            cp $21
+ 678+ C1AC 28 1F            jr z,Print_ENTER
+ 679+ C1AE FE 27            cp $27
+ 680+ C1B0 28 22            jr z,Print_CAPS
+ 681+ C1B2
+ 682+ C1B2              ;   No special key_code.
+ 683+ C1B2
+ 684+ C1B2              ;   Seleccionamos el ASCII_code correspondiente y lo almacenamos.
+ 685+ C1B2              ;
+ 686+ C1B2              ;   Recordatorio: Cada caja ASCII consta de 6 bytes, esto es porque el msg. de texto que se almacena al pulsar una SPECIAL KEY consta de 5 caracteres.
+ 687+ C1B2              ;   El 6° byte SIEMPRE contendrá "0" pues indica a [Print_text_msg], "FIN DE CADENA DE TEXTO".
+ 688+ C1B2              ;
+ 689+ C1B2              ;   Guardamos el ASCII_CODE seguido de "0" para indicar "fin de cadena de texto".
+ 690+ C1B2              ;
+ 691+ C1B2
+ 692+ C1B2 4F               ld c,a
+ 693+ C1B3 06 00            ld b,0
+ 694+ C1B5
+ 695+ C1B5 21 F6 8F         ld hl,Tabla_de_conversion_KEYCODE_ASCII_CODE
+ 696+ C1B8
+ 697+ C1B8 09               add hl,bc
+ 698+ C1B9
+ 699+ C1B9 7E               ld a,(hl)
+ 700+ C1BA 12               ld (de),a
+ 701+ C1BB
+ 702+ C1BB 13               inc de
+ 703+ C1BC
+ 704+ C1BC AF               xor a
+ 705+ C1BD 12               ld (de),a                                                ; "0", indica a [Print_text_msg], "Fin de cadena de texto".
+ 706+ C1BE
+ 707+ C1BE C9               ret
+ 708+ C1BF
+ 709+ C1BF              Print_SYMB:
+ 710+ C1BF
+ 711+ C1BF 21 54 93         ld hl,Symbol_key
+ 712+ C1C2 CD DB C1         call Get_ascii_message
+ 713+ C1C5 C8               ret z
+ 714+ C1C6
+ 715+ C1C6              Print_SPACE:
+ 716+ C1C6
+ 717+ C1C6 21 5A 93         ld hl,Space_key
+ 718+ C1C9 CD DB C1         call Get_ascii_message
+ 719+ C1CC C8               ret z
+ 720+ C1CD
+ 721+ C1CD              Print_ENTER:
+ 722+ C1CD
+ 723+ C1CD 21 60 93         ld hl,Enter_key
+ 724+ C1D0 CD DB C1         call Get_ascii_message
+ 725+ C1D3 C8               ret z
+ 726+ C1D4
+ 727+ C1D4              Print_CAPS:
+ 728+ C1D4
+ 729+ C1D4 21 66 93         ld hl,Caps_key
+ 730+ C1D7 CD DB C1         call Get_ascii_message
+ 731+ C1DA C8               ret z
+ 732+ C1DB
+ 733+ C1DB              ; --------------------------------------------------
+ 734+ C1DB              ;
+ 735+ C1DB              ;   18/10/26
+ 736+ C1DB              ;
+ 737+ C1DB              ;   Sub.: Almacena los 5 códigos ASCII que construyen la palabra de la SPECIAL KEY.:
+ 738+ C1DB              ;
+ 739+ C1DB              ;   Symbol_key defm "SYMB.",0
+ 740+ C1DB              ;   Space_key defm "SPACE",0
+ 741+ C1DB              ;   Enter_key defm "ENTER",0
+ 742+ C1DB              ;   Caps_key defm "CAPS.",0
+ 743+ C1DB              ;
+ 744+ C1DB              ;   Al salir de la rutina tendremos en la caja correspondiente algo así:
+ 745+ C1DB              ;
+ 746+ C1DB              ;   $961e db $45, $4e, $54, $45, $52, $00 ..... Move_LEFT_ASCII_CODE db "SPACE",0
+ 747+ C1DB              ;
+ 748+ C1DB              ;   MODIFY: A, HL y DE.
+ 749+ C1DB
+ 750+ C1DB              Get_ascii_message:
+ 751+ C1DB
+ 752+ C1DB 7E               ld a,(hl)
+ 753+ C1DC 12               ld (de),a
+ 754+ C1DD
+ 755+ C1DD A7               and a
+ 756+ C1DE C8               ret z
+ 757+ C1DF
+ 758+ C1DF 23               inc hl
+ 759+ C1E0 13               inc de
+ 760+ C1E1
+ 761+ C1E1 18 F8            jr Get_ascii_message
+ 762+ C1E3
+ 763+ C1E3              ; ----------------------------------------------------------
+ 764+ C1E3              ;
+ 765+ C1E3              ;   13/3/26
+ 766+ C1E3              ;
+ 767+ C1E3              ;   Pantalla de información. Imprime los controles, (teclas) que hemos seleccionado para nuestros movimientos_
+ 768+ C1E3              ;   _ después de seleccionar "K", KEYBOARD en el menú principal. Una vez en esta pantalla si pulsamos START, (FIRE)_
+ 769+ C1E3              ;   _ iniciaremos partida. Si no pulsamos START, pasado un tiempo volveremos al menú principal, (Set_1 Ctrl_6).
+ 770+ C1E3              ;
+ 771+ C1E3              ;   MODIFY: AF, HL, DE y BC.
+ 772+ C1E3              ;
+ 773+ C1E3              ;   OUTPUT: SET 1, (Ctrl_6) NO START PRESSED, (FIRE key). RETURN TO MAIN MENU.
+ 774+ C1E3
+ 775+ C1E3              Show_controls_keys:
+ 776+ C1E3
+ 777+ C1E3
+ 778+ C1E3 CD A1 C2         call Clean_main_menu    ; v2. Ok.
+ 779+ C1E6
+ 780+ C1E6              ;   Imprimimos CONTROLES.
+ 781+ C1E6
+ 782+ C1E6 21 EE 92         ld hl,a7                                                ; Cadena de texto: "Controls:".
+ 783+ C1E9 11 0C 48         ld de,Line_8 + 12                                       ; Dirección de pantalla, Fila 8, columna 12. (1a línea).
+ 784+ C1EC 06 00            ld b,0                                                  ; No efecto "Máquina de escribir".
+ 785+ C1EE 3E 46            ld a,%01000110                                          ; Attrs.: BRIGHT, BLACK PAPER, YELLOW INK.
+ 786+ C1F0
+ 787+ C1F0              ;           HL apunta al mensage a imprimir, (msg).
+ 788+ C1F0              ;           DE indica la fila de pantalla donde queremos imprimir el msg.
+ 789+ C1F0              ;            A contiene los attrs. del msg.
+ 790+ C1F0              ;            B Actúa como temporizador, ralentiza la impresión de caracteres, (simula una máquina de escribir).
+ 791+ C1F0              ;              No actua cuando su valor es "0".
+ 792+ C1F0              ;
+ 793+ C1F0              ;   Recordatorio. TABLA DE ATRIBUTOS:
+ 794+ C1F0              ;
+ 795+ C1F0              ;   El formato: FBPPPIII (Flash, Brillo, Papel, Tinta).
+ 796+ C1F0              ;
+ 797+ C1F0              ;   COLORES: 0 ..... NEGRO
+ 798+ C1F0              ;            1 ..... AZUL
+ 799+ C1F0              ;            2 ..... ROJO
+ 800+ C1F0              ;            3 ..... MAGENTA
+ 801+ C1F0              ;            4 ..... VERDE
+ 802+ C1F0              ;            5 ..... CIAN
+ 803+ C1F0              ;            6 ..... AMARILLO
+ 804+ C1F0              ;            7 ..... BLANCO
+ 805+ C1F0              ;
+ 806+ C1F0
+ 807+ C1F0 CD E8 9D         call Print_text_msg ; v2. Ok.                           ; PRINT "Controls:".
+ 808+ C1F3
+ 809+ C1F3              ;   Next line to print:                                     "Press "X" or "X" to move". -------------------------------------------
+ 810+ C1F3
+ 811+ C1F3 21 BF 96         ld hl,Move_LEFT                                         ; HL se sitúa en el KEYCODE de la tecla de control "Move_LEFT".
+ 812+ C1F6 11 86 48         ld de,Line_12 + 6                                       ; Posición inicial de la 2a línea a imprimir.
+ 813+ C1F9
+ 814+ C1F9 CD 02 C3         call Corrige_inicio_de_linea    ; v2. Ok.
+ 815+ C1FC
+ 816+ C1FC 23               inc hl                                                  ; HL se sitúa en el KEYCODE de la tecla de control "Move_RIGHT".
+ 817+ C1FD
+ 818+ C1FD CD 02 C3         call Corrige_inicio_de_linea                            ; Hemos DESPLAZADO el carro de impresión, si hemos seleccionado teclas especiales para_
+ 819+ C200              ;                                                           ; _ los controles: (Move_LEFT) y (Move_RIGHT).
+ 820+ C200
+ 821+ C200              ;   PRINT LINE:
+ 822+ C200
+ 823+ C200 21 9A 92         ld hl,a0                                                ; Cadena de texto: "Press ".
+ 824+ C203 3E 47            ld a,%01000111                                          ; Attrs.: BRIGHT, BLACK PAPER, WHITE INK.
+ 825+ C205
+ 826+ C205 CD E8 9D         call Print_text_msg ; v2. Ok.                           ; PRINT "Press ".
+ 827+ C208
+ 828+ C208 1C               inc e                                                   ; +1 Columna, (space).
+ 829+ C209
+ 830+ C209              ;   Lo siguiente es imprimir el código ASCII correspondiente al KEYCODE (Move_LEFT).
+ 831+ C209              ;   A menos que hayamos definido nuevos controles, por defecto el ASCII CODE de (Move_LEFT) es $31, tecla "1", KEYCODE $24.
+ 832+ C209
+ 833+ C209 21 37 92         ld hl,Move_LEFT_ASCII_CODE                              ; Move_LEFT_ASCII_CODE -----
+ 834+ C20C 3E 70            ld a,%01110000                                          ; Attrs.: BRIGHT, YELLOW PAPER, BLACK INK.
+ 835+ C20E
+ 836+ C20E CD E8 9D         call Print_text_msg
+ 837+ C211
+ 838+ C211 1C               inc e                                                   ; +1 Columna, (space).
+ 839+ C212
+ 840+ C212 21 A1 92         ld hl,a1                                                ; Cadena de texto: "or ".
+ 841+ C215 3E 47            ld a,%01000111                                          ; Attrs.: BRIGHT, BLACK PAPER, WHITE INK.
+ 842+ C217
+ 843+ C217 CD E8 9D         call Print_text_msg                                     ; Print "or ".
+ 844+ C21A
+ 845+ C21A 1C               inc e                                                   ; +1 Columna, (space).
+ 846+ C21B
+ 847+ C21B              ;   Lo siguiente es imprimir el código ASCII correspondiente al KEYCODE (Move_RIGHT).
+ 848+ C21B              ;   A menos que hayamos definido nuevos controles, por defecto el ASCII CODE de (Move_RIGHT) es $32, tecla "2", KEYCODE $1c.
+ 849+ C21B
+ 850+ C21B 21 3D 92         ld hl,Move_RIGHT_ASCII_CODE                             ; Move_RIGHT_ASCII_CODE -----
+ 851+ C21E 3E 70            ld a,%01110000                                          ; Attrs.: BRIGHT, YELLOW PAPER, BLACK INK.
+ 852+ C220
+ 853+ C220 CD E8 9D         call Print_text_msg
+ 854+ C223
+ 855+ C223 1C               inc e                                                   ; +1 Columna, (space).
+ 856+ C224
+ 857+ C224 21 A6 92         ld hl,a2                                                ; Cadena de texto: " to move ".
+ 858+ C227 3E 47            ld a,%01000111                                          ; Attrs.: BRIGHT, BLACK PAPER, WHITE INK.
+ 859+ C229
+ 860+ C229 CD E8 9D         call Print_text_msg                                     ; Print " to move".
+ 861+ C22C
+ 862+ C22C 1C               inc e                                                   ; +1 Columna, (space).
+ 863+ C22D
+ 864+ C22D              ;   Next line.
+ 865+ C22D
+ 866+ C22D 21 B0 92         ld hl,a3                                                ; Cadena de texto: " LEFT and RIGHT.".
+ 867+ C230 11 C8 48         ld de,Line_14 + 8                                       ; Posición inicial del carro de impresión en esta línea, fila 14, columna 8.
+ 868+ C233 3E 47            ld a,%01000111                                          ; Attrs.: BRIGHT, BLACK PAPER, WHITE INK.
+ 869+ C235
+ 870+ C235 CD E8 9D         call Print_text_msg                                     ; Print " LEFT and RIGHT.".
+ 871+ C238
+ 872+ C238              ;   Hay que corregir la posición donde escribiremos la tercera línea de texto si hemos definido "SPACE" o "ENTER"_
+ 873+ C238              ;   _como alguna de las teclas de disparo o shield.
+ 874+ C238
+ 875+ C238 21 C1 96         ld hl,Move_FIRE                                         ; HL se sitúa en el KEYCODE de la tecla de control "Move_FIRE".
+ 876+ C23B 11 06 50         ld de,Line_16 + 6                                       ; Posición inicial del carro de impresión de esta 4a línea.
+ 877+ C23E
+ 878+ C23E CD 02 C3         call Corrige_inicio_de_linea    ; v2. Ok.
+ 879+ C241
+ 880+ C241 23               inc hl                                                  ; HL se sitúa en el KEYCODE de la tecla de control "Move_SHIELD".
+ 881+ C242
+ 882+ C242 CD 02 C3         call Corrige_inicio_de_linea                            ; Hemos corregido el carro de impresión, (si hemos pulsado teclas especiales).
+ 883+ C245
+ 884+ C245              ;   PRINT LINE:
+ 885+ C245
+ 886+ C245 21 9A 92         ld hl,a0                                                ; Cadena de texto: "Press ".
+ 887+ C248 3E 47            ld a,%01000111                                          ; Attrs.: BRIGHT, BLACK PAPER, WHITE INK.
+ 888+ C24A
+ 889+ C24A CD E8 9D         call Print_text_msg                                     ; Print "Press ".
+ 890+ C24D
+ 891+ C24D 1C               inc e                                                   ; +1 Columna, (space).
+ 892+ C24E
+ 893+ C24E              ;   Lo siguiente es imprimir el código ASCII correspondiente al KEYCODE (Move_FIRE).
+ 894+ C24E              ;   A menos que hayamos definido nuevos controles, por defecto el ASCII CODE de (Move_FIRE) es $35, tecla "5", KEYCODE $04.
+ 895+ C24E
+ 896+ C24E 21 43 92         ld hl,Move_FIRE_ASCII_CODE                              ; Move_FIRE_ASCII_CODE -----
+ 897+ C251 3E 70            ld a,%01110000                                          ; Attrs.: BRIGHT, YELLOW PAPER, BLACK INK.
+ 898+ C253
+ 899+ C253 CD E8 9D         call Print_text_msg
+ 900+ C256
+ 901+ C256 1C               inc e                                                   ; +1 Columna, (space).
+ 902+ C257
+ 903+ C257 21 C1 92         ld hl,a4                                                ; Cadena de texto: " to FIRE and ".
+ 904+ C25A 3E 47            ld a,%01000111                                          ; Attrs.: BRIGHT, BLACK PAPER, WHITE INK.
+ 905+ C25C
+ 906+ C25C CD E8 9D         call Print_text_msg                                     ; Print " to FIRE and ".
+ 907+ C25F
+ 908+ C25F 1C               inc e                                                   ; +1 Columna, (space).
+ 909+ C260
+ 910+ C260              ;   Lo siguiente es imprimir el código ASCII correspondiente al KEYCODE (Move_SHIELD).
+ 911+ C260              ;   A menos que hayamos definido nuevos controles, por defecto el ASCII CODE de (Move_SHIELD) es $53,$50,$41,$43,$45, tecla "SPACE", KEYCODE $20.
+ 912+ C260
+ 913+ C260 21 49 92         ld hl,Move_SHIELD_ASCII_CODE                            ; Move_SHIELD_ASCII_CODE -----
+ 914+ C263 3E 70            ld a,%01110000                                          ; Attrs.: BRIGHT, YELLOW PAPER, BLACK INK.
+ 915+ C265
+ 916+ C265 CD E8 9D         call Print_text_msg
+ 917+ C268
+ 918+ C268              ;   Next line.
+ 919+ C268
+ 920+ C268 21 CF 92         ld hl,a5                                                ; Cadena de texto: "to SHIELD."
+ 921+ C26B 11 4B 50         ld de,Line_18 + 11                                      ; Posición inicial del carro de impresión de esta 5a línea.
+ 922+ C26E 3E 47            ld a,%01000111                                          ; attrs.
+ 923+ C270
+ 924+ C270 CD E8 9D         call Print_text_msg                                     ; Print " to SHIELD.".
+ 925+ C273
+ 926+ C273              ;   Next line.
+ 927+ C273
+ 928+ C273 21 DA 92         ld hl,a6                                                ; Cadena de texto: "Press FIRE to START"
+ 929+ C276 11 C7 50         ld de,Line_22 + 7                                       ; Posición inicial del carro de impresión de la última línea.
+ 930+ C279 3E C5            ld a,%11000101                                          ; Attrs.: FLASH, BRIGHT, BLACK PAPER, CYAN INK.
+ 931+ C27B
+ 932+ C27B CD E8 9D         call Print_text_msg                                     ; Print "Press FIRE to START".
+ 933+ C27E
+ 934+ C27E              ;   Scan KEYBOARD to START GAME.
+ 935+ C27E
+ 936+ C27E CD 34 A0         call Press_START    ; v2. Ok.                           ; Activa el bit_1 de Ctrl_6 si no hemos pulsado START.
+ 937+ C281
+ 938+ C281 C9           	ret
+ 939+ C282
+ 940+ C282              ; ----------------------------------------------------------
+ 941+ C282              ;
+ 942+ C282              ;   9/3/26
+ 943+ C282              ;
+ 944+ C282              ;   CLEAN MENUS ROUTINES.
+ 945+ C282
+ 946+ C282              Clean_Define_menu:
+ 947+ C282
+ 948+ C282 21 00 48         ld hl,Line_8
+ 949+ C285 CD F7 C2         call CLean_file
+ 950+ C288
+ 951+ C288 21 80 48         ld hl,Line_12
+ 952+ C28B CD F7 C2         call CLean_file
+ 953+ C28E
+ 954+ C28E 21 C0 48         ld hl,Line_14
+ 955+ C291 CD F7 C2         call CLean_file
+ 956+ C294
+ 957+ C294 21 00 50         ld hl,Line_16
+ 958+ C297 CD F7 C2         call CLean_file
+ 959+ C29A
+ 960+ C29A 21 40 50         ld hl,Line_18
+ 961+ C29D CD F7 C2         call CLean_file
+ 962+ C2A0
+ 963+ C2A0 C9               ret
+ 964+ C2A1
+ 965+ C2A1              ; -----------------------------------------------------------------------
+ 966+ C2A1              ;
+ 967+ C2A1              ;   11/10/26
+ 968+ C2A1              ;
+ 969+ C2A1              ;   Fija los atributos a NEGRO de las Filas del Menú Principal que contienen texto.
+ 970+ C2A1              ;
+ 971+ C2A1              ;   MODIFY: AF, HL y B.
+ 972+ C2A1
+ 973+ C2A1
+ 974+ C2A1              Clean_main_menu:
+ 975+ C2A1
+ 976+ C2A1 21 20 48         ld hl,Line_9
+ 977+ C2A4 CD F7 C2         call CLean_file ; v2. Ok.
+ 978+ C2A7
+ 979+ C2A7 21 60 48         ld hl,Line_11
+ 980+ C2AA CD F7 C2         call CLean_file
+ 981+ C2AD
+ 982+ C2AD 21 A0 48         ld hl,Line_13
+ 983+ C2B0 CD F7 C2         call CLean_file
+ 984+ C2B3
+ 985+ C2B3 21 E0 48         ld hl,Line_15
+ 986+ C2B6 CD F7 C2         call CLean_file
+ 987+ C2B9
+ 988+ C2B9 21 C0 50         ld hl,Line_22
+ 989+ C2BC CD F7 C2         call CLean_file
+ 990+ C2BF
+ 991+ C2BF 21 60 50         ld hl,Line_19
+ 992+ C2C2 CD F7 C2         call CLean_file
+ 993+ C2C5
+ 994+ C2C5 21 80 50         ld hl,Line_20
+ 995+ C2C8 CD F7 C2         call CLean_file
+ 996+ C2CB
+ 997+ C2CB 21 A0 50         ld hl,Line_21
+ 998+ C2CE CD F7 C2         call CLean_file
+ 999+ C2D1
+1000+ C2D1 C9               ret
+1001+ C2D2
+1002+ C2D2              ; -----------------------------------------------------------------------
+1003+ C2D2              ;
+1004+ C2D2              ;   14/10/26
+1005+ C2D2              ;
+1006+ C2D2              ;   Fija los atributos a NEGRO de las 6 Filas de texto que componen la pantalla SHOW CONTROLS MENU.
+1007+ C2D2              ;
+1008+ C2D2              ;   MODIFY: AF, HL y B.
+1009+ C2D2
+1010+ C2D2              Clean_Show_controls_menu:
+1011+ C2D2
+1012+ C2D2 21 00 48         ld hl,Line_8
+1013+ C2D5 CD F7 C2         call CLean_file
+1014+ C2D8
+1015+ C2D8 21 80 48         ld hl,Line_12
+1016+ C2DB CD F7 C2         call CLean_file
+1017+ C2DE
+1018+ C2DE 21 C0 48         ld hl,Line_14
+1019+ C2E1 CD F7 C2         call CLean_file
+1020+ C2E4
+1021+ C2E4 21 00 50         ld hl,Line_16
+1022+ C2E7 CD F7 C2         call CLean_file
+1023+ C2EA
+1024+ C2EA 21 40 50         ld hl,Line_18
+1025+ C2ED CD F7 C2         call CLean_file
+1026+ C2F0
+1027+ C2F0 21 C0 50         ld hl,Line_22
+1028+ C2F3 CD F7 C2         call CLean_file
+1029+ C2F6
+1030+ C2F6 C9               ret
+1031+ C2F7
+1032+ C2F7              ; ---------------------------------------------------------------------
+1033+ C2F7              ;
+1034+ C2F7              ;   11/10/26
+1035+ C2F7              ;
+1036+ C2F7              ;   Set BLACK attrs. a screen file.
+1037+ C2F7              ;
+1038+ C2F7              ;   El formato: FBPPPIII (Flash, Brillo, Papel, Tinta).
+1039+ C2F7              ;
+1040+ C2F7              ;   COLORES: 0 ..... NEGRO
+1041+ C2F7              ;            1 ..... AZUL
+1042+ C2F7              ;            2 ..... ROJO
+1043+ C2F7              ;            3 ..... MAGENTA
+1044+ C2F7              ;            4 ..... VERDE
+1045+ C2F7              ;            5 ..... CIAN
+1046+ C2F7              ;            6 ..... AMARILLO
+1047+ C2F7              ;            7 ..... BLANCO
+1048+ C2F7              ;
+1049+ C2F7              ;   INPUTS: HL contiene la dirección de pantalla del primer byte de la 1a columna de la fila, ej.: $4820, $4080, $5000, etc ..
+1050+ C2F7              ;
+1051+ C2F7              ;   MODIFY: AF, HL y B.
+1052+ C2F7
+1053+ C2F7              CLean_file:
+1054+ C2F7
+1055+ C2F7 CD 2A 9D         call Calcula_direccion_atributos    ; v2. Ok.
+1056+ C2FA
+1057+ C2FA 06 20            ld b,32                             ; B actúa como contador de columnas, ($20).
+1058+ C2FC AF               xor a
+1059+ C2FD
+1060+ C2FD 77           1 ld (hl),a
+1061+ C2FE 23               inc hl
+1062+ C2FF 10 FC            djnz 1B
+1063+ C301
+1064+ C301 C9               ret
+1065+ C302
+1066+ C302              ; ----------------------------------------------------------
+1067+ C302              ;
+1068+ C302              ;   12/10/26
+1069+ C302              ;
+1070+ C302              ;   Sitúa DOS columnas a la izquierda el comienzo de la línea de texto, (para que quede centrado), cuando el control_
+1071+ C302              ;   _ a analizar, (HL) sea una TECLA ESPECIAL.
+1072+ C302              ;
+1073+ C302              ;   Las teclas especiales se mostrarán en pantalla como cadenas de texto de 5 caracteres:
+1074+ C302              ;
+1075+ C302              ;   Special keys:
+1076+ C302              ;
+1077+ C302              ;   Symbol_key defm "SYMB."
+1078+ C302              ;   Space_key defm "SPACE"
+1079+ C302              ;   Enter_key defm "ENTER"
+1080+ C302              ;   Caps_key defm "CAPS."
+1081+ C302              ;
+1082+ C302              ;   MODIFY: AF, E.
+1083+ C302              ;
+1084+ C302              ;   INPUTS: HL apunta a la dirección que contiene el KEYCODE de la tecla de CONTROL a sondear:
+1085+ C302              ;
+1086+ C302              ;   Move_LEFT db $24
+1087+ C302              ;   Move_RIGHT db $1c
+1088+ C302              ;   Move_FIRE db $04
+1089+ C302              ;   Move_SHIELD db $20
+1090+ C302              ;
+1091+ C302              ;           (DE) contiene la dirección de pantalla del texto a imprimir: Fila/Columna.
+1092+ C302              ;
+1093+ C302              ;   OUTPUT: Retrocede DOS columnas a la izquierda el carro de impresión, (Columna donde se imprime la cadena de texto).
+1094+ C302
+1095+ C302              Corrige_inicio_de_linea:
+1096+ C302
+1097+ C302              ;  Compara el KEYCODE contenido en (HL) con el de las 4 SPECIAL KEYS.
+1098+ C302
+1099+ C302 3E 18            ld a,$18                                                ; "SYMBOL SHIFT" KEYCODE code.
+1100+ C304 BE               cp (hl)
+1101+ C305 28 10            jr z,Retrocede_carro
+1102+ C307
+1103+ C307 3E 20            ld a,$20                                                ; "SPACE" KEYCODE.
+1104+ C309 BE               cp (hl)
+1105+ C30A 28 0B            jr z,Retrocede_carro
+1106+ C30C
+1107+ C30C 3E 21            ld a,$21                                                ; "ENTER" KEYCODE.
+1108+ C30E BE               cp (hl)
+1109+ C30F 28 06            jr z,Retrocede_carro
+1110+ C311
+1111+ C311 3E 27            ld a,$27                                                ; "CAPS SHIFT" KEYCODE.
+1112+ C313 BE               cp (hl)
+1113+ C314 28 01            jr z,Retrocede_carro
+1114+ C316
+1115+ C316 C9               ret
+1116+ C317
+1117+ C317              ; --------------------------------
+1118+ C317
+1119+ C317              Retrocede_carro:
+1120+ C317
+1121+ C317 1D               dec e
+1122+ C318 1D               dec e
+1123+ C319
+1124+ C319 C9               ret
+1125+ C31A
+1126+ C31A              ; ----------------------------------------------------------
+1127+ C31A              ;
+1128+ C31A              ;   16/9/26
+1129+ C31A              ;
+1130+ C31A              ;   Print MAIN MENU.
+1131+ C31A              ;
+1132+ C31A              ;       KEYBOARD
+1133+ C31A              ;       KEMPSTON
+1134+ C31A              ;       SINCLAIR
+1135+ C31A              ;       DEFINE
+1136+ C31A              ;
+1137+ C31A              ;   MODIFY: AF, HL, BC y DE.
+1138+ C31A
+1139+ C31A              Print_Main_menu:
+1140+ C31A
+1141+ C31A 21 56 92         ld hl,Keyboard                                          ; HL contiene el mensaje.
+1142+ C31D 06 00            ld b,0                                                  ; NO TEMPORIZADOR.
+1143+ C31F 11 2C 48         ld de,Line_9 + 12                                       ; Línea de pantalla donde se imprimirá el msg.
+1144+ C322 3E 47            ld a,%01000111                                          ; attrs. Ink white.
+1145+ C324
+1146+ C324 D5               push de
+1147+ C325 CD E8 9D         call Print_text_msg
+1148+ C328 E1               pop hl
+1149+ C329
+1150+ C329 06 50            ld b,%01010000                                          ; RED BRIGHT paper, BLACK ink.
+1151+ C32B CD 3C 9D         call Modify_first_char_attr
+1152+ C32E
+1153+ C32E 21 5F 92         ld hl,Kempstom                                          ; msg.
+1154+ C331 01 00 00         ld bc,0                                                 ; NO TEMPORIZADOR.
+1155+ C334 11 6C 48         ld de,Line_11 + 12                                      ; Línea de pantalla donde se imprimirá el msg.
+1156+ C337 3E 47            ld a,%01000111                                          ; attrs. Ink white.
+1157+ C339
+1158+ C339 D5               push de
+1159+ C33A CD E8 9D         call Print_text_msg
+1160+ C33D E1               pop hl
+1161+ C33E
+1162+ C33E 2C               inc l
+1163+ C33F
+1164+ C33F 06 70            ld b,%01110000                                          ; YELLOW BRIGHT paper, BLACK ink.
+1165+ C341 CD 3C 9D         call Modify_first_char_attr
+1166+ C344
+1167+ C344 21 68 92         ld hl,Interface                                         ; msg.
+1168+ C347 01 00 00         ld bc,0                                                 ; NO TEMPORIZADOR.
+1169+ C34A 11 AC 48         ld de,Line_13 + 12                                      ; Línea de pantalla donde se imprimirá el msg.
+1170+ C34D 3E 47            ld a,%01000111                                          ; attrs. Ink white.
+1171+ C34F
+1172+ C34F D5               push de
+1173+ C350 CD E8 9D         call Print_text_msg
+1174+ C353 E1               pop hl
+1175+ C354
+1176+ C354 06 60            ld b,%01100000                                          ; GREEN BRIGHT paper, BLACK ink.
+1177+ C356 CD 3C 9D         call Modify_first_char_attr
+1178+ C359
+1179+ C359 21 71 92         ld hl,Define                                            ; msg.
+1180+ C35C 01 00 00         ld bc,0                                                 ; NO TEMPORIZADOR.
+1181+ C35F 11 EC 48         ld de,Line_15 + 12                                      ; Línea de pantalla donde se imprimirá el msg.
+1182+ C362 3E 47            ld a,%01000111                                          ; attrs. Ink white.
+1183+ C364
+1184+ C364 D5               push de
+1185+ C365 CD E8 9D         call Print_text_msg
+1186+ C368 E1               pop hl
+1187+ C369
+1188+ C369 06 48            ld b,%01001000                                          ; BLUE BRIGHT paper, BLACK ink.
+1189+ C36B CD 3C 9D         call Modify_first_char_attr
+1190+ C36E
+1191+ C36E C9               ret
+1192+ C36F
+1193+ C36F              ; ----------------------------------------------------------
+1194+ C36F              ;
+1195+ C36F              ;   21/07/26
+1196+ C36F              ;
+1197+ C36F
+1198+ C36F              Print_DONE:
+1199+ C36F
+1200+ C36F 01 00 00         ld bc,0
+1201+ C372 21 8B 92         ld hl,Done                                              ; msg.
+1202+ C375 11 6E 48         ld de,Line_11 + 14                                      ; Línea de pantalla donde se imprimirá el msg.
+1203+ C378 3E E0            ld a,%11100000                                          ; attrs.
+1204+ C37A
+1205+ C37A CD E8 9D         call Print_text_msg
+1206+ C37D
+1207+ C37D C9               ret
+1208+ C37E
+1209+ C37E              Clean_DONE
+1210+ C37E
+1211+ C37E 21 28 93         ld hl,a12                                               ; msg., "    ",
+1212+ C381 11 6E 48         ld de,Line_11 + 14                                      ; Línea de pantalla donde se imprimirá el msg.
+1213+ C384 3E 00            ld a,0                                                  ; attrs.
+1214+ C386
+1215+ C386 CD E8 9D         call Print_text_msg
+1216+ C389
+1217+ C389 C9               ret
+1218+ C38A
+1219+ C38A AF               xor a
+1220+ C38B 3C               inc a                                                   ; Fuerza NZ a la salida.
+1221+ C38C
+1222+ C38C C9               ret
+1223+ C38D
+1224+ C38D              ; ----------------------------------------------------------
+1225+ C38D              ;
+1226+ C38D              ;   29/4/26
+1227+ C38D              ;
+1228+ C38D
+1229+ C38D              Print_Game_Over:
+1230+ C38D
+1231+ C38D 21 90 92         ld hl,Game_Over                                         ; msg.
+1232+ C390 11 6C 48         ld de,Line_11 + 12                                      ; Línea de pantalla donde se imprimirá el msg.
+1233+ C393 3E 50            ld a,%01010000                                          ; attrs.
+1234+ C395 06 00            ld b,0
+1235+ C397
+1236+ C397 CD E8 9D         call Print_text_msg
+1237+ C39A
+1238+ C39A C9               ret
+1239+ C39B
+1240+ C39B
+1241+ C39B
 # file closed: Print_text_msg.asm
-  29  C395              	include "Niveles.asm"
+  29  C39B              	include "Niveles.asm"
 # file opened: Niveles.asm
-   1+ C395              ; NIVEL_1. Tres clases de entidades tipo BadSat.
-   2+ C395
-   3+ C395 F0 0A 70 70  Nivel_1 db $f0,$0a,$70,$70                      ; FLIES !!!
-   4+ C399
-   5+ C399              ;                                               ; 1er byte: Define el valor inicial de (Max_time_to_appear_entities).
-   6+ C399              ;                                               ; 2º byte: Define el valor de (Decrease_top_time_entities).
-   7+ C399              ;                                               ; 3er byte: Valor inicial de (Min_time_to_appear_entities).
-   8+ C399              ;                                               ; 4º byte: Valor inicial de (CLOCK_disparos_de_entidades).
-   9+ C399 0A           	db 10										; Nº de entidades que tiene el nivel.
-  10+ C39A
-  11+ C39A 03 02 05 03  	db 3,2,5,3,2                                ; Clases de entidades. (Irán apareciendo por este orden).
-  11+ C39E 02
-  12+ C39F 05 02 05 02      db 5,2,5,2,5
-  12+ C3A3 05
-  13+ C3A4              ;   db 1,3,1,3,2
-  14+ C3A4              ;   db 1,3,3,2,2
-  15+ C3A4
-  16+ C3A4              ; ---------------------------------------------------------------------------------------
-  17+ C3A4
-  18+ C3A4              ; Nivel_2. UFO´s
-  19+ C3A4
-  20+ C3A4 C0 15 50 70  Nivel_2 db $C0,$15,$50,$70                      ; UFOS !!!
-  21+ C3A8
-  22+ C3A8              ;                                               ; 1er byte: Define el valor inicial de (Max_time_to_appear_entities).
-  23+ C3A8              ;                                               ; 2º byte: Define el valor de (Decrease_top_time_entities).
-  24+ C3A8              ;                                               ; 3er byte: Valor inicial de (Min_time_to_appear_entities).
-  25+ C3A8              ;                                               ; 4º byte: Valor inicial de (CLOCK_disparos_de_entidades).
-  26+ C3A8 14               db 20
-  27+ C3A9
-  28+ C3A9 04 05 06 04      db 4,5,6,4,5
-  28+ C3AD 05
-  29+ C3AE 05 05 06 04      db 5,5,6,4,6
-  29+ C3B2 06
-  30+ C3B3 04 05 06 05      db 4,5,6,5,4
-  30+ C3B7 04
-  31+ C3B8 04 06 06 04      db 4,6,6,4,5
-  31+ C3BC 05
-  32+ C3BD
-  33+ C3BD
-  34+ C3BD              ; ---------------------------------------------------------------------------------------
-  35+ C3BD
-  36+ C3BD              ; Nivel_3. Flies & UFOS.
-  37+ C3BD
-  38+ C3BD B0 15 50 70  Nivel_3 db $b0,$15,$50,$70                      ; UFOS !!!
-  39+ C3C1
-  40+ C3C1              ;                                               ; 1er byte: Define el valor inicial de (Max_time_to_appear_entities).
-  41+ C3C1              ;                                               ; 2º byte: Define el valor de (Decrease_top_time_entities).
-  42+ C3C1              ;                                               ; 3er byte: Valor inicial de (Min_time_to_appear_entities).
-  43+ C3C1              ;                                               ; 4º byte: Valor inicial de (CLOCK_disparos_de_entidades).
-  44+ C3C1
-  45+ C3C1 14               db 20
-  46+ C3C2
-  47+ C3C2 01 04 06 01      db 1,4,6,1,6
-  47+ C3C6 06
-  48+ C3C7 04 06 06 01      db 4,6,6,1,4
-  48+ C3CB 04
-  49+ C3CC 01 06 01 06      db 1,6,1,6,1
-  49+ C3D0 01
-  50+ C3D1 04 01 06 01      db 4,1,6,1,6
-  50+ C3D5 06
-  51+ C3D6
-  52+ C3D6
-  53+ C3D6              ; --------------------------------------------------------------------------------------------------------------
-  54+ C3D6
-  55+ C3D6              Indice_de_tablas_Random
-  56+ C3D6
-  57+ C3D6              ; Entidades (Tipo) (1), (2) y (3). Son entidades (tipo) BadSat.
-  58+ C3D6
-  59+ C3D6 DE C3        	defw Tabla_Random_BadSat
-  60+ C3D8 FC C3        	defw Tabla_Random_Badplate
-  61+ C3DA 00 00        	defw 0
-  62+ C3DC
-  63+ C3DC              ;	...
-  64+ C3DC              ;	...
-  65+ C3DC              ;	+ Tablas ...
-  66+ C3DC
-  67+ C3DC 00 00        	defw 0
-  68+ C3DE
-  69+ C3DE              ; --------------------------------------------------------------------------------------------------------------
-  70+ C3DE              ;
-  71+ C3DE              ;	4/3/25
-  72+ C3DE              ;
-  73+ C3DE              ;	En 1er lugar identificamos si existe .db de CTRL, ($00).
-  74+ C3DE              ;	Al .db de CTRL $00 le seguirá otro .db indicando el nº de .defw que compartirán nº aleatorio.
-  75+ C3DE              ;
-  76+ C3DE              ;	El siguiente .defw indica:
-  77+ C3DE              ;
-  78+ C3DE              ;	Byte alto: Límite superior que puede tener como máximo nuestro nº rnd.
-  79+ C3DE              ;	Byte bajo: Límite inferior que puede tener como mínimo nuestro nº rnd.
-  80+ C3DE              ;
-  81+ C3DE              ;	Los sucesivos .defw indican la dirección o direcciones de memoria correspondientes donde se almacenará el nº aleatorio.
-  82+ C3DE              ;
-  83+ C3DE              ; ----- ----- ----- ----- -----
-  84+ C3DE              ;
-  85+ C3DE              ;   Factor RANDOM --- BadSat.
-  86+ C3DE
-  87+ C3DE              ; Random_1_1_10 (1-10) Bajo_decelerando
-  88+ C3DE              ; Random_2_1_15 (1-15) Derecha_y_subiendo
-  89+ C3DE
-  90+ C3DE              ; Random_3_1_15 (1-15) Derecha_y_bajando_1 ----- Iguales
-  91+ C3DE              ; Random_4_1_15 (1-15) Derecha_y_bajando_2 -----
-  92+ C3DE
-  93+ C3DE              ; Random_5_1_15 (1-5) Izquierda_y_subiendo
-  94+ C3DE
-  95+ C3DE              ; Random_6_1_15 (1-5) Izquierda_y_bajando_1 ----- Iguales
-  96+ C3DE              ; Random_7_1_15 (1-15) Izquierda_y_bajando_2 -----
-  97+ C3DE              ;
-  98+ C3DE              ; ----- ----- ----- ----- -----
-  99+ C3DE              ;
- 100+ C3DE              ;   Factor RANDOM --- BadPlate.
- 101+ C3DE
- 102+ C3DE              ; Random_1_1_10 (1-10) Bajo_decelerando
- 103+ C3DE              ; Random_8_1_15 (1-15) Tira_pa_la_derecha
- 104+ C3DE
- 105+ C3DE              ; Random_9_1_15 (1-15) Tira_pa_la_izq
- 106+ C3DE              ; Random_A_1_15 (1-15) Diagonal_bajando_izq
- 107+ C3DE              ; Random_B_1_15 (1-15) Diagonal_bajando_derecha
- 108+ C3DE              ;
- 109+ C3DE              ; ----- ----- ----- ----- -----
- 110+ C3DE
- 111+ C3DE              Tabla_Random_BadSat
- 112+ C3DE
- 113+ C3DE 01 0A        	defw $0a01
- 114+ C3E0 37 94        	defw Random_1_1_10
- 115+ C3E2
- 116+ C3E2 01 0F        	defw $0f01
- 117+ C3E4 B4 94        	defw Random_2_1_15
- 118+ C3E6
- 119+ C3E6 00 01        	db 0,1 				;	1 repetición.
- 120+ C3E8 01 0F        	defw $0f01
- 121+ C3EA E6 94        	defw Random_3_1_15	;	Igual
- 122+ C3EC F0 94        	defw Random_4_1_15	;	Igual
- 123+ C3EE
- 124+ C3EE 01 0F        	defw $0f01
- 125+ C3F0 5E 95        	defw Random_5_1_15
- 126+ C3F2
- 127+ C3F2 00 01        	db 0,1
- 128+ C3F4 01 0F        	defw $0f01
- 129+ C3F6 90 95        	defw Random_6_1_15	;	Igual
- 130+ C3F8 9A 95        	defw Random_7_1_15	;	Igual
- 131+ C3FA
- 132+ C3FA 00 00        	defw 0 				;	Indica FIN de la tabla RANDOM.
- 133+ C3FC
- 134+ C3FC              Tabla_Random_Badplate
- 135+ C3FC
- 136+ C3FC 01 0A        	defw $0a01
- 137+ C3FE 37 94        	defw Random_1_1_10
- 138+ C400
- 139+ C400 01 0F        	defw $0f01
- 140+ C402 23 94        	defw Random_8_1_15
- 141+ C404
- 142+ C404 01 0F        	defw $0f01
- 143+ C406 28 94        	defw Random_9_1_15
- 144+ C408
- 145+ C408 01 03        	defw $0301
- 146+ C40A 2D 94        	defw Random_A_1_3
- 147+ C40C
- 148+ C40C 01 03        	defw $0301
- 149+ C40E 32 94        	defw Random_B_1_3
- 150+ C410
- 151+ C410 00 00        	defw 0				;	Indica FIN de la tabla RANDOM.
- 152+ C412
- 153+ C412
- 154+ C412
- 155+ C412
- 156+ C412
- 157+ C412
- 158+ C412
- 159+ C412
- 160+ C412
- 161+ C412
- 162+ C412
+   1+ C39B              ; NIVEL_1. Tres clases de entidades tipo BadSat.
+   2+ C39B
+   3+ C39B F0 0A 70 70  Nivel_1 db $f0,$0a,$70,$70                      ; FLIES !!!
+   4+ C39F
+   5+ C39F              ;                                               ; 1er byte: Define el valor inicial de (Max_time_to_appear_entities).
+   6+ C39F              ;                                               ; 2º byte: Define el valor de (Decrease_top_time_entities).
+   7+ C39F              ;                                               ; 3er byte: Valor inicial de (Min_time_to_appear_entities).
+   8+ C39F              ;                                               ; 4º byte: Valor inicial de (CLOCK_disparos_de_entidades).
+   9+ C39F 0A           	db 10										; Nº de entidades que tiene el nivel.
+  10+ C3A0
+  11+ C3A0 03 02 05 03  	db 3,2,5,3,2                                ; Clases de entidades. (Irán apareciendo por este orden).
+  11+ C3A4 02
+  12+ C3A5 05 02 05 02      db 5,2,5,2,5
+  12+ C3A9 05
+  13+ C3AA              ;   db 1,3,1,3,2
+  14+ C3AA              ;   db 1,3,3,2,2
+  15+ C3AA
+  16+ C3AA              ; ---------------------------------------------------------------------------------------
+  17+ C3AA
+  18+ C3AA              ; Nivel_2. UFO´s
+  19+ C3AA
+  20+ C3AA C0 15 50 70  Nivel_2 db $C0,$15,$50,$70                      ; UFOS !!!
+  21+ C3AE
+  22+ C3AE              ;                                               ; 1er byte: Define el valor inicial de (Max_time_to_appear_entities).
+  23+ C3AE              ;                                               ; 2º byte: Define el valor de (Decrease_top_time_entities).
+  24+ C3AE              ;                                               ; 3er byte: Valor inicial de (Min_time_to_appear_entities).
+  25+ C3AE              ;                                               ; 4º byte: Valor inicial de (CLOCK_disparos_de_entidades).
+  26+ C3AE 14               db 20
+  27+ C3AF
+  28+ C3AF 04 05 06 04      db 4,5,6,4,5
+  28+ C3B3 05
+  29+ C3B4 05 05 06 04      db 5,5,6,4,6
+  29+ C3B8 06
+  30+ C3B9 04 05 06 05      db 4,5,6,5,4
+  30+ C3BD 04
+  31+ C3BE 04 06 06 04      db 4,6,6,4,5
+  31+ C3C2 05
+  32+ C3C3
+  33+ C3C3
+  34+ C3C3              ; ---------------------------------------------------------------------------------------
+  35+ C3C3
+  36+ C3C3              ; Nivel_3. Flies & UFOS.
+  37+ C3C3
+  38+ C3C3 B0 15 50 70  Nivel_3 db $b0,$15,$50,$70                      ; UFOS !!!
+  39+ C3C7
+  40+ C3C7              ;                                               ; 1er byte: Define el valor inicial de (Max_time_to_appear_entities).
+  41+ C3C7              ;                                               ; 2º byte: Define el valor de (Decrease_top_time_entities).
+  42+ C3C7              ;                                               ; 3er byte: Valor inicial de (Min_time_to_appear_entities).
+  43+ C3C7              ;                                               ; 4º byte: Valor inicial de (CLOCK_disparos_de_entidades).
+  44+ C3C7
+  45+ C3C7 14               db 20
+  46+ C3C8
+  47+ C3C8 01 04 06 01      db 1,4,6,1,6
+  47+ C3CC 06
+  48+ C3CD 04 06 06 01      db 4,6,6,1,4
+  48+ C3D1 04
+  49+ C3D2 01 06 01 06      db 1,6,1,6,1
+  49+ C3D6 01
+  50+ C3D7 04 01 06 01      db 4,1,6,1,6
+  50+ C3DB 06
+  51+ C3DC
+  52+ C3DC
+  53+ C3DC              ; --------------------------------------------------------------------------------------------------------------
+  54+ C3DC
+  55+ C3DC              Indice_de_tablas_Random
+  56+ C3DC
+  57+ C3DC              ; Entidades (Tipo) (1), (2) y (3). Son entidades (tipo) BadSat.
+  58+ C3DC
+  59+ C3DC E4 C3        	defw Tabla_Random_BadSat
+  60+ C3DE 02 C4        	defw Tabla_Random_Badplate
+  61+ C3E0 00 00        	defw 0
+  62+ C3E2
+  63+ C3E2              ;	...
+  64+ C3E2              ;	...
+  65+ C3E2              ;	+ Tablas ...
+  66+ C3E2
+  67+ C3E2 00 00        	defw 0
+  68+ C3E4
+  69+ C3E4              ; --------------------------------------------------------------------------------------------------------------
+  70+ C3E4              ;
+  71+ C3E4              ;	4/3/25
+  72+ C3E4              ;
+  73+ C3E4              ;	En 1er lugar identificamos si existe .db de CTRL, ($00).
+  74+ C3E4              ;	Al .db de CTRL $00 le seguirá otro .db indicando el nº de .defw que compartirán nº aleatorio.
+  75+ C3E4              ;
+  76+ C3E4              ;	El siguiente .defw indica:
+  77+ C3E4              ;
+  78+ C3E4              ;	Byte alto: Límite superior que puede tener como máximo nuestro nº rnd.
+  79+ C3E4              ;	Byte bajo: Límite inferior que puede tener como mínimo nuestro nº rnd.
+  80+ C3E4              ;
+  81+ C3E4              ;	Los sucesivos .defw indican la dirección o direcciones de memoria correspondientes donde se almacenará el nº aleatorio.
+  82+ C3E4              ;
+  83+ C3E4              ; ----- ----- ----- ----- -----
+  84+ C3E4              ;
+  85+ C3E4              ;   Factor RANDOM --- BadSat.
+  86+ C3E4
+  87+ C3E4              ; Random_1_1_10 (1-10) Bajo_decelerando
+  88+ C3E4              ; Random_2_1_15 (1-15) Derecha_y_subiendo
+  89+ C3E4
+  90+ C3E4              ; Random_3_1_15 (1-15) Derecha_y_bajando_1 ----- Iguales
+  91+ C3E4              ; Random_4_1_15 (1-15) Derecha_y_bajando_2 -----
+  92+ C3E4
+  93+ C3E4              ; Random_5_1_15 (1-5) Izquierda_y_subiendo
+  94+ C3E4
+  95+ C3E4              ; Random_6_1_15 (1-5) Izquierda_y_bajando_1 ----- Iguales
+  96+ C3E4              ; Random_7_1_15 (1-15) Izquierda_y_bajando_2 -----
+  97+ C3E4              ;
+  98+ C3E4              ; ----- ----- ----- ----- -----
+  99+ C3E4              ;
+ 100+ C3E4              ;   Factor RANDOM --- BadPlate.
+ 101+ C3E4
+ 102+ C3E4              ; Random_1_1_10 (1-10) Bajo_decelerando
+ 103+ C3E4              ; Random_8_1_15 (1-15) Tira_pa_la_derecha
+ 104+ C3E4
+ 105+ C3E4              ; Random_9_1_15 (1-15) Tira_pa_la_izq
+ 106+ C3E4              ; Random_A_1_15 (1-15) Diagonal_bajando_izq
+ 107+ C3E4              ; Random_B_1_15 (1-15) Diagonal_bajando_derecha
+ 108+ C3E4              ;
+ 109+ C3E4              ; ----- ----- ----- ----- -----
+ 110+ C3E4
+ 111+ C3E4              Tabla_Random_BadSat
+ 112+ C3E4
+ 113+ C3E4 01 0A        	defw $0a01
+ 114+ C3E6 37 94        	defw Random_1_1_10
+ 115+ C3E8
+ 116+ C3E8 01 0F        	defw $0f01
+ 117+ C3EA B4 94        	defw Random_2_1_15
+ 118+ C3EC
+ 119+ C3EC 00 01        	db 0,1 				;	1 repetición.
+ 120+ C3EE 01 0F        	defw $0f01
+ 121+ C3F0 E6 94        	defw Random_3_1_15	;	Igual
+ 122+ C3F2 F0 94        	defw Random_4_1_15	;	Igual
+ 123+ C3F4
+ 124+ C3F4 01 0F        	defw $0f01
+ 125+ C3F6 5E 95        	defw Random_5_1_15
+ 126+ C3F8
+ 127+ C3F8 00 01        	db 0,1
+ 128+ C3FA 01 0F        	defw $0f01
+ 129+ C3FC 90 95        	defw Random_6_1_15	;	Igual
+ 130+ C3FE 9A 95        	defw Random_7_1_15	;	Igual
+ 131+ C400
+ 132+ C400 00 00        	defw 0 				;	Indica FIN de la tabla RANDOM.
+ 133+ C402
+ 134+ C402              Tabla_Random_Badplate
+ 135+ C402
+ 136+ C402 01 0A        	defw $0a01
+ 137+ C404 37 94        	defw Random_1_1_10
+ 138+ C406
+ 139+ C406 01 0F        	defw $0f01
+ 140+ C408 23 94        	defw Random_8_1_15
+ 141+ C40A
+ 142+ C40A 01 0F        	defw $0f01
+ 143+ C40C 28 94        	defw Random_9_1_15
+ 144+ C40E
+ 145+ C40E 01 03        	defw $0301
+ 146+ C410 2D 94        	defw Random_A_1_3
+ 147+ C412
+ 148+ C412 01 03        	defw $0301
+ 149+ C414 32 94        	defw Random_B_1_3
+ 150+ C416
+ 151+ C416 00 00        	defw 0				;	Indica FIN de la tabla RANDOM.
+ 152+ C418
+ 153+ C418
+ 154+ C418
+ 155+ C418
+ 156+ C418
+ 157+ C418
+ 158+ C418
+ 159+ C418
+ 160+ C418
+ 161+ C418
+ 162+ C418
 # file closed: Niveles.asm
-  30  C412
-  31  C412              ; 	Main routine  ------------------------------------
-  32  C412              ;
-  33  C412              ;	19/7/25
-  34  C412
-  35  C412              START:
-  36  C412
-  37  C412 31 00 00     	ld sp,0													; Situamos el inicio de Stack.
-  38  C415 3E FE        	ld a,$fe 												; IM2 ON. Vector de interrupciones a $fcff, (defw debajo de la pila).
-  39  C417 ED 47        	ld i,a 													; Byte alto de la dirección donde se encuentra el vector de interrupciones.
-  40  C419 ED 5E        	IM 2 											   		; Habilitamos el modo 2 de INTERRUPCIONES.
-  41  C41B
-  42  C41B F3           	di
-  43  C41C
-  44  C41C              Main_menu:
-  45  C41C
-  46  C41C CD AC A6     	call Clean_and_logo	; v2. Ok.
-  47  C41F CD 14 C3     	call Print_Main_menu	; v2. Ok.
-  48  C422 CD 33 AB     	call Firma	; v2. Ok.
-  49  C425
-  50  C425              ;	Print Best Score if it exist.
-  51  C425
-  52  C425 3A 9E 96     	ld a,(Ctrl_7)
-  53  C428 CB 47        	bit 0,a
-  54  C42A
-  55  C42A C4 BC BF     	call nz,Print_new_best_score	; v2. Ok. 				; Hemos superado la puntuación máxima. Imprimimos la nueva puntuación.
-  56  C42D
-  57  C42D CD 5D 9F     	call Main_menu_key	; v2. Ok.							; Bucle cerrado de escaneo del teclado buscando: "K", "E", "S" y "D".
-  58  C430
-  59  C430 3A 42 96     	ld a,(Ctrl_6)
-  60  C433 CB 4F        	bit 1,a
-  61  C435 20 E5        	jr nz,Main_menu 										; No hemos pulsado "FIRE" en los menús: KEYBOARD, KEMPSTON, SINCLAIR o hemos definido teclas.
-  62  C437
-  63  C437              INICIALIZACION:
-  64  C437
-  65  C437              ;	Marcadores. -------------------------------------
-  66  C437
-  67  C437              ;	Clean screen.
-  68  C437
-  69  C437 3E 45        	ld a,%01000101											; Attrs.: BRIGHT, BLACK PAPER, CYAN INK.
-  70  C439 CD 41 9D     	call Cls	; v2. Ok.
-  71  C43C
-  72  C43C              ;	Print Lives and Shields.
-  73  C43C
-  74  C43C CD 97 AD     	call Pinta_Vida	; v2. Ok.
-  75  C43F CD 97 AD     	call Pinta_Vida
-  76  C442 CD 97 AD     	call Pinta_Vida
-  77  C445
-  78  C445 CD CA AD     	call Pinta_Escudo	; v2. Ok.
-  79  C448 CD CA AD     	call Pinta_Escudo
-  80  C44B CD CA AD     	call Pinta_Escudo
-  81  C44E
-  82  C44E              ;	Imprime el logo "Score:" en el marcador.
-  83  C44E
-  84  C44E CD 78 AC     	call Print_SCORE_Logo	; v2. Ok.
-  85  C451
-  86  C451              ;	Make Stars & moon.
-  87  C451
-  88  C451 CD 9B AC     	call Print_Moon	; v2. Ok.
-  89  C454 CD 3F A7     	call make_stars	; v2. Ok.
-  90  C457
-  91  C457              Init_level:
-  92  C457
-  93  C457              ;	Fabrica 7 n° pseudo aleatorios.
-  94  C457
-  95  C457 06 07        	ld b,7
-  96  C459 21 4F 92     	ld hl,Numeros_aleatorios 								; Dirección de mem. donde almacenamos los nº generados.
-  97  C45C
-  98  C45C CD E6 9C     	call Derivando_RND	; v2. Ok.
-  99  C45F
- 100  C45F CD 5A A2     	call Extrae_numero_aleatorio_y_avanza	; v2. Ok.
- 101  C462 32 58 96     	ld (Clock_next_entity),a 								; El 1er nº aleatorio define cuando aparece la 1ª entidad en pantalla.
- 102  C465
- 103  C465 CD 8E A4     	call Inicializa_Nivel	; v2. Ok.
- 104  C468
- 105  C468              ; 	After [Inicializa_Nivel], BC contains:
- 106  C468
- 107  C468              ;					B contain (Numero_de_entidades).
- 108  C468              ;					C contain (Tipo), (first level's entity).
- 109  C468              ;
- 110  C468              ; 					HL apunta al .db que define la (Clase) de la primera entidad de este nivel.
- 111  C468
- 112  C468 E5           	push hl 												; PUSH (Puntero_de_entidades).
- 113  C469
- 114  C469 CD AB AC     	call Print_enemy_counter	; v2. Ok. 					; Imprime Contador de entidades
- 115  C46C
- 116  C46C              ;	Imprime Puntuación.
- 117  C46C
- 118  C46C C5           	push bc 												; PUSH (Numero_de_entidades) / (Clase).
- 119  C46D
- 120  C46D CD 78 AB     	call Print_Score_Counter	; v2. Ok.
- 121  C470
- 122  C470              ;	Retardo antes de que aparezca el msg. del nivel.
- 123  C470
- 124  C470              ;	jr $ ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
- 125  C470
- 126  C470 01 FF FF     	ld bc,$ffff
- 127  C473 CD 8D 9E         call DELAY	; v2. Ok.
- 128  C476 01 FF AF     	ld bc,$afff
- 129  C479 CD 8D 9E         call DELAY	; v2. Ok.
- 130  C47C
- 131  C47C              ;	Imprime mensaje de nivel.
- 132  C47C
- 133  C47C              ;	jr $
- 134  C47C
- 135  C47C CD 8C C0     	call Print_level_msg
- 136  C47F CD 3B A3     	call No_zeros
- 137  C482
- 138  C482 C1           	pop bc 													; POP (Numero_de_entidades) / (Clase).
- 139  C483 E1           	pop hl 													; POP (Puntero_de_entidades).
- 140  C484
- 141  C484              ;	Prepara cajas.
- 142  C484
- 143  C484 CD 8E A2     	call Prepara_Cajas_Master	 							; Generamos las distintas coreografías de la entidades que componen el nivel. También se inicializan las cajas "Master".
- 144  C487 CD 14 A5     	call Prepara_Cajas_de_Entidades
- 145  C48A
- 146  C48A              ;	Inicia Amadeus. -----------------------------------------------------------------------------------------------------------
- 147  C48A
- 148  C48A CD 4B A5     	call Inicia_Amadeus
- 149  C48D              ;														 	; La rutina [Genera_datos_de_impresion] habilita las interrupciones antes del RET.
- 150  C48D              ;														 	; DI nos asegura que no vamos a ejecutar FRAME hasta que no tengamos todas las entidades iniciadas.
- 151  C48D              ;														 	; La rutina [Genera_datos_de_impresion] activa las interrupciones antes del RET.
- 152  C48D
- 153  C48D 11 B2 91     	ld de,Amadeus_BOX
- 154  C490 CD 4E A6     	call Parametros_de_Variables_a_Caja_Master	 		; Volcamos Amadeus en (Amadeus_BOX).
- 155  C493
- 156  C493              ;	Limpiamos la bandeja DRAW.
- 157  C493
- 158  C493 01 24 00     	ld bc,Perfiles_de_velocidad-Clase-1
- 159  C496 21 CC 95     	ld hl,Clase
- 160  C499 CD 98 9D     	call Clean_mem
- 161  C49C
- 162  C49C              ; 	Situamos a Amadeus en el centro de la pantalla.
- 163  C49C
- 164  C49C 06 3C        	ld b,60
- 165  C49E CD F5 B7     2 call Amadeus_a_izquierda
- 166  C4A1 10 FB        	djnz 2B
- 167  C4A3
- 168  C4A3 CD EE A8     	call Genera_datos_de_impresion_Amadeus
- 169  C4A6
- 170  C4A6              ;! ------------------
- 171  C4A6
- 172  C4A6 CD EC 98     	call Inicia_punteros_de_cajas						 	; Situa (Puntero_store_caja) en el 1er .db de la 1ª caja del índice de entidades.
- 173  C4A9 CD 26 99     	call Inicia_Shield
- 174  C4AC
- 175  C4AC 2A 1B 96     	ld hl,(Scanlines_album_SP)
- 176  C4AF 22 32 96     	ld (Techo_Scanlines_album),hl
- 177  C4B2
- 178  C4B2 2A 1D 96     	ld hl,(Album_de_borrado)
- 179  C4B5 22 1B 96     	ld (Scanlines_album_SP),hl
- 180  C4B8
- 181  C4B8 21 F4 90     	ld hl,Tabla_de_pintado
- 182  C4BB 22 39 96     	ld (India_SP),hl
- 183  C4BE
- 184  C4BE 21 3F 96     	ld hl,Ctrl_3
- 185  C4C1 CB C6        	set 0,(hl) 												; Indica Frame completo.
- 186  C4C3 CB D6        	set 2,(hl)
- 187  C4C5 CB EE        	set 5,(hl)												; Imprimimos Amadeus.
- 188  C4C7
- 189  C4C7 CD AB C0     	call Clear_level_msg
- 190  C4CA
- 191  C4CA              ;	Transicion_de_entrada
- 192  C4CA
- 193  C4CA CD C5 A7     	call Transicion_de_entrada
- 194  C4CD
- 195  C4CD              ;	Borramos el mensaje de nivel.
- 196  C4CD
- 197  C4CD 3E 04        	ld a,4
- 198  C4CF 32 ED 95     	ld (Cuad_objeto),a 										; Retardo, (transición de salida de Amadeus cuando superamos un nivel).
- 199  C4D2
- 200  C4D2 FB           	ei
- 201  C4D3
- 202  C4D3 76           	halt
- 203  C4D4
- 204  C4D4              ; ------------------------------------
- 205  C4D4              ;
- 206  C4D4              ;	02/12/25
- 207  C4D4
- 208  C4D4              Main:
- 209  C4D4
- 210  C4D4 21 40 96     	ld hl,Ctrl_4
- 211  C4D7 CB 6E        	bit 5,(hl)
- 212  C4D9 C2 AC 9C     	jp nz,Next_level 										; Nivel Superado !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
- 213  C4DC
- 214  C4DC              ; 	Gestión de disparos.
- 215  C4DC
- 216  C4DC CD 63 97     	call Change_Disparos									; Intercambiamos los álbumes de disparos.
- 217  C4DF CD B1 B9     	call Motor_de_disparos_entidades
- 218  C4E2 CD 1B BC     	call Motor_Disparos_Amadeus								; Mueve y detecta colisión de los disparos de Amadeus.
- 219  C4E5
- 220  C4E5              ; 	En el FRAME que acabamos de pintar puede existir una posible colisión entre alguna entidad y Amadeus.
- 221  C4E5              ; 	Si alguna de las coordenadas_X de alguna entidad que esté en zona de Amadeus coincide con alguna de las coordenadas_X de Amadeus, habrá que comprobar si existe colisión.
- 222  C4E5              ; 	Este hecho lo indica el bit2 de (Impacto2).
- 223  C4E5
- 224  C4E5 CD 8E BD     	call Detecta_colision_nave_entidad 						; La rutina verifica la colisión entre una entidad y Amadeus, (RES 2 Impacto2).
- 225  C4E8
- 226  C4E8              ; 	TEMPORIZACIONES !!!!!!!!!!!!!!!!
- 227  C4E8
- 228  C4E8 3A 30 96     	ld a,(Permiso_de_disparo_Amadeus)
- 229  C4EB A7           	and a
- 230  C4EC 28 04        	jr z,8F
- 231  C4EE
- 232  C4EE 3D           	dec a
- 233  C4EF 32 30 96     	ld (Permiso_de_disparo_Amadeus),a
- 234  C4F2
- 235  C4F2 21 5A 96     8 ld hl,CLOCK_disparos_de_entidades
- 236  C4F5 35           	dec (hl)
- 237  C4F6
- 238  C4F6              ;>  *****************************************************************************
- 239  C4F6              ;>	*****************************************************************************
- 240  C4F6              ;>	***** Comentando la siguiente línea eliminamos los disparos de las entidades.
- 241  C4F6 CC 8C B9     	call z,Autoriza_disparo_de_entidades
- 242  C4F9              ;>  *****************************************************************************
- 243  C4F9              ;>	*****************************************************************************
- 244  C4F9
- 245  C4F9              ;	(Clock_next_entity) contiene un nº de 16 bits. El 1er nº aleatorio de los 7 generados define su valor inicial, ($0000 - $00ff).
- 246  C4F9              ;	Si en el FRAME anterior hemos eliminado a una entidad, programamos la salida de una nueva entidad para dentro de 0,8 segundos.
- 247  C4F9
- 248  C4F9              ; 	GESTIÓN DE ENTIDADES.
- 249  C4F9
- 250  C4F9              ;	Si aún quedan entidades por aparecer del bloque de entidades, (4 cajas), incrementaremos (Entidades_en_curso) y calcularemos_
- 251  C4F9              ;	_ (Clock_next_entity) para la siguiente entidad.
- 252  C4F9
- 253  C4F9              ;	--- Numero_de_entidades db 0							; Nº total de entidades maliciosas que contiene el nivel.
- 254  C4F9              ; 	--- Numero_parcial_de_entidades db 5					; Nº de cajas que contiene un bloque de entidades. (5 Cajas).
- 255  C4F9              ; 	--- Entidades_en_curso db 0								; Entidades en pantalla.
- 256  C4F9
- 257  C4F9 21 0F 96     	ld hl,Numero_parcial_de_entidades
- 258  C4FC 46           	ld b,(hl)
- 259  C4FD
- 260  C4FD              ; ----------------------------------------------------------------
- 261  C4FD
- 262  C4FD 3A 10 96     	ld a,(Entidades_en_curso)									; Entidades que hay en pantalla.
- 263  C500 B8           	cp b
- 264  C501
- 265  C501 28 19        	jr z,1F
- 266  C503
- 267  C503 3A 78 5C     	ld a,(FRAMES)
- 268  C506 47           	ld b,a
- 269  C507 3A 58 96     	ld a,(Clock_next_entity)
- 270  C50A 90           	sub b
- 271  C50B 20 0F        	jr nz,1F
- 272  C50D
- 273  C50D              ; - Define el tiempo que ha de transcurrir para que aparezca la siguiente entidad. ----------------------------
- 274  C50D
- 275  C50D CD 5A A2     	call Extrae_numero_aleatorio_y_avanza 					; A contiene un nº aleatorio (0-255). De 0 a 5 segundos, aproximadamente.
- 276  C510 CD 8E 97     	call Define_Clock_next_entity
- 277  C513
- 278  C513              ;	Incrementamos (Entidades_en_curso) y DEC (Numero_parcial_de_entidades) y (Numero_de_entidades).
- 279  C513
- 280  C513 21 10 96     	ld hl,Entidades_en_curso
- 281  C516 34           	inc (hl)
- 282  C517
- 283  C517 21 40 96     	ld hl,Ctrl_4
- 284  C51A CB C6        	set 0,(hl)												; Permiso para activar a una entidad "dormida".
- 285  C51C
- 286  C51C 3A 10 96     1 ld a,(Entidades_en_curso)
- 287  C51F A7           	and a
- 288  C520 CA AE C5     	jp z,Gestion_de_Amadeus									; Si no hay entidades en curso saltamos a [Avanza_puntero_de_Scanlines_album_de_entidades].
- 289  C523
- 290  C523 47           	ld b,a													; No hay entidades que gestionar.
- 291  C524
- 292  C524              ; ( Código que ejecutamos con cada entidad: ).
- 293  C524
- 294  C524              ; --------------------------------------- GESTIÓN DE ENTIDADES. !!!!!!!!!!
- 295  C524
- 296  C524 21 F4 90     	ld hl,Tabla_de_pintado 									; Inicializa `Tabla_de_pintado?.
- 297  C527 22 39 96     	ld (India_SP),hl
- 298  C52A
- 299  C52A 21 3F 96     	ld hl,Ctrl_3 											; Indica que se produce movimiento.
- 300  C52D CB D6        	set 2,(hl)
- 301  C52F
- 302  C52F CD 38 97     	call Change 											; Intercambio `Album_de_pintado - Album_de_borrado?.
- 303  C532              ;															; `Album_de_pintado' pasa a ser ahora `Album_de_borrado' y_
- 304  C532              ;	 														; _viceversa.
- 305  C532 AF           	xor a
- 306  C533 32 EF 95     	ld (Sprite_completo),a 									; Inicializa el contador de entidades "visibles" en pantalla, (se cargan en la Tabla_de_pintado).
- 307  C536
- 308  C536              Bucle_de_entidades:
- 309  C536
- 310  C536 C5           	push bc 												; Nº de entidades en curso.
- 311  C537
- 312  C537              ;	En primer lugar vamos a crear un puntero para ir almacenando las columnas de las distintas unidades.
- 313  C537              ;	Utilizamos (Puntero_indice_mov) como puntero e Indice_Sprite_der como primer .db de almacenamiento.
- 314  C537
- 315  C537 DD 2A 06 96  6 ld ix,(Puntero_store_caja)								; A partir de ahora IX apunta al 1er .db (Clase) de la entidad, (caja de entidades correspondiente).
- 316  C53B CD 02 99     	call Salta_caja_de_entidades_vacia
- 317  C53E
- 318  C53E              ; Esta caja contiene datos. Es una entidad "dormida"???. Si no es así gestionamos esta entidad, (jr 5F).
- 319  C53E
- 320  C53E DD 7E 01     	ld a,(ix+1)
- 321  C541 CB 7F        	bit 7,a
- 322  C543 28 11        	jr z,5F
- 323  C545
- 324  C545              ; Esta entidad esta "dormida", tenemos permiso para despertarla. ???
- 325  C545
- 326  C545 21 40 96     	ld hl,Ctrl_4
- 327  C548 CB 46        	bit 0,(hl)
- 328  C54A CC 11 99     	call z,Incrementa_punteros_de_cajas 					; Si no tenemos permiso para despertarla saltaremos a la siguiente entidad activa.
- 329  C54D
- 330  C54D 28 E8        	jr z,6B
- 331  C54F
- 332  C54F CB 86        	res 0,(hl)												; Restaura bit "despertador".
- 333  C551 CB BF        	res 7,a
- 334  C553 DD 77 01     	ld (ix+1),a												; Convierte esta entidad dormilona en una entidad ACTIVA.
- 335  C556
- 336  C556              ; En 1er lugar, ... existe (Impacto) de un disparo de Amadeus en esta entidad ???
- 337  C556              ; Si es así, comprobamos si es la entidad en curso la alcanzada por nuestro disparo.
- 338  C556
- 339  C556 3A 47 96     5 ld a,(Impacto2)
- 340  C559 CB 5F        	bit 3,a
- 341  C55B
- 342  C55B C4 AA BB     	call nz,Compara_con_coordenadas_de_disparo
- 343  C55E
- 344  C55E              ; Existe colisión en esta entidad por un disparo de Amadeus ???
- 345  C55E
- 346  C55E DD 7E 03     	ld a,(ix+3)												; (ix+3) - (Impacto)
- 347  C561 CB 4F        	bit 1,a
- 348  C563 C4 3A 9A     	call nz,Genera_explosion
- 349  C566 20 22        	jr nz,Gestiona_siguiente_entidad
- 350  C568
- 351  C568 DD 7E 03     	ld a,(ix+3)												; ld a,(Impacto)
- 352  C56B A7           	and a
- 353  C56C 28 0C        	jr z,3F
- 354  C56E
- 355  C56E              ; IMPACTO en entidad por colisión con Amadeus.
- 356  C56E
- 357  C56E              ; 5/7/24
- 358  C56E              ; Nota importante:
- 359  C56E              ; Dos entidades pueden chocar entre ellas en zona de Amadeus. La rutina [Detecta_colision_nave_entidad] comprobará si existe colisión con la última entidad gestionada, (colisionada) y _
- 360  C56E              ;	_en caso de no existir colisión pondrá su .db (Impacto) a "0" pero esa 1ª entidad "colisionada" seguirá manteniendo su .db (Impacto) a "1" por lo que para considerarse "colisión",_
- 361  C56E              ;	_es requisito imprescindible que Amadeus tenga su .db (Impacto) también a "1"; en caso contrario colocaremos el .db (Impacto) de la entidad a "0" para que se vuelva a gestionar.
- 362  C56E
- 363  C56E 3A B5 91     	ld a,(Impacto_Amadeus)
- 364  C571 A7           	and a
- 365  C572 C4 3A 9A     	call nz,Genera_explosion
- 366  C575 20 13        	jr nz,Gestiona_siguiente_entidad
- 367  C577
- 368  C577              ; 	Falsa colisión !!!
- 369  C577
- 370  C577 32 CF 95     	ld (Impacto),a											; Colocamos el .db (Impacto) de la entidad en curso a "0".
- 371  C57A
- 372  C57A              ; -------------------------------------------
- 373  C57A
- 374  C57A              ; 	Movement !!!
- 375  C57A
- 376  C57A CD FC 96     3 call Ajusta_velocidad_entidad								; Ajusta el perfil de velocidad de la entidad en función de (Contader_de_vueltas).
- 377  C57D CD 78 A8     	call Scanlines_generator
- 378  C580
- 379  C580              ; -------------------------------------------
- 380  C580
- 381  C580              ;	TODO: Generamos disparo ???
- 382  C580
- 383  C580 3A 31 96     	ld a,(Permiso_de_disparo_Entidades)
- 384  C583 A7           	and a
- 385  C584 C4 A7 B9     	call nz,Entidad_genera_disparo_si_procede
- 386  C587
- 387  C587 CD 09 BD     4 call Colision_Entidad_Amadeus								; Si hay posibilidad de COLISION, set 2,(Impacto2) y (Impacto) de entidad en curso a "1".
- 388  C58A
- 389  C58A              Gestiona_siguiente_entidad:
- 390  C58A
- 391  C58A CD 11 99     	call Incrementa_punteros_de_cajas
- 392  C58D
- 393  C58D C1           	pop bc
- 394  C58E
- 395  C58E 05           	dec b
- 396  C58F C2 36 C5     	jp nz,Bucle_de_entidades
- 397  C592
- 398  C592 21 47 96     	ld hl,Impacto2 											; Inicializamos el FLAG de impacto.
- 399  C595 CB 9E        	res 3,(hl)
- 400  C597
- 401  C597              ; 	Hemos gestionado todas las entidades.					--------------------------------------------------------------------------------------------------
- 402  C597
- 403  C597 CD F7 97     	call Inicializa_India_y_limpia_Tabla_de_impresion 		; Inicializa el puntero (India_SP) y sanea la (Tabla_para_ordenar_entidades_antes_de_pintar).
- 404  C59A CD 0E 98     	call Ordena_tabla_de_pintado
- 405  C59D CD EC 98     	call Inicia_punteros_de_cajas 							; Hemos terminado de mover todas las entidades. Nos situamos al principio del índice de entidades.
- 406  C5A0
- 407  C5A0 CD A6 97     	call Borra_diferencia
- 408  C5A3
- 409  C5A3 3A 3F 96     	ld a,(Ctrl_3)
- 410  C5A6 CB 5F        	bit 3,a
- 411  C5A8 20 04        	jr nz,Gestion_de_Amadeus
- 412  C5AA
- 413  C5AA EB           	ex de,hl
- 414  C5AB 71           	ld (hl),c
- 415  C5AC 23           	inc hl
- 416  C5AD 70           	ld (hl),b												; Nuevo techo, mayor que el anterior.
- 417  C5AE
- 418  C5AE              ;	! GESTIONA AMADEUS !!!!!!!!!!
- 419  C5AE
- 420  C5AE              Gestion_de_Amadeus:
- 421  C5AE
- 422  C5AE 21 41 96     	ld hl,Ctrl_5
- 423  C5B1 CB 76        	bit 6,(hl)
- 424  C5B3 28 2E        	jr z,7F
- 425  C5B5
- 426  C5B5              ;	El bit 6 de (Ctrl_5) indica que la partida ha terminado. Ahora el .defw (Entidad_sospechosa_de_colision) es un temporizador_
- 427  C5B5              ;	_de 16 bits que determina cuanto tiempo va a estar el mensaje "GAME OVER" en pantalla.
- 428  C5B5
- 429  C5B5              ;	GAME OVER !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
- 430  C5B5
- 431  C5B5              ;	Desactiva controles KEMPSTON.
- 432  C5B5              ;	Reponemos los controles KEYBOARD en caso de haber seleccionado joystick SINCLAIR.
- 433  C5B5              ;	Si la caja de 4 bytes (Sinclair_db_box) está vacía no habrá transvase de datos.
- 434  C5B5
- 435  C5B5 CD FB BD     	call Game_over_noise	; v2. Ok.
- 436  C5B8
- 437  C5B8 21 9E 96     	ld hl,Ctrl_7
- 438  C5BB CB 8E        	res 1,(hl)
- 439  C5BD
- 440  C5BD 21 33 92     	ld hl,Keyboard_db_box
- 441  C5C0 7E           	ld a,(hl)
- 442  C5C1 A7           	and a
- 443  C5C2 28 0E        	jr z,Game_over_00
- 444  C5C4
- 445  C5C4              ;	Restaura los controles de teclado. Partida anterior con SINCLAIR JOYSTICK..
- 446  C5C4
- 447  C5C4 06 04        	ld b,4
- 448  C5C6 2B           	dec hl
- 449  C5C7 11 BE 96     	ld de,Move_LEFT-1
- 450  C5CA
- 451  C5CA              Restore_keyboard_controls
- 452  C5CA
- 453  C5CA 23           	inc hl
- 454  C5CB 13           	inc de
- 455  C5CC
- 456  C5CC 7E           	ld a,(hl)
- 457  C5CD 12           	ld (de),a
- 458  C5CE AF           	xor a
- 459  C5CF 77           	ld (hl),a
- 460  C5D0
- 461  C5D0 10 F8        	djnz Restore_keyboard_controls
- 462  C5D2
- 463  C5D2              Game_over_00
- 464  C5D2
- 465  C5D2 2A 48 96     	ld hl,(Entidad_sospechosa_de_colision)
- 466  C5D5 2B           	dec hl
- 467  C5D6
- 468  C5D6 7C           	ld a,h
- 469  C5D7 B5           	or l
- 470  C5D8 CC C1 A6     	call z,Enter_name_screen
- 471  C5DB
- 472  C5DB CA 1C C4     	jp z,Main_menu
- 473  C5DE
- 474  C5DE 22 48 96     	ld (Entidad_sospechosa_de_colision),hl
- 475  C5E1 18 55        	jr End_frame
- 476  C5E3
- 477  C5E3 21 3F 96     7 ld hl,Ctrl_3
- 478  C5E6 CB 76        	bit 6,(hl)
- 479  C5E8 28 14        	jr z,Amadeus_vivo
- 480  C5EA
- 481  C5EA              ; 	Amadeus ha sido destruido.
- 482  C5EA              ; 	Decrementa (Temp_new_live).
- 483  C5EA
- 484  C5EA 21 54 96     	ld hl,Temp_new_live
- 485  C5ED 35           	dec (hl)
- 486  C5EE 20 48        	jr nz,End_frame
- 487  C5F0
- 488  C5F0              ; 	Una vida menos. Reinicia Amadeus, reinicia Shield. (aparece nueva nave).
- 489  C5F0
- 490  C5F0 21 7F 96     	ld hl,Lives
- 491  C5F3 35           	dec (hl)
- 492  C5F4
- 493  C5F4 CC 99 A7     	call z,game_over	; v2. Ok.
- 494  C5F7 28 3F        	jr z,End_frame
- 495  C5F9
- 496  C5F9              New_Amadeus:
- 497  C5F9
- 498  C5F9 CD C3 96     	call Reinicia_Amadeus
- 499  C5FC 18 3A        	jr End_frame
- 500  C5FE
- 501  C5FE              ; 	Hay Impacto???, Existe movimiento???, Disparamos???, Pausamos el juego???
- 502  C5FE
- 503  C5FE              Amadeus_vivo:
- 504  C5FE
- 505  C5FE 3A B5 91     	ld a,(Impacto_Amadeus)
- 506  C601 A7           	and a
- 507  C602 C4 0D 9B     	call nz,Genera_explosion_Amadeus
- 508  C605 20 31        	jr nz,End_frame
- 509  C607
- 510  C607 3A 0F 96     	ld a,(Numero_parcial_de_entidades)
- 511  C60A A7           	and a
- 512  C60B CC A5 A7     	call z,Dispara_salida_de_amadeus
- 513  C60E
- 514  C60E              ;	Control.
- 515  C60E
- 516  C60E CD D1 9F     	call Main_keyboard_routine
- 517  C611 CD 8D 9F     	call Kempston_control
- 518  C614
- 519  C614 21 D8 95     	ld hl,Ctrl_2
- 520  C617 CB 76        	bit 6,(hl)
- 521  C619 28 10        	jr z,2F
- 522  C61B
- 523  C61B              ;	Se ha iniciado la salida de Amadeus por la parte baja de la pantalla, NIVEL SUPERADO.
- 524  C61B
- 525  C61B 21 ED 95     	ld hl,Cuad_objeto                                       ; 2ª Función de (Cuad_objeto).
- 526  C61E 35           	dec (hl)												; DEC temporizador, (FRAME rate) de la transición de salida.
- 527  C61F 20 0A        	jr nz,2F												; No forzamos la impresión de Amadeus si no ha habido pulsación de teclas.
- 528  C621
- 529  C621              ;	Forzamos la impresión de Amadeus e inicializamos el temporizador.
- 530  C621
- 531  C621 3E 02        	ld a,2
- 532  C623 77           	ld (hl),a												; INICIALIZA el temporizador, (FRAME/rate) de la transición de salida.
- 533  C624
- 534  C624 21 3F 96     	ld hl,Ctrl_3
- 535  C627 CB EE        	set 5,(hl)
- 536  C629
- 537  C629 18 07        	jr Vivo_y_coleando
- 538  C62B
- 539  C62B 21 3F 96     2 ld hl,Ctrl_3
- 540  C62E CB 6E        	bit 5,(hl)
- 541  C630 28 06        	jr z,End_frame											; NO hemos pulsado tecla, NO hay transición.
- 542  C632
- 543  C632              Vivo_y_coleando
- 544  C632
- 545  C632 CD 53 97     	call Change_Amadeus
- 546  C635 CD EE A8     	call Genera_datos_de_impresion_Amadeus					; Genera los datos de impresión de la nave.
- 547  C638
- 548  C638              End_frame:
- 549  C638
- 550  C638              ; 	23/08/24 Llegados a este punto: NO HAY POSIBILIDAD DE GENERAR MÁS DISPAROS.
- 551  C638              ; 	Generamos los datos de impresión en el álbum_de_pintado y limpiamos el sobrante de datos del anterior FRAME si toca.
- 552  C638
- 553  C638 CD 20 AA     	call Genera_datos_de_impresion_disparos_Entidades
- 554  C63B CD 6A BC     	call Genera_datos_de_impresion_disparos_Amadeus			; Genera los datos de impresión de los disparos de Amadeus y entidades.
- 555  C63E CD F7 BB     	call Calcula_bytes_pintado_disparos
- 556  C641 CD 04 BC     	call Limpia_album_de_pintado_disparos_entidades
- 557  C644
- 558  C644              ; ------------ ------------- --------------
- 559  C644
- 560  C644 2A 1D 96     	ld hl,(Album_de_borrado)
- 561  C647 22 1B 96     	ld (Scanlines_album_SP),hl
- 562  C64A
- 563  C64A 21 12 91     	ld hl,Tabla_de_borrado
- 564  C64D 22 3D 96     	ld (India_3_SP),hl
- 565  C650
- 566  C650 21 3F 96     	ld hl,Ctrl_3
- 567  C653 CB C6        	set 0,(hl) 												; Indica Frame completo.
- 568  C655
- 569  C655 CB 9E        	res 3,(hl)
- 570  C657 CB A6        	res 4,(hl)
- 571  C659
- 572  C659 21 40 96     	ld hl,Ctrl_4
- 573  C65C CB 86        	res 0,(hl)
- 574  C65E
- 575  C65E AF           	xor a
- 576  C65F D3 FE        	out ($fe),a
- 577  C661
- 578  C661 76           	halt
- 579  C662
- 580  C662 C3 D4 C4     	jp Main
- 581  C665
- 582  C665              	SAVESNA "Amadeus.sna", START
- 583  C665
- 584  C665
- 585  C665
- 586  C665
+  30  C418
+  31  C418              ; 	Main routine  ------------------------------------
+  32  C418              ;
+  33  C418              ;	19/7/25
+  34  C418
+  35  C418              START:
+  36  C418
+  37  C418 31 00 00     	ld sp,0													; Situamos el inicio de Stack.
+  38  C41B 3E FE        	ld a,$fe 												; IM2 ON. Vector de interrupciones a $fcff, (defw debajo de la pila).
+  39  C41D ED 47        	ld i,a 													; Byte alto de la dirección donde se encuentra el vector de interrupciones.
+  40  C41F ED 5E        	IM 2 											   		; Habilitamos el modo 2 de INTERRUPCIONES.
+  41  C421
+  42  C421 F3           	di
+  43  C422
+  44  C422              Main_menu:
+  45  C422
+  46  C422 CD AC A6     	call Clean_and_logo	; v2. Ok.
+  47  C425 CD 1A C3     	call Print_Main_menu	; v2. Ok.
+  48  C428 CD 33 AB     	call Firma	; v2. Ok.
+  49  C42B
+  50  C42B              ;	Print Best Score if it exist.
+  51  C42B
+  52  C42B 3A 9E 96     	ld a,(Ctrl_7)
+  53  C42E CB 47        	bit 0,a
+  54  C430
+  55  C430 C4 BC BF     	call nz,Print_new_best_score	; v2. Ok. 				; Hemos superado la puntuación máxima. Imprimimos la nueva puntuación.
+  56  C433
+  57  C433 CD 5D 9F     	call Main_menu_key	; v2. Ok.							; Bucle cerrado de escaneo del teclado buscando: "K", "E", "S" y "D".
+  58  C436
+  59  C436 3A 42 96     	ld a,(Ctrl_6)
+  60  C439 CB 4F        	bit 1,a
+  61  C43B 20 E5        	jr nz,Main_menu 										; No hemos pulsado "FIRE" en los menús: KEYBOARD, KEMPSTON, SINCLAIR o hemos definido teclas.
+  62  C43D
+  63  C43D              INICIALIZACION:
+  64  C43D
+  65  C43D              ;	Marcadores. -------------------------------------
+  66  C43D
+  67  C43D              ;	Clean screen.
+  68  C43D
+  69  C43D 3E 45        	ld a,%01000101											; Attrs.: BRIGHT, BLACK PAPER, CYAN INK.
+  70  C43F CD 41 9D     	call Cls	; v2. Ok.
+  71  C442
+  72  C442              ;	Print Lives and Shields.
+  73  C442
+  74  C442 CD 97 AD     	call Pinta_Vida	; v2. Ok.
+  75  C445 CD 97 AD     	call Pinta_Vida
+  76  C448 CD 97 AD     	call Pinta_Vida
+  77  C44B
+  78  C44B CD CA AD     	call Pinta_Escudo	; v2. Ok.
+  79  C44E CD CA AD     	call Pinta_Escudo
+  80  C451 CD CA AD     	call Pinta_Escudo
+  81  C454
+  82  C454              ;	Imprime el logo "Score:" en el marcador.
+  83  C454
+  84  C454 CD 78 AC     	call Print_SCORE_Logo	; v2. Ok.
+  85  C457
+  86  C457              ;	Make Stars & moon.
+  87  C457
+  88  C457 CD 9B AC     	call Print_Moon	; v2. Ok.
+  89  C45A CD 3F A7     	call make_stars	; v2. Ok.
+  90  C45D
+  91  C45D              Init_level:
+  92  C45D
+  93  C45D              ;	Fabrica 7 n° pseudo aleatorios.
+  94  C45D
+  95  C45D 06 07        	ld b,7
+  96  C45F 21 4F 92     	ld hl,Numeros_aleatorios 								; Dirección de mem. donde almacenamos los nº generados.
+  97  C462
+  98  C462 CD E6 9C     	call Derivando_RND	; v2. Ok.
+  99  C465
+ 100  C465 CD 5A A2     	call Extrae_numero_aleatorio_y_avanza	; v2. Ok.
+ 101  C468 32 58 96     	ld (Clock_next_entity),a 								; El 1er nº aleatorio define cuando aparece la 1ª entidad en pantalla.
+ 102  C46B
+ 103  C46B CD 8E A4     	call Inicializa_Nivel	; v2. Ok.
+ 104  C46E
+ 105  C46E              ; 	After [Inicializa_Nivel], BC contains:
+ 106  C46E
+ 107  C46E              ;					B contain (Numero_de_entidades).
+ 108  C46E              ;					C contain (Tipo), (first level's entity).
+ 109  C46E              ;
+ 110  C46E              ; 					HL apunta al .db que define la (Clase) de la primera entidad de este nivel.
+ 111  C46E
+ 112  C46E E5           	push hl 												; PUSH (Puntero_de_entidades).
+ 113  C46F
+ 114  C46F CD AB AC     	call Print_enemy_counter	; v2. Ok. 					; Imprime Contador de entidades
+ 115  C472
+ 116  C472              ;	Imprime Puntuación.
+ 117  C472
+ 118  C472 C5           	push bc 												; PUSH (Numero_de_entidades) / (Clase).
+ 119  C473
+ 120  C473 CD 78 AB     	call Print_Score_Counter	; v2. Ok.
+ 121  C476
+ 122  C476              ;	Retardo antes de que aparezca el msg. del nivel.
+ 123  C476
+ 124  C476              ;	jr $ ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 125  C476
+ 126  C476 01 FF FF     	ld bc,$ffff
+ 127  C479 CD 8D 9E         call DELAY	; v2. Ok.
+ 128  C47C 01 FF AF     	ld bc,$afff
+ 129  C47F CD 8D 9E         call DELAY	; v2. Ok.
+ 130  C482
+ 131  C482              ;	Imprime mensaje de nivel.
+ 132  C482
+ 133  C482              ;	jr $
+ 134  C482
+ 135  C482 CD 8C C0     	call Print_level_msg
+ 136  C485 CD 3B A3     	call No_zeros
+ 137  C488
+ 138  C488 C1           	pop bc 													; POP (Numero_de_entidades) / (Clase).
+ 139  C489 E1           	pop hl 													; POP (Puntero_de_entidades).
+ 140  C48A
+ 141  C48A              ;	Prepara cajas.
+ 142  C48A
+ 143  C48A CD 8E A2     	call Prepara_Cajas_Master	 							; Generamos las distintas coreografías de la entidades que componen el nivel. También se inicializan las cajas "Master".
+ 144  C48D CD 14 A5     	call Prepara_Cajas_de_Entidades
+ 145  C490
+ 146  C490              ;	Inicia Amadeus. -----------------------------------------------------------------------------------------------------------
+ 147  C490
+ 148  C490 CD 4B A5     	call Inicia_Amadeus
+ 149  C493              ;														 	; La rutina [Genera_datos_de_impresion] habilita las interrupciones antes del RET.
+ 150  C493              ;														 	; DI nos asegura que no vamos a ejecutar FRAME hasta que no tengamos todas las entidades iniciadas.
+ 151  C493              ;														 	; La rutina [Genera_datos_de_impresion] activa las interrupciones antes del RET.
+ 152  C493
+ 153  C493 11 B2 91     	ld de,Amadeus_BOX
+ 154  C496 CD 4E A6     	call Parametros_de_Variables_a_Caja_Master	 		; Volcamos Amadeus en (Amadeus_BOX).
+ 155  C499
+ 156  C499              ;	Limpiamos la bandeja DRAW.
+ 157  C499
+ 158  C499 01 24 00     	ld bc,Perfiles_de_velocidad-Clase-1
+ 159  C49C 21 CC 95     	ld hl,Clase
+ 160  C49F CD 98 9D     	call Clean_mem
+ 161  C4A2
+ 162  C4A2              ; 	Situamos a Amadeus en el centro de la pantalla.
+ 163  C4A2
+ 164  C4A2 06 3C        	ld b,60
+ 165  C4A4 CD F5 B7     2 call Amadeus_a_izquierda
+ 166  C4A7 10 FB        	djnz 2B
+ 167  C4A9
+ 168  C4A9 CD EE A8     	call Genera_datos_de_impresion_Amadeus
+ 169  C4AC
+ 170  C4AC              ;! ------------------
+ 171  C4AC
+ 172  C4AC CD EC 98     	call Inicia_punteros_de_cajas						 	; Situa (Puntero_store_caja) en el 1er .db de la 1ª caja del índice de entidades.
+ 173  C4AF CD 26 99     	call Inicia_Shield
+ 174  C4B2
+ 175  C4B2 2A 1B 96     	ld hl,(Scanlines_album_SP)
+ 176  C4B5 22 32 96     	ld (Techo_Scanlines_album),hl
+ 177  C4B8
+ 178  C4B8 2A 1D 96     	ld hl,(Album_de_borrado)
+ 179  C4BB 22 1B 96     	ld (Scanlines_album_SP),hl
+ 180  C4BE
+ 181  C4BE 21 F4 90     	ld hl,Tabla_de_pintado
+ 182  C4C1 22 39 96     	ld (India_SP),hl
+ 183  C4C4
+ 184  C4C4 21 3F 96     	ld hl,Ctrl_3
+ 185  C4C7 CB C6        	set 0,(hl) 												; Indica Frame completo.
+ 186  C4C9 CB D6        	set 2,(hl)
+ 187  C4CB CB EE        	set 5,(hl)												; Imprimimos Amadeus.
+ 188  C4CD
+ 189  C4CD CD B1 C0     	call Clear_level_msg
+ 190  C4D0
+ 191  C4D0              ;	Transicion_de_entrada
+ 192  C4D0
+ 193  C4D0 CD C5 A7     	call Transicion_de_entrada
+ 194  C4D3
+ 195  C4D3              ;	Borramos el mensaje de nivel.
+ 196  C4D3
+ 197  C4D3 3E 04        	ld a,4
+ 198  C4D5 32 ED 95     	ld (Cuad_objeto),a 										; Retardo, (transición de salida de Amadeus cuando superamos un nivel).
+ 199  C4D8
+ 200  C4D8 FB           	ei
+ 201  C4D9
+ 202  C4D9 76           	halt
+ 203  C4DA
+ 204  C4DA              ; ------------------------------------
+ 205  C4DA              ;
+ 206  C4DA              ;	02/12/25
+ 207  C4DA
+ 208  C4DA              Main:
+ 209  C4DA
+ 210  C4DA 21 40 96     	ld hl,Ctrl_4
+ 211  C4DD CB 6E        	bit 5,(hl)
+ 212  C4DF C2 AC 9C     	jp nz,Next_level 										; Nivel Superado !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+ 213  C4E2
+ 214  C4E2              ; 	Gestión de disparos.
+ 215  C4E2
+ 216  C4E2 CD 63 97     	call Change_Disparos									; Intercambiamos los álbumes de disparos.
+ 217  C4E5 CD B1 B9     	call Motor_de_disparos_entidades
+ 218  C4E8 CD 1B BC     	call Motor_Disparos_Amadeus								; Mueve y detecta colisión de los disparos de Amadeus.
+ 219  C4EB
+ 220  C4EB              ; 	En el FRAME que acabamos de pintar puede existir una posible colisión entre alguna entidad y Amadeus.
+ 221  C4EB              ; 	Si alguna de las coordenadas_X de alguna entidad que esté en zona de Amadeus coincide con alguna de las coordenadas_X de Amadeus, habrá que comprobar si existe colisión.
+ 222  C4EB              ; 	Este hecho lo indica el bit2 de (Impacto2).
+ 223  C4EB
+ 224  C4EB CD 8E BD     	call Detecta_colision_nave_entidad 						; La rutina verifica la colisión entre una entidad y Amadeus, (RES 2 Impacto2).
+ 225  C4EE
+ 226  C4EE              ; 	TEMPORIZACIONES !!!!!!!!!!!!!!!!
+ 227  C4EE
+ 228  C4EE 3A 30 96     	ld a,(Permiso_de_disparo_Amadeus)
+ 229  C4F1 A7           	and a
+ 230  C4F2 28 04        	jr z,8F
+ 231  C4F4
+ 232  C4F4 3D           	dec a
+ 233  C4F5 32 30 96     	ld (Permiso_de_disparo_Amadeus),a
+ 234  C4F8
+ 235  C4F8 21 5A 96     8 ld hl,CLOCK_disparos_de_entidades
+ 236  C4FB 35           	dec (hl)
+ 237  C4FC
+ 238  C4FC              ;>  *****************************************************************************
+ 239  C4FC              ;>	*****************************************************************************
+ 240  C4FC              ;>	***** Comentando la siguiente línea eliminamos los disparos de las entidades.
+ 241  C4FC CC 8C B9     	call z,Autoriza_disparo_de_entidades
+ 242  C4FF              ;>  *****************************************************************************
+ 243  C4FF              ;>	*****************************************************************************
+ 244  C4FF
+ 245  C4FF              ;	(Clock_next_entity) contiene un nº de 16 bits. El 1er nº aleatorio de los 7 generados define su valor inicial, ($0000 - $00ff).
+ 246  C4FF              ;	Si en el FRAME anterior hemos eliminado a una entidad, programamos la salida de una nueva entidad para dentro de 0,8 segundos.
+ 247  C4FF
+ 248  C4FF              ; 	GESTIÓN DE ENTIDADES.
+ 249  C4FF
+ 250  C4FF              ;	Si aún quedan entidades por aparecer del bloque de entidades, (4 cajas), incrementaremos (Entidades_en_curso) y calcularemos_
+ 251  C4FF              ;	_ (Clock_next_entity) para la siguiente entidad.
+ 252  C4FF
+ 253  C4FF              ;	--- Numero_de_entidades db 0							; Nº total de entidades maliciosas que contiene el nivel.
+ 254  C4FF              ; 	--- Numero_parcial_de_entidades db 5					; Nº de cajas que contiene un bloque de entidades. (5 Cajas).
+ 255  C4FF              ; 	--- Entidades_en_curso db 0								; Entidades en pantalla.
+ 256  C4FF
+ 257  C4FF 21 0F 96     	ld hl,Numero_parcial_de_entidades
+ 258  C502 46           	ld b,(hl)
+ 259  C503
+ 260  C503              ; ----------------------------------------------------------------
+ 261  C503
+ 262  C503 3A 10 96     	ld a,(Entidades_en_curso)									; Entidades que hay en pantalla.
+ 263  C506 B8           	cp b
+ 264  C507
+ 265  C507 28 19        	jr z,1F
+ 266  C509
+ 267  C509 3A 78 5C     	ld a,(FRAMES)
+ 268  C50C 47           	ld b,a
+ 269  C50D 3A 58 96     	ld a,(Clock_next_entity)
+ 270  C510 90           	sub b
+ 271  C511 20 0F        	jr nz,1F
+ 272  C513
+ 273  C513              ; - Define el tiempo que ha de transcurrir para que aparezca la siguiente entidad. ----------------------------
+ 274  C513
+ 275  C513 CD 5A A2     	call Extrae_numero_aleatorio_y_avanza 					; A contiene un nº aleatorio (0-255). De 0 a 5 segundos, aproximadamente.
+ 276  C516 CD 8E 97     	call Define_Clock_next_entity
+ 277  C519
+ 278  C519              ;	Incrementamos (Entidades_en_curso) y DEC (Numero_parcial_de_entidades) y (Numero_de_entidades).
+ 279  C519
+ 280  C519 21 10 96     	ld hl,Entidades_en_curso
+ 281  C51C 34           	inc (hl)
+ 282  C51D
+ 283  C51D 21 40 96     	ld hl,Ctrl_4
+ 284  C520 CB C6        	set 0,(hl)												; Permiso para activar a una entidad "dormida".
+ 285  C522
+ 286  C522 3A 10 96     1 ld a,(Entidades_en_curso)
+ 287  C525 A7           	and a
+ 288  C526 CA B4 C5     	jp z,Gestion_de_Amadeus									; Si no hay entidades en curso saltamos a [Avanza_puntero_de_Scanlines_album_de_entidades].
+ 289  C529
+ 290  C529 47           	ld b,a													; No hay entidades que gestionar.
+ 291  C52A
+ 292  C52A              ; ( Código que ejecutamos con cada entidad: ).
+ 293  C52A
+ 294  C52A              ; --------------------------------------- GESTIÓN DE ENTIDADES. !!!!!!!!!!
+ 295  C52A
+ 296  C52A 21 F4 90     	ld hl,Tabla_de_pintado 									; Inicializa `Tabla_de_pintado?.
+ 297  C52D 22 39 96     	ld (India_SP),hl
+ 298  C530
+ 299  C530 21 3F 96     	ld hl,Ctrl_3 											; Indica que se produce movimiento.
+ 300  C533 CB D6        	set 2,(hl)
+ 301  C535
+ 302  C535 CD 38 97     	call Change 											; Intercambio `Album_de_pintado - Album_de_borrado?.
+ 303  C538              ;															; `Album_de_pintado' pasa a ser ahora `Album_de_borrado' y_
+ 304  C538              ;	 														; _viceversa.
+ 305  C538 AF           	xor a
+ 306  C539 32 EF 95     	ld (Sprite_completo),a 									; Inicializa el contador de entidades "visibles" en pantalla, (se cargan en la Tabla_de_pintado).
+ 307  C53C
+ 308  C53C              Bucle_de_entidades:
+ 309  C53C
+ 310  C53C C5           	push bc 												; Nº de entidades en curso.
+ 311  C53D
+ 312  C53D              ;	En primer lugar vamos a crear un puntero para ir almacenando las columnas de las distintas unidades.
+ 313  C53D              ;	Utilizamos (Puntero_indice_mov) como puntero e Indice_Sprite_der como primer .db de almacenamiento.
+ 314  C53D
+ 315  C53D DD 2A 06 96  6 ld ix,(Puntero_store_caja)								; A partir de ahora IX apunta al 1er .db (Clase) de la entidad, (caja de entidades correspondiente).
+ 316  C541 CD 02 99     	call Salta_caja_de_entidades_vacia
+ 317  C544
+ 318  C544              ; Esta caja contiene datos. Es una entidad "dormida"???. Si no es así gestionamos esta entidad, (jr 5F).
+ 319  C544
+ 320  C544 DD 7E 01     	ld a,(ix+1)
+ 321  C547 CB 7F        	bit 7,a
+ 322  C549 28 11        	jr z,5F
+ 323  C54B
+ 324  C54B              ; Esta entidad esta "dormida", tenemos permiso para despertarla. ???
+ 325  C54B
+ 326  C54B 21 40 96     	ld hl,Ctrl_4
+ 327  C54E CB 46        	bit 0,(hl)
+ 328  C550 CC 11 99     	call z,Incrementa_punteros_de_cajas 					; Si no tenemos permiso para despertarla saltaremos a la siguiente entidad activa.
+ 329  C553
+ 330  C553 28 E8        	jr z,6B
+ 331  C555
+ 332  C555 CB 86        	res 0,(hl)												; Restaura bit "despertador".
+ 333  C557 CB BF        	res 7,a
+ 334  C559 DD 77 01     	ld (ix+1),a												; Convierte esta entidad dormilona en una entidad ACTIVA.
+ 335  C55C
+ 336  C55C              ; En 1er lugar, ... existe (Impacto) de un disparo de Amadeus en esta entidad ???
+ 337  C55C              ; Si es así, comprobamos si es la entidad en curso la alcanzada por nuestro disparo.
+ 338  C55C
+ 339  C55C 3A 47 96     5 ld a,(Impacto2)
+ 340  C55F CB 5F        	bit 3,a
+ 341  C561
+ 342  C561 C4 AA BB     	call nz,Compara_con_coordenadas_de_disparo
+ 343  C564
+ 344  C564              ; Existe colisión en esta entidad por un disparo de Amadeus ???
+ 345  C564
+ 346  C564 DD 7E 03     	ld a,(ix+3)												; (ix+3) - (Impacto)
+ 347  C567 CB 4F        	bit 1,a
+ 348  C569 C4 3A 9A     	call nz,Genera_explosion
+ 349  C56C 20 22        	jr nz,Gestiona_siguiente_entidad
+ 350  C56E
+ 351  C56E DD 7E 03     	ld a,(ix+3)												; ld a,(Impacto)
+ 352  C571 A7           	and a
+ 353  C572 28 0C        	jr z,3F
+ 354  C574
+ 355  C574              ; IMPACTO en entidad por colisión con Amadeus.
+ 356  C574
+ 357  C574              ; 5/7/24
+ 358  C574              ; Nota importante:
+ 359  C574              ; Dos entidades pueden chocar entre ellas en zona de Amadeus. La rutina [Detecta_colision_nave_entidad] comprobará si existe colisión con la última entidad gestionada, (colisionada) y _
+ 360  C574              ;	_en caso de no existir colisión pondrá su .db (Impacto) a "0" pero esa 1ª entidad "colisionada" seguirá manteniendo su .db (Impacto) a "1" por lo que para considerarse "colisión",_
+ 361  C574              ;	_es requisito imprescindible que Amadeus tenga su .db (Impacto) también a "1"; en caso contrario colocaremos el .db (Impacto) de la entidad a "0" para que se vuelva a gestionar.
+ 362  C574
+ 363  C574 3A B5 91     	ld a,(Impacto_Amadeus)
+ 364  C577 A7           	and a
+ 365  C578 C4 3A 9A     	call nz,Genera_explosion
+ 366  C57B 20 13        	jr nz,Gestiona_siguiente_entidad
+ 367  C57D
+ 368  C57D              ; 	Falsa colisión !!!
+ 369  C57D
+ 370  C57D 32 CF 95     	ld (Impacto),a											; Colocamos el .db (Impacto) de la entidad en curso a "0".
+ 371  C580
+ 372  C580              ; -------------------------------------------
+ 373  C580
+ 374  C580              ; 	Movement !!!
+ 375  C580
+ 376  C580 CD FC 96     3 call Ajusta_velocidad_entidad								; Ajusta el perfil de velocidad de la entidad en función de (Contader_de_vueltas).
+ 377  C583 CD 78 A8     	call Scanlines_generator
+ 378  C586
+ 379  C586              ; -------------------------------------------
+ 380  C586
+ 381  C586              ;	TODO: Generamos disparo ???
+ 382  C586
+ 383  C586 3A 31 96     	ld a,(Permiso_de_disparo_Entidades)
+ 384  C589 A7           	and a
+ 385  C58A C4 A7 B9     	call nz,Entidad_genera_disparo_si_procede
+ 386  C58D
+ 387  C58D CD 09 BD     4 call Colision_Entidad_Amadeus								; Si hay posibilidad de COLISION, set 2,(Impacto2) y (Impacto) de entidad en curso a "1".
+ 388  C590
+ 389  C590              Gestiona_siguiente_entidad:
+ 390  C590
+ 391  C590 CD 11 99     	call Incrementa_punteros_de_cajas
+ 392  C593
+ 393  C593 C1           	pop bc
+ 394  C594
+ 395  C594 05           	dec b
+ 396  C595 C2 3C C5     	jp nz,Bucle_de_entidades
+ 397  C598
+ 398  C598 21 47 96     	ld hl,Impacto2 											; Inicializamos el FLAG de impacto.
+ 399  C59B CB 9E        	res 3,(hl)
+ 400  C59D
+ 401  C59D              ; 	Hemos gestionado todas las entidades.					--------------------------------------------------------------------------------------------------
+ 402  C59D
+ 403  C59D CD F7 97     	call Inicializa_India_y_limpia_Tabla_de_impresion 		; Inicializa el puntero (India_SP) y sanea la (Tabla_para_ordenar_entidades_antes_de_pintar).
+ 404  C5A0 CD 0E 98     	call Ordena_tabla_de_pintado
+ 405  C5A3 CD EC 98     	call Inicia_punteros_de_cajas 							; Hemos terminado de mover todas las entidades. Nos situamos al principio del índice de entidades.
+ 406  C5A6
+ 407  C5A6 CD A6 97     	call Borra_diferencia
+ 408  C5A9
+ 409  C5A9 3A 3F 96     	ld a,(Ctrl_3)
+ 410  C5AC CB 5F        	bit 3,a
+ 411  C5AE 20 04        	jr nz,Gestion_de_Amadeus
+ 412  C5B0
+ 413  C5B0 EB           	ex de,hl
+ 414  C5B1 71           	ld (hl),c
+ 415  C5B2 23           	inc hl
+ 416  C5B3 70           	ld (hl),b												; Nuevo techo, mayor que el anterior.
+ 417  C5B4
+ 418  C5B4              ;	! GESTIONA AMADEUS !!!!!!!!!!
+ 419  C5B4
+ 420  C5B4              Gestion_de_Amadeus:
+ 421  C5B4
+ 422  C5B4 21 41 96     	ld hl,Ctrl_5
+ 423  C5B7 CB 76        	bit 6,(hl)
+ 424  C5B9 28 2E        	jr z,7F
+ 425  C5BB
+ 426  C5BB              ;	El bit 6 de (Ctrl_5) indica que la partida ha terminado. Ahora el .defw (Entidad_sospechosa_de_colision) es un temporizador_
+ 427  C5BB              ;	_de 16 bits que determina cuanto tiempo va a estar el mensaje "GAME OVER" en pantalla.
+ 428  C5BB
+ 429  C5BB              ;	GAME OVER !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+ 430  C5BB
+ 431  C5BB              ;	Desactiva controles KEMPSTON.
+ 432  C5BB              ;	Reponemos los controles KEYBOARD en caso de haber seleccionado joystick SINCLAIR.
+ 433  C5BB              ;	Si la caja de 4 bytes (Sinclair_db_box) está vacía no habrá transvase de datos.
+ 434  C5BB
+ 435  C5BB CD FB BD     	call Game_over_noise	; v2. Ok.
+ 436  C5BE
+ 437  C5BE 21 9E 96     	ld hl,Ctrl_7
+ 438  C5C1 CB 8E        	res 1,(hl)
+ 439  C5C3
+ 440  C5C3 21 33 92     	ld hl,Keyboard_db_box
+ 441  C5C6 7E           	ld a,(hl)
+ 442  C5C7 A7           	and a
+ 443  C5C8 28 0E        	jr z,Game_over_00
+ 444  C5CA
+ 445  C5CA              ;	Restaura los controles de teclado. Partida anterior con SINCLAIR JOYSTICK..
+ 446  C5CA
+ 447  C5CA 06 04        	ld b,4
+ 448  C5CC 2B           	dec hl
+ 449  C5CD 11 BE 96     	ld de,Move_LEFT-1
+ 450  C5D0
+ 451  C5D0              Restore_keyboard_controls
+ 452  C5D0
+ 453  C5D0 23           	inc hl
+ 454  C5D1 13           	inc de
+ 455  C5D2
+ 456  C5D2 7E           	ld a,(hl)
+ 457  C5D3 12           	ld (de),a
+ 458  C5D4 AF           	xor a
+ 459  C5D5 77           	ld (hl),a
+ 460  C5D6
+ 461  C5D6 10 F8        	djnz Restore_keyboard_controls
+ 462  C5D8
+ 463  C5D8              Game_over_00
+ 464  C5D8
+ 465  C5D8 2A 48 96     	ld hl,(Entidad_sospechosa_de_colision)
+ 466  C5DB 2B           	dec hl
+ 467  C5DC
+ 468  C5DC 7C           	ld a,h
+ 469  C5DD B5           	or l
+ 470  C5DE CC C1 A6     	call z,Enter_name_screen
+ 471  C5E1
+ 472  C5E1 CA 22 C4     	jp z,Main_menu
+ 473  C5E4
+ 474  C5E4 22 48 96     	ld (Entidad_sospechosa_de_colision),hl
+ 475  C5E7 18 55        	jr End_frame
+ 476  C5E9
+ 477  C5E9 21 3F 96     7 ld hl,Ctrl_3
+ 478  C5EC CB 76        	bit 6,(hl)
+ 479  C5EE 28 14        	jr z,Amadeus_vivo
+ 480  C5F0
+ 481  C5F0              ; 	Amadeus ha sido destruido.
+ 482  C5F0              ; 	Decrementa (Temp_new_live).
+ 483  C5F0
+ 484  C5F0 21 54 96     	ld hl,Temp_new_live
+ 485  C5F3 35           	dec (hl)
+ 486  C5F4 20 48        	jr nz,End_frame
+ 487  C5F6
+ 488  C5F6              ; 	Una vida menos. Reinicia Amadeus, reinicia Shield. (aparece nueva nave).
+ 489  C5F6
+ 490  C5F6 21 7F 96     	ld hl,Lives
+ 491  C5F9 35           	dec (hl)
+ 492  C5FA
+ 493  C5FA CC 99 A7     	call z,game_over	; v2. Ok.
+ 494  C5FD 28 3F        	jr z,End_frame
+ 495  C5FF
+ 496  C5FF              New_Amadeus:
+ 497  C5FF
+ 498  C5FF CD C3 96     	call Reinicia_Amadeus
+ 499  C602 18 3A        	jr End_frame
+ 500  C604
+ 501  C604              ; 	Hay Impacto???, Existe movimiento???, Disparamos???, Pausamos el juego???
+ 502  C604
+ 503  C604              Amadeus_vivo:
+ 504  C604
+ 505  C604 3A B5 91     	ld a,(Impacto_Amadeus)
+ 506  C607 A7           	and a
+ 507  C608 C4 0D 9B     	call nz,Genera_explosion_Amadeus
+ 508  C60B 20 31        	jr nz,End_frame
+ 509  C60D
+ 510  C60D 3A 0F 96     	ld a,(Numero_parcial_de_entidades)
+ 511  C610 A7           	and a
+ 512  C611 CC A5 A7     	call z,Dispara_salida_de_amadeus
+ 513  C614
+ 514  C614              ;	Control.
+ 515  C614
+ 516  C614 CD D1 9F     	call Main_keyboard_routine
+ 517  C617 CD 8D 9F     	call Kempston_control
+ 518  C61A
+ 519  C61A 21 D8 95     	ld hl,Ctrl_2
+ 520  C61D CB 76        	bit 6,(hl)
+ 521  C61F 28 10        	jr z,2F
+ 522  C621
+ 523  C621              ;	Se ha iniciado la salida de Amadeus por la parte baja de la pantalla, NIVEL SUPERADO.
+ 524  C621
+ 525  C621 21 ED 95     	ld hl,Cuad_objeto                                       ; 2ª Función de (Cuad_objeto).
+ 526  C624 35           	dec (hl)												; DEC temporizador, (FRAME rate) de la transición de salida.
+ 527  C625 20 0A        	jr nz,2F												; No forzamos la impresión de Amadeus si no ha habido pulsación de teclas.
+ 528  C627
+ 529  C627              ;	Forzamos la impresión de Amadeus e inicializamos el temporizador.
+ 530  C627
+ 531  C627 3E 02        	ld a,2
+ 532  C629 77           	ld (hl),a												; INICIALIZA el temporizador, (FRAME/rate) de la transición de salida.
+ 533  C62A
+ 534  C62A 21 3F 96     	ld hl,Ctrl_3
+ 535  C62D CB EE        	set 5,(hl)
+ 536  C62F
+ 537  C62F 18 07        	jr Vivo_y_coleando
+ 538  C631
+ 539  C631 21 3F 96     2 ld hl,Ctrl_3
+ 540  C634 CB 6E        	bit 5,(hl)
+ 541  C636 28 06        	jr z,End_frame											; NO hemos pulsado tecla, NO hay transición.
+ 542  C638
+ 543  C638              Vivo_y_coleando
+ 544  C638
+ 545  C638 CD 53 97     	call Change_Amadeus
+ 546  C63B CD EE A8     	call Genera_datos_de_impresion_Amadeus					; Genera los datos de impresión de la nave.
+ 547  C63E
+ 548  C63E              End_frame:
+ 549  C63E
+ 550  C63E              ; 	23/08/24 Llegados a este punto: NO HAY POSIBILIDAD DE GENERAR MÁS DISPAROS.
+ 551  C63E              ; 	Generamos los datos de impresión en el álbum_de_pintado y limpiamos el sobrante de datos del anterior FRAME si toca.
+ 552  C63E
+ 553  C63E CD 20 AA     	call Genera_datos_de_impresion_disparos_Entidades
+ 554  C641 CD 6A BC     	call Genera_datos_de_impresion_disparos_Amadeus			; Genera los datos de impresión de los disparos de Amadeus y entidades.
+ 555  C644 CD F7 BB     	call Calcula_bytes_pintado_disparos
+ 556  C647 CD 04 BC     	call Limpia_album_de_pintado_disparos_entidades
+ 557  C64A
+ 558  C64A              ; ------------ ------------- --------------
+ 559  C64A
+ 560  C64A 2A 1D 96     	ld hl,(Album_de_borrado)
+ 561  C64D 22 1B 96     	ld (Scanlines_album_SP),hl
+ 562  C650
+ 563  C650 21 12 91     	ld hl,Tabla_de_borrado
+ 564  C653 22 3D 96     	ld (India_3_SP),hl
+ 565  C656
+ 566  C656 21 3F 96     	ld hl,Ctrl_3
+ 567  C659 CB C6        	set 0,(hl) 												; Indica Frame completo.
+ 568  C65B
+ 569  C65B CB 9E        	res 3,(hl)
+ 570  C65D CB A6        	res 4,(hl)
+ 571  C65F
+ 572  C65F 21 40 96     	ld hl,Ctrl_4
+ 573  C662 CB 86        	res 0,(hl)
+ 574  C664
+ 575  C664 AF           	xor a
+ 576  C665 D3 FE        	out ($fe),a
+ 577  C667
+ 578  C667 76           	halt
+ 579  C668
+ 580  C668 C3 DA C4     	jp Main
+ 581  C66B
+ 582  C66B              	SAVESNA "Amadeus.sna", START
+ 583  C66B
+ 584  C66B
+ 585  C66B
+ 586  C66B
 # file closed: Main.asm

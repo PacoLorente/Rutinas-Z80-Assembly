@@ -1,6 +1,9 @@
+Notas:
 
-Cambiar la rutina de impresión de Amadeus, NO IMPLEMENTAR FUNCIÓN XOR !!!
+- (Puntero_de_mensajes_de_niveles) se actualiza al siguiente msg de nivel cada vez que ejecutamos: [Print_level_msg].
+    No hay que actualizarlo cuando avanzamos de nivel. !!!
 
+- Cambiar la rutina de impresión de Amadeus, NO IMPLEMENTAR FUNCIÓN XOR !!!
 
 ; ------------------------------------------------------------------------------------------------------- ;
 
@@ -8,6 +11,7 @@ Cambiar la rutina de impresión de Amadeus, NO IMPLEMENTAR FUNCIÓN XOR !!!
 
 Rutinas v2. Ok. :   ; v2. Ok.
 
+DELAY:
 calcula_tercio:
 make_stars:
 Main_menu_key:
@@ -48,7 +52,7 @@ Actualiza_Score:
 Score_to_decimal:
 Actualiza_Punteros_Score:
 Print_Score_Counter:
-DELAY:
+
 
 ;>>> Variables o cajas que NO SE REINICIAN NUNCA !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
@@ -123,6 +127,7 @@ Estas 2 variables sólo se utilizan en las pantallas de menú. Se pueden utiliza
 (Puntero_de_um_Score) ..... defw Cero_Score [Actualiza_Punteros_Score] ----- REINICIA GAME OVER !!!
 (Puntero_de_dm_Score) ..... defw Cero_Score [Actualiza_Punteros_Score] ----- REINICIA GAME OVER !!!
 
+Puntero_de_mensajes_de_niveles defw Msg_level_index [Print_text_msg] ----- REINICIA GAME OVER !!!
 
 
 

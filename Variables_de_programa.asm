@@ -430,7 +430,7 @@ Nivel db 1													; Nivel actual del juego.
 
 Puntero_indice_NIVELES defw Indice_de_niveles				; Inicialmente situado en el 1er puntero del índice de niveles, (defw Nivel_1).
 
-Puntero_de_mensajes_de_niveles defw Msg_level_index 		; Inicialmente apunta al mensaje del nivel 1.
+Puntero_de_mensajes_de_niveles defw Msg_level_index 		; Inicialmente apunta al 1er puntero de ((Msg_level_index)), Nivel 1.
 Lives db 3
 Shields db 3 												; Nº de Shields
 
