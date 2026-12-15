@@ -121,8 +121,6 @@ Init_level:
 
 ;	Retardo antes de que aparezca el msg. del nivel.
 
-;	jr $ ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-
 	ld bc,$ffff
     call DELAY	; v2. Ok.
 	ld bc,$afff
@@ -130,9 +128,10 @@ Init_level:
 
 ;	Imprime mensaje de nivel.
 
+	call Print_level_msg	; v2. Ok.
+
 ;	jr $
 
-	call Print_level_msg
 	call No_zeros
 
 	pop bc 													; POP (Numero_de_entidades) / (Clase).

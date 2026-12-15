@@ -585,6 +585,8 @@ Posicion_rep:
 
 No_zeros:
 
+	jr $
+
 	ld hl,Almacen_de_movimientos_masticados_Amadeus + 2
 
 	dec (hl)

@@ -7,7 +7,7 @@ Notas:
 
 ; ------------------------------------------------------------------------------------------------------- ;
 
-;> call Print_level_msg (Main.asm) > Print_level_msg (Print_text_msg.asm)
+;> call No_zeros (Main.asm) > No_zeros (Rutinas_de_inicio_y_niveles.asm)
 
 Rutinas v2. Ok. :   ; v2. Ok.
 
@@ -52,7 +52,7 @@ Actualiza_Score:
 Score_to_decimal:
 Actualiza_Punteros_Score:
 Print_Score_Counter:
-
+Print_level_msg:
 
 ;>>> Variables o cajas que NO SE REINICIAN NUNCA !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
@@ -101,7 +101,7 @@ Estas 2 variables sólo se utilizan en las pantallas de menú. Se pueden utiliza
 (Decenas_de_millar_marcador_SCORE) ..... db 0 [Score_to_decimal] ----- NO REINICIA !!!
 
 (Score_Ctrl) ..... db 0 [Score_to_decimal] ----- NO REINICIA !!!
-
+(Datos_level_msg) ..... defw 0 [Print_level_msg] ----- NO REINICIA !!!
 
 
 

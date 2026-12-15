@@ -493,8 +493,12 @@ Contador_de_caracteres_del_nombre_del_campeon db 5 										; El nombre del gan
 
 Non_authorized_KEY_CODES db $27,$18,$23,$24,$1c,$14,$0c,$04,$03,$0b,$13,$1b
 
-Desplazamiento_level_msg db 0
-Counter_msg_char db 0
+Datos_level_msg defw 0                                                                  ; (Datos_level_msg) = (N° de columnas a desplazar para centrar el msg.).
+;                                                                                       ; (Datos_level_msg+1) = (N° de carateres que tiene el msg).
+;
+;                                                                                       ; Debemos recuperar esta información mas adelante para que la rutina: [Clear_level_msg]_
+;                                                                                       ; _ pueda borrar el msg. de nivel.
+
 
 ; Control de Amadeus, (KEY CODES).
 

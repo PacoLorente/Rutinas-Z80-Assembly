@@ -264,7 +264,7 @@ ASCII_CODE_de_KEYCODE:
 
 ; ----------------------------------------------------------
 ;
-;   14/12/26
+;   15/12/26
 ;
 ;   Estructura de un mensaje de nivel.
 ;
@@ -272,12 +272,16 @@ ASCII_CODE_de_KEYCODE:
 ;   defm "FLIES",0
 ;
 ;       El 1er byte, ($08), indica que sumamos +8 columnas a la dirección de pantalla donde se imprime el msg. de nivel, ($4826).
+;       El 2° byte, ($05), indica el n° de chars. que forman el msg., (incluido espacios).
 ;
-;       Fila_msg_de_nivel equ Line_9 + 6		 Los mensajes de nivel se imprimen en la fila 9, columna 6, (antes del centrado).
-
-
-
-
+;       A continuación se define el msg, (formado por 5 bytes).
+;       El último byte siempre será un "0", (indica a la rutina [Print_text_msg] que no siga imprimiendo chars. MENSAJE TERMINADO).
+;
+;       Fila_msg_de_nivel equ Line_9 + 6		 Los mensajes de nivel se imprimen en la fila 9, columna 6, (antes del centrado), ($4826).
+;
+;   MODIFY: HL,DE y BC.
+;           (Puntero_de_mensajes_de_niveles)
+;           (Datos_level_msg)
 
 Print_level_msg:
 
@@ -289,34 +293,32 @@ Print_level_msg:
 
     ld (Puntero_de_mensajes_de_niveles),de                      ; (Puntero_de_mensajes_de_niveles) situado ya en el siguiente nivel.
 
-;   HL apunta al 1er byte del mensaje. (Cantidad de columnas que sumamos a "Fila_msg_de_nivel" para centrar el msg. de texto en pantalla).
+    call Extrae_address
 
-    jr $
+    ld (Datos_level_msg),hl                                     ; Datos del msg almacenados para poder borrarlo más adelante.
+
+    ex de,hl
+
+;   HL apunta al 1er byte del mensaje. (Cantidad de columnas que sumamos a "Fila_msg_de_nivel" para centrar el msg. de texto en pantalla).
 
     ld de,Fila_msg_de_nivel                                     ; Línea de impresión de los mensajes de nivel $4826.
 
     ld b,(hl) 
-    ld c,b                                                      ; Columnas a incrementar el carro de impresión en B y C.
-
+                                                                ; N° de columnas a incrementar a $4826 en B.
 1 inc e
     djnz 1B                                                     ; DE contiene la dirección donde imprimiremos el 1er char.
 
-    inc hl                                                      ; HL apunta al 2º .db del mensaje de niveles, (nº de caracteres que tiene el msg).
+;   DE contiene la dirección de memoria de pantalla donde empezará a imprimirse el msg.
 
-    ld b,(hl)
-    ld (Desplazamiento_level_msg),bc                            ; Guarda el desplazamiento del carro, (para centrar el mensage) y el nº de chars.  
-;                                                               ; Estos datos son necesarios para borrar el mensaje más adelante.
-;                                                               ; (B) contiene la longitud del msg.
-;                                                               ; (C) contiene el n° de columnas a sumar a $4826.
+    inc hl                                                      ; HL apunta al 2º .db del mensaje de niveles, (nº de caracteres que tiene el msg).
     inc hl
 
 ;   HL apunta al "msg" a imprimir. Asignamos attrs. y temporización. 
 
-    ld a,%01000111                                              ; attrs. Paper white, black ink.
-;    ld b,150                                                   ; TEMPORIZADOR DE CARACTERES ON !!!
-    ld b,1
+    ld a,%01000111                                              ; Attrs.: BRIGHT, BLACK PAPER, WHITE INK.
+    ld b,1                                                      ; Temporizador para la impresión de chars. ON.
 
-    call Print_text_msg ; v2. Ok.
+    call Print_text_msg ; v2. Ok.                               ; Imprime LEVEL msg.
 
     ret
 
@@ -328,13 +330,13 @@ Clear_level_msg:
 
     ld hl,Fila_msg_de_nivel
 
-    ld a,(Desplazamiento_level_msg)
-    ld b,a
+;    ld a,(Desplazamiento_level_msg)
+;    ld b,a
 
 1 inc l
     djnz 1B
 
-    ld a,(Counter_msg_char)
+;    ld a,(Counter_msg_char)
     dec a
     ld b,a
 
