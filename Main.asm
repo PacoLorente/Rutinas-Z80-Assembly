@@ -100,7 +100,7 @@ Init_level:
 	call Extrae_numero_aleatorio_y_avanza	; v2. Ok.
 	ld (Clock_next_entity),a 								; El 1er nº aleatorio define cuando aparece la 1ª entidad en pantalla.
 
-	call Inicializa_Nivel	; v2. Ok. 						
+	call Inicializa_Nivel	; v2. Ok.
 
 ; 	After [Inicializa_Nivel], BC contains:
 
@@ -130,9 +130,10 @@ Init_level:
 
 	call Print_level_msg	; v2. Ok.
 
-;	jr $
+;	En este punto HL apunta al último byte de la definición del mensaje de nivel en curso, por lo tanto (HL)=¨$00".
+;	 "   "   "    DE   "    a la dirección de memoria de pantalla donde se imprimió el último char.
 
-	call No_zeros
+;	call No_zeros
 
 	pop bc 													; POP (Numero_de_entidades) / (Clase).
 	pop hl 													; POP (Puntero_de_entidades).

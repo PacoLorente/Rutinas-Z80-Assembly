@@ -7,7 +7,7 @@ Notas:
 
 ; ------------------------------------------------------------------------------------------------------- ;
 
-;> call No_zeros (Main.asm) > No_zeros (Rutinas_de_inicio_y_niveles.asm)
+;> call Prepara_Cajas_Master (Main.asm) > Prepara_Cajas_Master (Rutinas_de_inicio_y_niveles.asm)
 
 Rutinas v2. Ok. :   ; v2. Ok.
 

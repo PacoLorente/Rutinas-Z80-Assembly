@@ -346,6 +346,8 @@ Inicializa_Amadeus_scanline_album:
 
 Prepara_Cajas_Master:
 
+	jr $
+
 	push hl															; Push (Puntero_de_entidades).
 	push bc															; Push (Numero_de_entidades)/(Clase).
 
@@ -574,18 +576,12 @@ Posicion_rep:
 ;
 ;	16/07/26
 ;
-;	INPUTS: A y D contienen el nº aleatorio ($00 - $1f).
-;			HL apunta a Almacen_de_movimientos_masticados_Amadeus 
 ;
-;	MODIFY: HL y BC.
 ;
-;			Vamos a sustituir los "0" de los nueve primeros .db del almacén por $ff.
-;			Evitamos así que cuando el nº aleatorio sea "0" y el byte del almacén también se detecte como_
-;			_repetición y no se almacene la posición "0".
+;	MODIFY: HL.
+;
 
 No_zeros:
-
-	jr $
 
 	ld hl,Almacen_de_movimientos_masticados_Amadeus + 2
 
