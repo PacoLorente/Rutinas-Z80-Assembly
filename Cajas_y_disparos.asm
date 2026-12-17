@@ -81,20 +81,6 @@ Disparo_2 db 0						    			; Control.
 	defw 0											; Puntero de impresión.
 Disparo_1 db 0										; Control.
 		
-; -------------------------------------------------------------------------------------
-;
-;	Índice de cajas_Masters.
-;
-;	12/4/25
-;
-;	14 bytes.
-
-Indice_de_cajas_master:
-
-	defw Caja_master_1
-	defw Caja_master_2
-	defw Caja_master_3
-
 Caja_master_1:
 
 	db 0 											; (Clase). (1,2,3,...).
@@ -135,27 +121,6 @@ Caja_master_3:
 	db 0											; (Velocidad).
 	db 0 											; Atributos.
 	
-; -------------------------------------------------------------------------------------
-;
-;	Índice de cajas de entidades.
-;
-;	18/1/24
-;
-
-Indice_de_cajas_de_entidades:
-
-	defw Caja_1
-	defw Caja_2
-	defw Caja_3
-	defw Caja_4
-	defw Caja_5
-
-;	defw Caja_6
-;	defw Caja_7
-
-	defw 0
-	defw 0
-
 ; ---------- ---------- ---------- ---------- ----------
 ;
 ;	17/4/25
@@ -266,60 +231,7 @@ Caja_5
 	db 0 											; (Coordenada_X).
 	db 0 											; (Coordenada_Y).
 
-; -------------------------------------------------------------------------------------
-;
-;	9/9/26
-;
-;	CLASES de "Entidades maliciosas" que quieren conquistar la Tierra.	
-;
-;	(Definiciones de entidades).
-;
-;	El (Tipo) de la entidad define el patrón de movimientos.
 
-Indice_de_definiciones_de_entidades:
-
-	defw Entidad_Tipo_Badsat 						; (Clase) 1
-	defw Entidad_Tipo_Badsat 						; (Clase) 2
-	defw Entidad_Tipo_Badsat 						; (Clase) 4
-	defw Entidad_Tipo_Badplate 						; (Clase) 5
-	defw Entidad_Tipo_Badplate 						; (Clase) 6
-	defw Entidad_Tipo_Badplate 						; (Clase) 7
-
-; Entidades (Tipo) BADSAT. (Satélites poseidos). 
-; (Clase)s: 1,2 y 3
-
-Entidad_Tipo_Badsat:
-
-	db $81,2,2		                				; (Tipo) / (Filas) / (Columns).
-	db 2											; (Contador_de_vueltas). "2": Sólo una vuelta lenta. "1" Dos vueltas lentas.
-	defw Indice_Badsat_der							; (Indice_Sprite_der).
-	defw Indice_Badsat_izq							; (Indice_Sprite_izq).
-	defw $4060		              					; (Posicion_inicio).
-	db %01000100 									; (Attr).
-
-
-; Entidades (Tipo) BADPLATE. (Platillos volantes).
-; (Clase)s: 4 y 5
-
-Entidad_Tipo_Badplate:
-
-	db $82,2,2						                ; (Tipo) / (Filas) / (Columns).
-	db 2											; (Contador_de_vueltas). "2": Sólo una vuelta lenta. "1" Dos vueltas lentas.
-	defw Indice_Badplate_der						; (Indice_Sprite_der).
-	defw Indice_Badplate_izq						; (Indice_Sprite_izq).
-	defw $4060	                					; (Posicion_inicio).
-	db %01000100 									; (Attr).
-
-;	Definición de Amadeus.
-
-Definicion_Amadeus:
-
-	db 0,2,2		                     			; (Tipo) / (Filas) / (Columns).
-	db 0
-	defw Indice_Amadeus_der							; (Indice_Sprite_der).
-	defw Indice_Amadeus_izq							; (Indice_Sprite_izq).
-	defw $50c1	                                    ; (Posicion_inicio).
-	db %01000101									; (Attr).
 
 
 

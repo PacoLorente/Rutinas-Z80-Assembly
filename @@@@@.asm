@@ -7,7 +7,8 @@ Notas:
 
 ; ------------------------------------------------------------------------------------------------------- ;
 
-;> call Prepara_Cajas_Master (Main.asm) > Prepara_Cajas_Master (Rutinas_de_inicio_y_niveles.asm)
+;> call Prepara_Cajas_Master (Main.asm) > Prepara_Cajas_Master (Rutinas_de_inicio_y_niveles.asm) >
+;> call Situa_en_Caja_Master (Rutinas_de_inicio_y_niveles.asm) > Situa_en_Caja_Master (Rutinas_de_inicio_y_niveles.asm)
 
 Rutinas v2. Ok. :   ; v2. Ok.
 

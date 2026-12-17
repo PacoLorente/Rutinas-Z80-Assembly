@@ -336,17 +336,44 @@ Inicializa_Amadeus_scanline_album:
 
 ;---------------------------------------------------------------------------------------------------------------
 ;
-;   9/9/26
+;   17/12/26
 ;
-;	Prepara las CAJAS MASTER y genera los movimientos masticados de todos los (Tipo)s de entidades que conforman el nivel.
+;	Genera las CAJAS MASTER y MOVIMIENTOS PROCESADOS de todos los (Tipo)s de entidades que componen el nivel.
+;	Sólo disponemos de tres CAJAS MASTER y de tres almacenes de movimientos procesados de entidades; esto significa sólo podemos utilizar tres "Clases" diferentes_
+;	_ de entidades por nivel pues cada clase dispone de su propio SET de movimientos, (aunque sean del mismo tipo, Badsat, Badplate, etc...
+;
+;	Cada NIVEL consta de tres "Clases" de entidades, por ejemplo: el Nivel_1 consta de entidades de clase 3,2 y 5.
+;
+;	Nivel_1 db $f0,$0a,$70,$70                  ; FLIES !!!
+;
+;                                               ; 1er byte: Define el valor inicial de (Max_time_to_appear_entities).
+;                                               ; 2º byte: Define el valor de (Decrease_top_time_entities).
+;                                               ; 3er byte: Valor inicial de (Min_time_to_appear_entities).
+;                                               ; 4º byte: Valor inicial de (CLOCK_disparos_de_entidades).
+;	db 10										; Nº de entidades que tiene el nivel.
+;
+;	db 3,2,5,3,2                                ; Clases de entidades. (Irán apareciendo por este orden).
+;   db 5,2,5,2,5
+;
+;
+;
+;	El (Tipo) de la entidad define su "tipo" de movimientos o coreografía.
+;
+;	Así, una entidad de clase 1 y clase 3 son del "Tipo" Badsat, (comparten) patrón de movimiento PERO pero nunca tendrán la misma coreografía.
+;	Sólo disponemos de espacio para generar tres sets de movimientos, esta es la principal limitación a la hora de diseñar cada nivel.
+;
+;	A continuación se muestra el "Tipo" de las distintas "Clases" de entidades:
+;
+;		Entidades "Tipo" Badsat 				; (Clase) 1,2 y 3.
+;		Entidades "Tipo" Badplate 				; (Clase) 4,5 y 6.
+;
+;
 ;
 ;	INPUTS:		B contiene (Numero_de_entidades).
 ;				C contiene la (Clase) de la 1ª entidad del nivel.
 ; 				HL contiene (Puntero_de_entidades).
 
 Prepara_Cajas_Master:
-
-	jr $
 
 	push hl															; Push (Puntero_de_entidades).
 	push bc															; Push (Numero_de_entidades)/(Clase).
@@ -356,6 +383,8 @@ Prepara_Cajas_Master:
 	ld a,c
 	ex af,af
 	ld a,c 															; (Clase) de la entidad en A y A´.
+
+	jr $
 
 	call Situa_en_Caja_Master										; A="0" Indica que hemos de generar los movimientos masticados de esta (Clase) de entidad.
 ; 																	; A=NZ indica que esta (Clase) de entidad ya tiene generados los mov_masticados.
@@ -371,7 +400,7 @@ Prepara_Cajas_Master:
 	ld (Clase),a 													; (Clase) de la entidad en la Bandeja Draw. La definición de la entidad no contiene (Clase).
 
 	call Definicion_segun_tipo										; HL apunta al 1er .db que define la entidad.
-	call Definicion_de_entidad_a_Variables						; Vuelca los datos de la definición de entidad en DRAW.
+	call Definicion_de_entidad_a_Variables							; Vuelca los datos de la definición de entidad en DRAW.
 
 ;	Antes de fabricar los movimientos masticados de una entidad generaremos un set de 7 nº aleatorios.
 ;	Así nos aseguramos de que dos entidades `del mismo (Tipo)', (que comparten PATRÓN_DE_MOV) tengan_
@@ -1180,13 +1209,15 @@ Inicializa_Nivel:
 ;
 ;	INPUT: A, A' y C contienen la (Clase) de la entidad.
 ;		   (B) contiene el nº de entidades que tiene el nivel.
-;    	   (C) contiene la clase de la entidad en curso.
+;
 
 ;	OUTPUT: Flag Z activo:
 ;				   (A) = "0"     .....   Indica que tenemos que generar los movimientos masticados de esta (Clase) de entidad.
 ;	 			   (A) = "1,2,3, ..... " Indica que esta Caja_Master ya está iniciada con esta (Clase) de entidad.
 
 Situa_en_Caja_Master:
+
+	jr $
 
 	ld hl,Indice_de_cajas_master
 	ld (Puntero_indice_master),hl 									; Sitúa (Puntero_indice_master) en la 1ª caja del índice.

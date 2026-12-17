@@ -222,3 +222,81 @@ Indice_de_digitos_score:
     DEFW    Siete_Score
     DEFW    Ocho_Score
     DEFW    Nueve_Score
+
+; --------------------------------------------------------------------------------------------------------------
+; --------------------------------------------------------------------------------------------------------------
+; --------------------------------------------------------------------------------------------------------------
+; --------------------------------------------------------------------------------------------------------------
+; --------------------------------------------------------------------------------------------------------------
+
+; ENTIDADES.
+
+Indice_de_definiciones_de_entidades:
+
+	defw Entidad_Tipo_Badsat 						; (Clase) 1
+	defw Entidad_Tipo_Badsat 						; (Clase) 2
+	defw Entidad_Tipo_Badsat 						; (Clase) 4
+	defw Entidad_Tipo_Badplate 						; (Clase) 5
+	defw Entidad_Tipo_Badplate 						; (Clase) 6
+	defw Entidad_Tipo_Badplate 						; (Clase) 7
+
+; Entidades (Tipo) BADSAT. (Satélites poseidos).
+; (Clase)s: 1,2 y 3
+
+Entidad_Tipo_Badsat:
+
+	db $81,2,2		                				; (Tipo) / (Filas) / (Columns).
+	db 2											; (Contador_de_vueltas). "2": Sólo una vuelta lenta. "1" Dos vueltas lentas.
+	defw Indice_Badsat_der							; (Indice_Sprite_der).
+	defw Indice_Badsat_izq							; (Indice_Sprite_izq).
+	defw $4060		              					; (Posicion_inicio).
+	db %01000100 									; (Attr).
+
+
+; Entidades (Tipo) BADPLATE. (Platillos volantes).
+; (Clase)s: 4 y 5
+
+Entidad_Tipo_Badplate:
+
+	db $82,2,2						                ; (Tipo) / (Filas) / (Columns).
+	db 2											; (Contador_de_vueltas). "2": Sólo una vuelta lenta. "1" Dos vueltas lentas.
+	defw Indice_Badplate_der						; (Indice_Sprite_der).
+	defw Indice_Badplate_izq						; (Indice_Sprite_izq).
+	defw $4060	                					; (Posicion_inicio).
+	db %01000100 									; (Attr).
+
+;	Definición de Amadeus.
+
+Definicion_Amadeus:
+
+	db 0,2,2		                     			; (Tipo) / (Filas) / (Columns).
+	db 0
+	defw Indice_Amadeus_der							; (Indice_Sprite_der).
+	defw Indice_Amadeus_izq							; (Indice_Sprite_izq).
+	defw $50c1	                                    ; (Posicion_inicio).
+	db %01000101									; (Attr).
+
+; ------------------------------------------------------------------------------------
+
+Indice_de_cajas_master:
+
+	defw Caja_master_1
+	defw Caja_master_2
+	defw Caja_master_3
+
+Indice_de_cajas_de_entidades:
+
+	defw Caja_1
+	defw Caja_2
+	defw Caja_3
+	defw Caja_4
+	defw Caja_5
+
+;	defw Caja_6
+;	defw Caja_7
+
+	defw 0
+	defw 0
+
+
+
