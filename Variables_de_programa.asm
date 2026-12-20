@@ -229,8 +229,8 @@ Gestion_de_ENTIDADES_y_CAJAS:
 Puntero_store_caja defw 0
 Puntero_restore_caja defw 0
 Indice_restore_caja defw 0
-Puntero_indice_master defw 0
-
+Puntero_indice_master defw 0                                ; Esta variable va almacenando los punteros del ((Indice_de_cajas_master)). La rutina [Situa_en_Caja_Master] lo sitúa_
+;                                                           ; _ en el 1er puntero del índice siempre que se ejecuta.
 Numero_de_entidades db 0									; Nº total de entidades que contiene el nivel.
 Numero_parcial_de_entidades db 0							; Nº de cajas que contiene un bloque de entidades. (7 Cajas).
 Entidades_en_curso db 0										; Entidades en pantalla.

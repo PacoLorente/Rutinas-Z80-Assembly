@@ -5,10 +5,11 @@ Notas:
 
 - Cambiar la rutina de impresión de Amadeus, NO IMPLEMENTAR FUNCIÓN XOR !!!
 
+- La próxima vex que aparezca el BUG y se quede en FLIES sin comenzar el juego revisar si los movimientos masticados han pisado algo.
+
 ; ------------------------------------------------------------------------------------------------------- ;
 
 ;> call Prepara_Cajas_Master (Main.asm) > Prepara_Cajas_Master (Rutinas_de_inicio_y_niveles.asm) >
-;> call Situa_en_Caja_Master (Rutinas_de_inicio_y_niveles.asm) > Situa_en_Caja_Master (Rutinas_de_inicio_y_niveles.asm)
 
 Rutinas v2. Ok. :   ; v2. Ok.
 
@@ -54,6 +55,10 @@ Score_to_decimal:
 Actualiza_Punteros_Score:
 Print_Score_Counter:
 Print_level_msg:
+Situa_en_Caja_Master:
+
+
+
 
 ;>>> Variables o cajas que NO SE REINICIAN NUNCA !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
@@ -104,6 +109,7 @@ Estas 2 variables sólo se utilizan en las pantallas de menú. Se pueden utiliza
 (Score_Ctrl) ..... db 0 [Score_to_decimal] ----- NO REINICIA !!!
 (Datos_level_msg) ..... defw 0 [Print_level_msg] ----- NO REINICIA !!!
 
+Puntero_indice_master defw 0 [Situa_en_Caja_Master] ----- NO REINICIA !!!
 
 
 

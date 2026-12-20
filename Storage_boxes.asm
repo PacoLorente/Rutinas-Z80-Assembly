@@ -14,3 +14,44 @@ Move_SHIELD_ASCII_CODE db "SPACE"
 
 Numeros_aleatorios ds 7 																; Almacén de 7 nº pseudo aleatorios.
 
+; Cajas_master.-------------------------------------------------------------------------------------------------------------
+
+Caja_master_1:
+
+	db 0 											; (Clase). (1,2,3,...).
+	db 0 											; (Tipo). (BadSat), (BadPlate), ...
+	db 0											; (Contador_de_vueltas).
+	db 0											; (Impacto).
+	defw 0											; (Puntero_de_impresion).
+	defw 0											; (Puntero_de_almacen_de_mov_masticados).
+	defw 0 											; (Contador_de_mov_masticados).
+	db 0											; (Velocidad).
+	db 0 											; Atributos.
+
+; ---------- ---------- ---------- ---------- ----------
+
+Caja_master_2:
+
+	db 0 											; (Clase).
+	db 0 											; (Tipo).
+	db 0											; (Contador_de_vueltas).
+	db 0											; (Impacto).
+	defw 0											; (Puntero_de_impresion).
+	defw 0											; (Puntero_de_almacen_de_mov_masticados).
+	defw 0 											; (Contador_de_mov_masticados).
+	db 0											; (Velocidad).
+	db 0 											; Atributos.
+
+; ---------- ---------- ---------- ---------- ----------
+
+Caja_master_3:
+
+	db 0 											; (Clase).
+	db 0 											; (Tipo).
+	db 0											; (Contador_de_vueltas).
+	db 0											; (Impacto).
+	defw 0											; (Puntero_de_impresion).
+	defw 0											; (Puntero_de_almacen_de_mov_masticados).
+	defw 0 											; (Contador_de_mov_masticados).
+	db 0											; (Velocidad).
+	db 0 											; Atributos.

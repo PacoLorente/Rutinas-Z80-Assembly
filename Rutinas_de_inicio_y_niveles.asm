@@ -336,7 +336,7 @@ Inicializa_Amadeus_scanline_album:
 
 ;---------------------------------------------------------------------------------------------------------------
 ;
-;   17/12/26
+;   20/12/26
 ;
 ;	Genera las CAJAS MASTER y MOVIMIENTOS PROCESADOS de todos los (Tipo)s de entidades que componen el nivel.
 ;	Sólo disponemos de tres CAJAS MASTER y de tres almacenes de movimientos procesados de entidades; esto significa sólo podemos utilizar tres "Clases" diferentes_
@@ -367,7 +367,11 @@ Inicializa_Amadeus_scanline_album:
 ;		Entidades "Tipo" Badsat 				; (Clase) 1,2 y 3.
 ;		Entidades "Tipo" Badplate 				; (Clase) 4,5 y 6.
 ;
+;	La rutina hace llamadas a varias sub-routines importantes:
 ;
+;		[Situa_en_Caja_Master] ..... Tras ejecutarla, HL apuntará al 1er byte, (Clase) de la Caja_Master vacía que vamos a generar, ((siempre que (A)="0")).
+;									 Si (A)<>"0" indica que ya hemos generado una Caja_Master con esta (Clase) de entidad, por lo que desplazaremos_
+; 									 _ (Puntero_de_entidades) a la siguiente entidad del nivel.
 ;
 ;	INPUTS:		B contiene (Numero_de_entidades).
 ;				C contiene la (Clase) de la 1ª entidad del nivel.
@@ -384,9 +388,10 @@ Prepara_Cajas_Master:
 	ex af,af
 	ld a,c 															; (Clase) de la entidad en A y A´.
 
-	jr $
+	call Situa_en_Caja_Master	; v2. Ok.
 
-	call Situa_en_Caja_Master										; A="0" Indica que hemos de generar los movimientos masticados de esta (Clase) de entidad.
+;	Tras ejecutar [Situa_en_Caja_Master]:
+;																	; A="0" Indica que hemos de generar los movimientos masticados de esta (Clase) de entidad.
 ; 																	; A=NZ indica que esta (Clase) de entidad ya tiene generados los mov_masticados.
 ; 																	; Saltaremos a la siguiente entidad del nivel.
 	and a
@@ -395,6 +400,10 @@ Prepara_Cajas_Master:
 ; Generamos movimientos masticados.
 
 ;	En 1er lugar cargaremos la bandeja DRAW con la definición de esta (Clase) de entidad para poder generar todos los movimientos masticados.
+
+
+	jr $
+
 
 	ld a,c 															; (A) = (Clase).
 	ld (Clase),a 													; (Clase) de la entidad en la Bandeja Draw. La definición de la entidad no contiene (Clase).
@@ -472,10 +481,11 @@ Avanza_siguiente_entidad_del_nivel:
 	ld (Puntero_de_entidades),hl 									; Actualizamos (Puntero_de_entidades).
 
 	ld c,(hl)														; (Tipo) de la siguiente entidad en C.
+
 	djnz Prepara_Cajas_Master 										; dec (Numero_de_entidades).
 
-; Una vez terminados los movimientos masticados de los distintos TIPOS de entidades,
-; _ inicializamos el puntero (Puntero_de_entidades), situándolo en la 1ª entidad.
+; Una vez terminados los movimientos procesados de los distintos TIPOS de entidades,
+; _ inicializamos (Puntero_de_entidades), situándolo en la 1ª entidad del nivel.
 
 	ld hl,(Puntero_indice_NIVELES)
 	call Extrae_address
@@ -1203,30 +1213,34 @@ Inicializa_Nivel:
 
 	ret 										 
 
-; ----------------------
+; ------------------------------------------------------------------------------------------------------------------------
 ;
-;	7/7/26
+;	20/12/26
 ;
+;	La rutina comprueba si ya se ha "generado" una Caja_Master con esta (Clase) de entidad.
+;	Si no es así, sitúa el registro HL en el 1er byte, (Clase) de la siguiente Caja_Master vacía de las TRES existente.
+;
+;	MODIFY: AF, HL y DE.
+
 ;	INPUT: A, A' y C contienen la (Clase) de la entidad.
 ;		   (B) contiene el nº de entidades que tiene el nivel.
 ;
 
 ;	OUTPUT: Flag Z activo:
 ;				   (A) = "0"     .....   Indica que tenemos que generar los movimientos masticados de esta (Clase) de entidad.
-;	 			   (A) = "1,2,3, ..... " Indica que esta Caja_Master ya está iniciada con esta (Clase) de entidad.
+;	 			   (A) = "1,2,3, .....   Indica que esta Caja_Master ya está iniciada con esta (Clase) de entidad.
 
 Situa_en_Caja_Master:
 
-	jr $
-
 	ld hl,Indice_de_cajas_master
-	ld (Puntero_indice_master),hl 									; Sitúa (Puntero_indice_master) en la 1ª caja del índice.
+	ld (Puntero_indice_master),hl 									; Ahora (Puntero_indice_master) contiene el 1er puntero del índice, (apunta a la 1a Caja_Master).
 
 1 call Extrae_address
 	cp (hl) 																							
 	ret z 															; RET Z. Indica que esta Caja_Master ya está iniciada con una entidad de esta (Clase).
 
-; 	Esta Caja_Master no contiene una entidad de esta misma (Clase). RET si está vacía.
+; 	Esta Caja_Master no contiene una entidad de esta misma (Clase).
+;	Comprobamos si la caja está vacía. RET si es así.
 
 	xor a
 
