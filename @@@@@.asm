@@ -10,6 +10,8 @@ Notas:
 ; ------------------------------------------------------------------------------------------------------- ;
 
 ;> call Prepara_Cajas_Master (Main.asm) > Prepara_Cajas_Master (Rutinas_de_inicio_y_niveles.asm) >
+;> call Definicion_de_entidad_a_Variables > Definicion_de_entidad_a_Variables (Rutinas_de_inicio_y_niveles.asm)
+
 
 Rutinas v2. Ok. :   ; v2. Ok.
 
@@ -109,10 +111,10 @@ Estas 2 variables sólo se utilizan en las pantallas de menú. Se pueden utiliza
 (Score_Ctrl) ..... db 0 [Score_to_decimal] ----- NO REINICIA !!!
 (Datos_level_msg) ..... defw 0 [Print_level_msg] ----- NO REINICIA !!!
 
-Puntero_indice_master defw 0 [Situa_en_Caja_Master] ----- NO REINICIA !!!
+(Puntero_indice_master) defw 0 [Situa_en_Caja_Master] ----- NO REINICIA !!!
 
-
-
+(Clase) db 0 ..... [Prepara_Cajas_Master] ----- NO REINICIA !!!
+(Entity_definition_data_pointer) defw 0 [Prepara_Cajas_Master] ----- NO REINICIA !!!
 
 
 

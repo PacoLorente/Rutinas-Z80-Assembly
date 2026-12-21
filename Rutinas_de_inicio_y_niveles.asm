@@ -401,14 +401,13 @@ Prepara_Cajas_Master:
 
 ;	En 1er lugar cargaremos la bandeja DRAW con la definición de esta (Clase) de entidad para poder generar todos los movimientos masticados.
 
-
-	jr $
-
-
 	ld a,c 															; (A) = (Clase).
 	ld (Clase),a 													; (Clase) de la entidad en la Bandeja Draw. La definición de la entidad no contiene (Clase).
 
 	call Definicion_segun_tipo										; HL apunta al 1er .db que define la entidad.
+
+	jr $
+
 	call Definicion_de_entidad_a_Variables							; Vuelca los datos de la definición de entidad en DRAW.
 
 ;	Antes de fabricar los movimientos masticados de una entidad generaremos un set de 7 nº aleatorios.
@@ -1481,19 +1480,27 @@ Construye_movimientos_masticados_Amadeus
 
 ; ---------------------------------------------------------------------
 ;
-;	10/02/24
+;	21/12/26
 ;
-;	Nos situamos en el 1er .db de datos de la definición de este tipo de entidad.
+;	Sub. [Prepara_Cajas_Master].
 ;
-;	INPUT: A contiene el TIPO de ENTIDAD que almacenaremos en la caja. 
+;	Nos situamos en el 1er .db de datos de la definición de este (Tipo) de entidad.
+;
+;	INPUT: A y C contienen la (Clase) de la entidad para la que estamos generando esta Caja_Master.
 
 Definicion_segun_tipo: 											
 
-	call Calcula_salto_en_BC										; Calcula el salto para situarnos en la definición de entidad correcta de indice de [Indice_de_definiciones_de_entidades].
+	call Calcula_salto_en_BC										; Calcula el salto para situarnos en el puntero correcto del [Indice_de_definiciones_de_entidades].
 
 	ld hl,Indice_de_definiciones_de_entidades
 
-	call Situa_en_datos_de_definicion								; Sitúa HL en el 1er .db de la definición de entidad tipo que tenemos que volcar en DRAW.
+	and a
+
+	adc hl,bc
+
+	call Extrae_address   
+
+	ld (Entity_definition_data_pointer),hl 							; HL está situado en el 1er byte de los .db que definen este (Tipo) de entidad.
 
 	ret
 
@@ -1650,39 +1657,25 @@ Amarillo ld a,%01000110
 
 ;	------------------------------------------------------------------------------------
 ;
-;	14/06/26
+;	21/12/26
 ;
-;	INPUTS:	A contiene el (Tipo) de entidad. 
+;	Sub. [Definicion_segun_tipo].
 ;
-;	Esta pequeña sub-rutina carga BC con 0,2,4,6,8 ... en función del tipo de entidad: (1,2,3,4,...). 
-;	Calcula "el salto" para situarnos en los DATOS de la ENTIDAD correcta del índice de entidades según el tipo de entidad.
+;	INPUTS:	C contiene el (Tipo) de entidad. 
+;
+;	MODIFY: BC
+;
+;	Esta pequeña sub-rutina carga BC con 0,2,4,6,8 ... en función de la (Clase) de entidad: (1,2,3,4,...). 
+;	Calcula "el salto" para situarnos en los DATOS que definen este (Tipo) de entidad según su (Clase).
 
 Calcula_salto_en_BC:
 
-	and a
-	jr z,1F
+	sla c										
 
-	sla a										
-	sub 2															; ("Tipo_de_entidad")*2-2.
+	dec c
+	dec c 															; (Clase)*2-2.
 
-1 ld c,a
 	ld b,0 										
-
-	ret
-
-; ------------------------------------------------------------------
-;
-;	12/06/26
-;
-;	Sitúa HL en el 1er .db de la definición de la entidad que tenemos que volcar en la bandeja DRAW.
-;	Actualiza (Datos_de_entidad) con esa dirección.
-
-Situa_en_datos_de_definicion: 
-
-	and a
-	adc hl,bc
-	call Extrae_address   
-	ld (Datos_de_entidad),hl
 
 	ret
 
