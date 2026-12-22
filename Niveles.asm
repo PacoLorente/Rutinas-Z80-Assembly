@@ -8,7 +8,7 @@ Nivel_1 db $f0,$0a,$70,$70                      ; FLIES !!!
 ;                                               ; 4º byte: Valor inicial de (CLOCK_disparos_de_entidades).
 	db 10										; Nº de entidades que tiene el nivel.
 
-	db 3,3,3,3,3                                ; Clases de entidades. (Irán apareciendo por este orden).
+	db 3,3,3,3,3                               ; Clases de entidades. (Irán apareciendo por este orden).
     db 3,3,3,3,3
 ;   db 1,3,1,3,2
 ;   db 1,3,3,2,2

@@ -12,7 +12,10 @@ Move_FIRE_ASCII_CODE db "5"
 Move_SHIELD_ASCII_CODE db "SPACE"
 	ds 1
 
-Numeros_aleatorios ds 7 																; Almacén de 7 nº pseudo aleatorios.
+; 14 bytes para almacenar nº pseudo aleatorios.
+
+Numeros_aleatorios ds 7 																
+Numeros_aleatorios_baile ds 7
 
 ; Cajas_master.-------------------------------------------------------------------------------------------------------------
 

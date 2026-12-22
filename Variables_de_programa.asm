@@ -12,8 +12,17 @@ Clase db 0  												; A cada entidad se le asigna un nº o (Clase) para pode
 ; 															; _tres almacenes de Mov_masticados y 3 Cajas_Master.
 ; 															; Las entidades de (Clase) 1, 2 y 3 son de (Tipo) 1, (BadSat).
 
+; ----------- Los siguientes 11 bytes están ordenados igual que los 11 bytes que "definen" el (Tipo) de entidad.
+ 
 Tipo db 0													; Cada `tipo? de Entidad tiene unas características únicas que lo distinguen de otros tipos.
 ; 															; Las entidades del mismo (Tipo) comparte el MISMO PATRÓN DE MOVIMIENTO. 															
+
+Filas db 0												    ; Filas. [DRAW]. - 2ª Funcion tras haber generado los movimientos masticados: 
+;															; Almacena un bit que iremos alternando: "0" a "1" mediante una función XOR. Se utiliza para cambiar los attr. de la explosión de las entidades,_ 
+;															; _rojo - amarillo. 
+
+Columns db 0 												; Nº de columnas. [DRAW]. - 2ª Funcion tras haber generado los movimientos masticados: 
+;															; Almacena un bit que iremos alternando: "0" a "1" mediante una función XOR. Se utiliza para cambiar los attr. de la explosión de Amadeus, (rojo - amarillo). 														
 
 Contador_de_vueltas db 0									; Contador de vueltas de entidades. Inicialmente su valor es "1". El bit se desplaza una posición_
 ; 															  _a la izquierda cada vez que la entidaddesaparece por la parte baja de la pantalla.
@@ -30,6 +39,15 @@ Contador_de_vueltas db 0									; Contador de vueltas de entidades. Inicialment
 ;	4ª vuelta: 	""	""	""	""	""  ="$10" ---   ""	 ""	  ="4".
 ;	5ª vuelta: 	""	""	""	""	""  ="$20" ---   ""	 ""	  ="8".   
 
+Indice_Sprite_der defw 0
+Indice_Sprite_izq defw 0
+
+Posicion_inicio defw 0										; Dirección de pantalla donde aparece el objeto. [DRAW]. 
+
+Attr db 0 													; Atributos de la entidad.
+
+; --------------------------------------------------
+
 Impacto db 0												; Si después del movimiento de la entidad, (Impacto) se coloca a "1", existen muchas posibilidades de_
 ;															  _ que esta entidad haya colisionado con Amadeus.
 ; 																Hay que comprobar la posible colisión después de mover Amadeus. En este caso, (Impacto2)="3".
@@ -43,20 +61,6 @@ Puntero_de_impresion defw 0									; Esta variable tiene dos funciones, la prim
 
 Puntero_de_almacen_de_mov_masticados defw Line_0
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 ;															; Almacén donde la entidad guía va guardando comportamiento ya calculado, (rutinas DRAW).
 
 Contador_de_mov_masticados defw 0							; Contador de 16 bits. La "Entidad_guía" lo aumenta en una unidad cada vez que hace el "pushado" de las tres_
@@ -69,8 +73,6 @@ Velocidad db 0 												; 5 vueltas max. 5 vueltas       1 - 0 (1ª vuelta - 
 ;																					 		 4 - 1 (3ª vuelta - velocidad 1)
 ;																							 8 - 2 (4ª vuelta - velocidad 2)
 ;																				 		   $10 - 4 (5ª vuelta - velocidad 3)
-
-Attr db 0 													; Atributos de la entidad.
 
 ; ----- ----- De aquí para arriba son los datos que se trasfieren a las cajas de entidades. ¡¡¡¡¡
 
@@ -122,13 +124,6 @@ Ctrl_0 db 0 												; Byte de control. A través de este byte de control. La
 ; 															_ Utilizo la información que proporciona este BIT para modificar (CTRL_DESPLZ) si el siguiente movimiento_
 ; 															_ se va a producir a la izquierda. "1" DERECHA - "0" IZQUIERDA.
 
-Filas db 0												    ; Filas. [DRAW]. - 2ª Funcion tras haber generado los movimientos masticados: 
-;															; Almacena un bit que iremos alternando: "0" a "1" mediante una función XOR. Se utiliza para cambiar los attr. de la explosión de las entidades,_ 
-;															; _rojo - amarillo. 
-
-Columns db 0 												; Nº de columnas. [DRAW]. - 2ª Funcion tras haber generado los movimientos masticados: 
-;															; Almacena un bit que iremos alternando: "0" a "1" mediante una función XOR. Se utiliza para cambiar los attr. de la explosión de Amadeus, (rojo - amarillo). 														
-
 Coordenada_X db 0 											; Coordenada X del objeto. (En chars.)
 Coordenada_y db 0 											; Coordenada Y del objeto. (En chars.)
 
@@ -144,11 +139,8 @@ CTRL_DESPLZ db 0											; Este byte nos indica la posición que tiene el Spri
 
 ; ---------- ---------- ---------- ---------;      ;--------- ---------- ---------- ---------- 
 
-Indice_Sprite_der defw 0
-Indice_Sprite_izq defw 0
 Puntero_DESPLZ_der defw 0
 Puntero_DESPLZ_izq defw 0
-Posicion_inicio defw 0										; Dirección de pantalla donde aparece el objeto. [DRAW]. 
 
 Cuad_objeto db 0											; Almacena el cuadrante de pantalla donde se encuentra el objeto, (1,2,3,4). [DRAW]
 ;															; 2ª FUNCIÓN: Temporizador, define la velocidad de la animación de Amadeus por la parte_

@@ -395,20 +395,17 @@ Prepara_Cajas_Master:
 ; 																	; A=NZ indica que esta (Clase) de entidad ya tiene generados los mov_masticados.
 ; 																	; Saltaremos a la siguiente entidad del nivel.
 	and a
-	jr nz, Avanza_siguiente_entidad_del_nivel
+	jr nz, Avanza_siguiente_entidad_del_nivel	; v2. Ok.
 
-; Generamos movimientos masticados.
 
-;	En 1er lugar cargaremos la bandeja DRAW con la definición de esta (Clase) de entidad para poder generar todos los movimientos masticados.
+;	En 1er lugar cargaremos las variables con los datos que definen este (Tipo) de entidad para poder generar su set de movimientos.
 
 	ld a,c 															; (A) = (Clase).
 	ld (Clase),a 													; (Clase) de la entidad en la Bandeja Draw. La definición de la entidad no contiene (Clase).
 
-	call Definicion_segun_tipo										; HL apunta al 1er .db que define la entidad.
+	call Definicion_segun_tipo	; v2. Ok.							; HL apunta al 1er .db que define la entidad.
 
-	jr $
-
-	call Definicion_de_entidad_a_Variables							; Vuelca los datos de la definición de entidad en DRAW.
+	call Definicion_de_entidad_a_Variables	; v2. Ok.				; Vuelca los datos de la definición de entidad en DRAW.
 
 ;	Antes de fabricar los movimientos masticados de una entidad generaremos un set de 7 nº aleatorios.
 ;	Así nos aseguramos de que dos entidades `del mismo (Tipo)', (que comparten PATRÓN_DE_MOV) tengan_
@@ -416,13 +413,13 @@ Prepara_Cajas_Master:
 
 	ld b,7   											 						
 	ld hl,Numeros_aleatorios_baile 							
-	call Derivando_RND 										 		; Generamos 7 nº RND para construir los mov. masticados.
+	call Derivando_RND	; v2. Ok. 									; Generamos 7 nº RND para construir los mov. masticados.
 
 ;> Comentando las 3 siguientes líneas eliminamos la aleatoriedad de la danza de la entidad.	---------------------------------------------------------------------------------
 
-	ld a,(Tipo)
-	call Situa_en_Tabla_Random 										; Sitúa HL en el 1er .db de la `Tabla_Random´ del (Tipo) de entidad correspondiente.
-	call Aplica_rnd_al_baile 										; Esta rutina es la encargada de aplicar aleatoriedad a la danza de esta (Clase) de enemigo.;
+;	ld a,(Tipo)
+;	call Situa_en_Tabla_Random 										; Sitúa HL en el 1er .db de la `Tabla_Random´ del (Tipo) de entidad correspondiente.
+;	call Aplica_rnd_al_baile 										; Esta rutina es la encargada de aplicar aleatoriedad a la danza de esta (Clase) de enemigo.;
 
 ;> --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -432,7 +429,9 @@ Prepara_Cajas_Master:
 	push hl															; Push (Puntero_de_entidades).
 	push bc															; Push (Numero_de_entidades)/(Clase).
 
-; 	Antes de empezar a generar los "movimientos masticados" de esta entidad necesitamos determinar su (Posicion_inicio).
+;	jr $
+
+; 	Antes de empezar a generar los movimientos de esta entidad necesitamos determinar su (Posicion_inicio).
 
 	call Determina_posicion_de_inicio 								; $941e ($78),($76),($72)
 
@@ -501,13 +500,15 @@ Avanza_siguiente_entidad_del_nivel:
 
 ; -----------------------------------------------------------------------------------
 ;
-;	20/07/26
+;	22/12/26
 ;
-;	Asigna una columna de inicio aleatoria y distinta a cada una de las 3 Clases como máximo que pueden aparecer en un nivel.
+;	Sub. [Prepara_Cajas_Master].
+
+;	Asigna una columna de inicio aleatoria y distinta a cada una de las 3 (Clases) que aparecen en el nivel.
 
 Determina_posicion_de_inicio:
 
-	ld hl,Numeros_aleatorios_baile+3
+	ld hl,Numeros_aleatorios_baile+4
 	ld a,(hl)
 	and $1f															; Define el nº de columna por el que va a aparecer la entidad.
 
@@ -515,6 +516,8 @@ Determina_posicion_de_inicio:
 ; 	No queremos que se repita la posición de inicio en dos clases distintas de entidades.
 
 	ld d,a 															; $08,$12,$0c --- $08,$02,$12 --- $18,$1c,$18 --- $1e,$1c,$18
+
+	jr $
 
 	call No_repeat
 
@@ -1681,45 +1684,22 @@ Calcula_salto_en_BC:
 
 ; ----------------------------------------------------------------------------------------------------------
 ;
-;	10/9/26
+;	22/12/26
 ;
-;	Introduce una definición de entidad en la bandeja DRAW para generar sus "movimientos masticados".
+; 	Sub. [Prepara_Cajas_Master].
+
+;	Introduce los bytes que definen el Tipo de entidad en sus respectivas variables para procesar sus movimientos.
 ;
-;	INPUTS: HL apunta al 1er .db de datos de la definición de la entidad.
+;	INPUTS: HL apunta al 1º de los bytes que definen este (Tipo) de entidad.
 ;			
-; 
-;	MODIFICA: HL,DE y BC
+;	MODIFY: HL,DE y BC
 
 
 Definicion_de_entidad_a_Variables:
 
-	ld de,Tipo   	 												; DE apunta al 2° .db de la Variables, (Tipo).
-	ld a,(hl)
-	ld (de),a 														; Volcamos (Tipo).
-
-	inc hl
-
-	ld de,Filas
-	ld bc,2
-	ldir							 								; Volcamos (Filas) y (Columns).
-
-	ld de,Contador_de_vueltas
-	ld a,(hl)
-	ld (de),a 														; (Contador_de_vueltas).
-
-	inc hl
-
-	ld de,Indice_Sprite_der
-	ld bc,4
-	ldir 															; Volcamos (Indice_Sprite_der) y (Indice_Sprite_izq).
-
-	ld de,Posicion_inicio
-	ld bc,2
-	ldir 															; (Posicion_inicio).
-
-	ld de,Attr
-	ld a,(hl)
-	ld (de),a 														; Volcamos (Attr).
+	ld de,Tipo
+	ld bc,11
+	ldir
 
 	ret
 

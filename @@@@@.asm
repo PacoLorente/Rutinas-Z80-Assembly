@@ -10,8 +10,7 @@ Notas:
 ; ------------------------------------------------------------------------------------------------------- ;
 
 ;> call Prepara_Cajas_Master (Main.asm) > Prepara_Cajas_Master (Rutinas_de_inicio_y_niveles.asm) >
-;> call Definicion_de_entidad_a_Variables > Definicion_de_entidad_a_Variables (Rutinas_de_inicio_y_niveles.asm)
-
+;> call Determina_posicion_de_inicio > Determina_posicion_de_inicio (Rutinas_de_inicio_y_niveles.asm)
 
 Rutinas v2. Ok. :   ; v2. Ok.
 
@@ -58,8 +57,6 @@ Actualiza_Punteros_Score:
 Print_Score_Counter:
 Print_level_msg:
 Situa_en_Caja_Master:
-
-
 
 
 ;>>> Variables o cajas que NO SE REINICIAN NUNCA !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -115,6 +112,20 @@ Estas 2 variables sólo se utilizan en las pantallas de menú. Se pueden utiliza
 
 (Clase) db 0 ..... [Prepara_Cajas_Master] ----- NO REINICIA !!!
 (Entity_definition_data_pointer) defw 0 [Prepara_Cajas_Master] ----- NO REINICIA !!!
+
+(Tipo) db 0	..... [Prepara_Cajas_Master] ----- NO REINICIA !!!			
+(Filas) db 0 ..... [Prepara_Cajas_Master] ----- NO REINICIA !!!												   
+(Columns) db 0 ..... [Prepara_Cajas_Master] ----- NO REINICIA !!!												
+(Contador_de_vueltas) db 0 ..... [Prepara_Cajas_Master] ----- NO REINICIA !!!									
+(Indice_Sprite_der) defw 0 ..... [Prepara_Cajas_Master] ----- NO REINICIA !!!
+(Indice_Sprite_izq) defw 0 ..... [Prepara_Cajas_Master] ----- NO REINICIA !!!
+(Posicion_inicio) defw 0 ..... [Prepara_Cajas_Master] ----- NO REINICIA !!!										
+(Attr) db 0 ..... [Prepara_Cajas_Master] ----- NO REINICIA !!! 													
+
+
+
+
+
 
 
 
