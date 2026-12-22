@@ -133,7 +133,12 @@ Init_level:
 ;	En este punto HL apunta al último byte de la definición del mensaje de nivel en curso, por lo tanto (HL)=¨$00".
 ;	 "   "   "    DE   "    a la dirección de memoria de pantalla donde se imprimió el último char.
 
-;	call No_zeros
+	call No_zeros	; v2. Ok. 								; Antes de crear los movimientos procesados de Amadeus utilizamos los 3 primeros bytes de el ((Almacen_de_movimientos_masticados_Amadeus))_
+; 															; _ para almacenar la columna aleatoria de inicio de las tres clases de entidad que componen el nivel. Esto lo hacemos para evitar que se_
+; 															; _ repita la columna por la que se inician dos entidades de distinta clase.
+;
+;															; La rutina [No_zeros] coloca los tres primaros bytes del almacén a ($ff), así, si la columna de inicio obtenida es "$00" no la considerará_
+; 															; _ una posición repetida y nos permitirá almacenarla.
 
 	pop bc 													; POP (Numero_de_entidades) / (Clase).
 	pop hl 													; POP (Puntero_de_entidades).

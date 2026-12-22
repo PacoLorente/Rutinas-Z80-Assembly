@@ -510,14 +510,14 @@ Determina_posicion_de_inicio:
 
 	ld hl,Numeros_aleatorios_baile+4
 	ld a,(hl)
-	and $1f															; Define el nº de columna por el que va a aparecer la entidad.
+	and $1f															; Define un n° de columna aleatorio, ($00-$1f).
 
 ;	Tenemos un nº aleatorio, (Columna de inicio) en A.
 ; 	No queremos que se repita la posición de inicio en dos clases distintas de entidades.
 
 	ld d,a 															; $08,$12,$0c --- $08,$02,$12 --- $18,$1c,$18 --- $1e,$1c,$18
 
-	jr $
+;	jr $
 
 	call No_repeat
 
@@ -546,37 +546,48 @@ Determina_posicion_de_inicio:
 
 ; -------------------------------------------------------------------
 ;
-;	14/07/26
+;	22/12/26
 ;
+;	Sub. [Determina_posicion_de_inicio].
+;
+; 	INPUTS: (A) y (D) contienen la columna de inicio, n° comprendido entre ($00-$1f).
+
+
 
 No_repeat:
 
-	ld e,0 													; Necesitamos retornar con "Z" de la rutina.
-
 1 ld hl, Almacen_de_movimientos_masticados_Amadeus        	; Utilizamos el almacén de mov. de Amadeus pués aún no está inicializado.
 
-2 call Comparador
+2 call Comparador	; v2. Ok.
 
 	ld a,d 													; Recupera el n° rnd en A tras la comparación.
+
+;	Volvemos a tener la columna de inicio aleatoria en (A) y (D).
+;
+;	Si el Flag "Z" esta activo significa que esta columna está repetida, saltamos a Posicion_rep.
+
+	jr $
 
 	call z, Posicion_rep
 	jr z,1B
 
-	inc (hl)
+;	Esta columna de inicio NO ESTA REPETIDA, PODEMOS USARLA. Averiguamos si ya hay almacenada una columna de inicio en este byte del almacén o nos situamos_
+;	_ en el byte siguiente.
 
-	jr z, Almacena_pos
+	inc (hl)
+	jr z, Almacena_pos 										; No hay ninguna columna de inicio almacenada en esta dirección de memoria. Podemos almacenarla.
 
 	dec (hl)
 
 ;	Siguiente posición almacenada.
 
-	inc hl
+	inc hl 													; Salta al siguiente byte del almacén.
 
 	jr 2B
 
 Almacena_pos:
 
-	ld (hl),a
+	ld (hl),a 												; Almacena columna de inicio.
 
 	ret
 
@@ -606,18 +617,24 @@ Posicion_rep:
 1 inc a
 	inc a
 
-2 inc e
-	dec e
+2 ld d,a
 
-	ld d,a
+	xor a 													 ; Necesitamos salir de la sub-rutina con el flag "Z" activo.
+
+	ld a,d
 
 	ret
 
 ; -------------------------------------------------------------------------------------------------------y
 ;
-;	16/07/26
+;	22/12/26
 ;
+; 	Antes de crear los movimientos procesados de Amadeus utilizamos los 3 primeros bytes de el ((Almacen_de_movimientos_masticados_Amadeus))_
+; 	_ para almacenar la columna aleatoria de inicio de las tres clases de entidad que componen el nivel. Esto lo hacemos para evitar que se_
+; 	_ repita la columna por la que se inician dos entidades de distinta clase.
 ;
+; 	La rutina [No_zeros] coloca los tres primaros bytes del almacén a ($ff), así, si la columna de inicio obtenida es "$00" no la considerará_
+; 	_ una posición repetida y nos permitirá almacenarla.
 ;
 ;	MODIFY: HL.
 ;
@@ -635,28 +652,42 @@ No_zeros:
 	ret
 
 ; ----------------------------------------------------------------------------------------------------
+;
+;	22/12/26
+;
+;	Sub. [No_repeat].
+;
+;	La rutina compara:
+;
+;	(n°_de_columna -1), (n°_de_columna) y (n°_de_columna +1) con las posiciones de inicio generadas anteriormente para el resto de_
+;	_ entidades del nivel.
+;
+;	INPUTS: HL apunta al 1er byte del ((Almacen_de_movimientos_masticados_Amadeus)).
+
+;	OUTPUT: Flag "Z" activo si alguna de las tre cantidades se repite.
+; 			Flag "NZ" indica que podemos utilizar esta posición de inicio.
 
 Comparador:
 
 	and a
-	jr z,1F
+	jr z,1F													; Salta si la columna de inicio es "$00".
 
 	dec a
 
 	cp $1e
-	jr nc,1F
+	jr nc,1F  												; Salta si la columna de inicio es "$1f".
 
-	cp (hl)
+	cp (hl) 												; Averigua si (Columna-1) coincide con una posición de inicio generada anteiormente.
 	ret z
 
 	inc a
 
-1 cp (hl)
+1 cp (hl) 													; Averigua si (Columna) coincide con una posición de inicio generada anteiormente.
 	ret z
 
 	inc a
 
-	cp (hl)
+	cp (hl) 												; Averigua si (Columna+1) coincide con una posición de inicio generada anteiormente.
 
 	ret
 
