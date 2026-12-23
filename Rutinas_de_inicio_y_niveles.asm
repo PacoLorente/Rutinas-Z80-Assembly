@@ -336,7 +336,7 @@ Inicializa_Amadeus_scanline_album:
 
 ;---------------------------------------------------------------------------------------------------------------
 ;
-;   20/12/26
+;   23/12/26
 ;
 ;	Genera las CAJAS MASTER y MOVIMIENTOS PROCESADOS de todos los (Tipo)s de entidades que componen el nivel.
 ;	Sólo disponemos de tres CAJAS MASTER y de tres almacenes de movimientos procesados de entidades; esto significa sólo podemos utilizar tres "Clases" diferentes_
@@ -373,6 +373,10 @@ Inicializa_Amadeus_scanline_album:
 ;									 Si (A)<>"0" indica que ya hemos generado una Caja_Master con esta (Clase) de entidad, por lo que desplazaremos_
 ; 									 _ (Puntero_de_entidades) a la siguiente entidad del nivel.
 ;
+;		[Determina_posicion_de_inicio] ..... Esta sub-rutina genera una posición de inicio aleatoria y "distinta" para cada una de las entidades que_
+; 											 _ aparecen en el nivel. Esta dirección de pantallá se almacenará en la variable: (Posicion_inicio).
+
+;
 ;	INPUTS:		B contiene (Numero_de_entidades).
 ;				C contiene la (Clase) de la 1ª entidad del nivel.
 ; 				HL contiene (Puntero_de_entidades).
@@ -403,6 +407,7 @@ Prepara_Cajas_Master:
 	ld a,c 															; (A) = (Clase).
 	ld (Clase),a 													; (Clase) de la entidad en la Bandeja Draw. La definición de la entidad no contiene (Clase).
 
+
 	call Definicion_segun_tipo	; v2. Ok.							; HL apunta al 1er .db que define la entidad.
 
 	call Definicion_de_entidad_a_Variables	; v2. Ok.				; Vuelca los datos de la definición de entidad en DRAW.
@@ -429,13 +434,15 @@ Prepara_Cajas_Master:
 	push hl															; Push (Puntero_de_entidades).
 	push bc															; Push (Numero_de_entidades)/(Clase).
 
-;	jr $
+; 	Antes de empezar a generar los movimientos de esta entidad necesitamos determinar su (Posicion_inicio) y situar el puntero de movimiento_
+;	_ en los datos de la coreografía correspondiente:
 
-; 	Antes de empezar a generar los movimientos de esta entidad necesitamos determinar su (Posicion_inicio).
-
-	call Determina_posicion_de_inicio 								; $941e ($78),($76),($72)
+	call Determina_posicion_de_inicio	; v2. Ok.  					; Genera una columna aleatoria de inicio distinta para cada entidad del nivel.
 
 	ld a,(Tipo)
+
+;	jr $
+
 	call Situa_Puntero_indice_mov			 	 					; Sitúa (Puntero_indice_mov) según el (Tipo) de entidad en el 1er .defw del índice de su coreogradía.
 
 ;	Ya disponemos de una (Posicion_inicio) aleatoria y la definición de la entidad en la "Bandeja DRAW". 
@@ -500,33 +507,37 @@ Avanza_siguiente_entidad_del_nivel:
 
 ; -----------------------------------------------------------------------------------
 ;
-;	22/12/26
+;	23/12/26
 ;
 ;	Sub. [Prepara_Cajas_Master].
 
-;	Asigna una columna de inicio aleatoria y distinta a cada una de las 3 (Clases) que aparecen en el nivel.
+;	Asigna una (Posicion_inicio) aleatoria y distinta a cada una de las 3 (Clases) de entidades que aparecen en el nivel.
+;
+;	MODIFY: AF, HL y DE.
 
 Determina_posicion_de_inicio:
 
 	ld hl,Numeros_aleatorios_baile+4
 	ld a,(hl)
-	and $1f															; Define un n° de columna aleatorio, ($00-$1f).
+	and $1f															; N° de columna aleatorio en A, ($00-$1f).
 
 ;	Tenemos un nº aleatorio, (Columna de inicio) en A.
 ; 	No queremos que se repita la posición de inicio en dos clases distintas de entidades.
 
-	ld d,a 															; $08,$12,$0c --- $08,$02,$12 --- $18,$1c,$18 --- $1e,$1c,$18
+	ld d,a
 
-;	jr $
+	call No_repeat	; v2. Ok.
 
-	call No_repeat
+;	Ya podemos asignar una posición de inicio en función del (Tipo) de entidad:
 
 	ld a,(Tipo)														; (Tipo) $81 Badsat, $82 Badplate.
 	and 2
 	ld a,d
+
 	jr z,1F
 
 ; 	Entidad tipo Badplate. Si nuestro nº RND es "<= $0f" aparecerá por la izquierda. Si es superior iniciará por la derecha.
+;	Badplate sólo tendrá dos posibles posiciones de inicio: "$00 o $1f".
 
 	cp $0f
 	jr c,2F
@@ -538,21 +549,31 @@ Determina_posicion_de_inicio:
 
 ;	Entidad (Tipo)="$81", BadSat. Puede iniciar su baile desde cualquier columna.
 
-1 ld hl,Posicion_inicio
-	add (hl)
-	ld (hl),a
+1 ld hl,Posicion_de_inicio_entidades
+	add l
+	ld l,a
+
+	ld (Posicion_inicio),hl 										; Ya tenemos una (Posicion_inicio) para esta unidad.
 
 	ret
 
 ; -------------------------------------------------------------------
 ;
-;	22/12/26
+;	23/12/26
 ;
 ;	Sub. [Determina_posicion_de_inicio].
 ;
+;	La rutina compara la columna de inicio obtenida, su inmediato superior e inmediato inferior con las columnas de inicio de las otras_
+;	_ entidades que componen el nivel.
+;
+;	Si la sub-rutina [Comparador] activa el FLAG "Z", significará que este (n°), (n°+1) o (n°-1) coincide con uno almacenado anteriormente_
+;	_ en el ((Almacen_de_movimientos_masticados_Amadeus)).
+;
+;	En ese caso, le sumaremos o restaremos DOS unidades, (en función de si el n° obtenido es sup. o inferior a "$10") y volveremos a "comparar"_
+;	_ con los ya existentes en el almacén.
+;
 ; 	INPUTS: (A) y (D) contienen la columna de inicio, n° comprendido entre ($00-$1f).
-
-
+;	MODIFY: HL.
 
 No_repeat:
 
@@ -566,13 +587,11 @@ No_repeat:
 ;
 ;	Si el Flag "Z" esta activo significa que esta columna está repetida, saltamos a Posicion_rep.
 
-	jr $
-
-	call z, Posicion_rep
+	call z, Posicion_rep	; v2. Ok.
 	jr z,1B
 
-;	Esta columna de inicio NO ESTA REPETIDA, PODEMOS USARLA. Averiguamos si ya hay almacenada una columna de inicio en este byte del almacén o nos situamos_
-;	_ en el byte siguiente.
+;	Esta columna de inicio NO ESTA REPETIDA, PODEMOS USARLA. Averiguamos si ya hay almacenada una columna de inicio en este byte del almacén. Si es así,_
+;	_ nos situamos en el byte siguiente para poder almacenarla.
 
 	inc (hl)
 	jr z, Almacena_pos 										; No hay ninguna columna de inicio almacenada en esta dirección de memoria. Podemos almacenarla.
@@ -593,16 +612,22 @@ Almacena_pos:
 
 ; ------------------------------------------------
 ;
+;	23/12/26
+;
+;	Sub. [No_repeat].
+;
+;	Esta columna de inicio, o su "inmediato superior o inferior" ya está siendo usada por otra entidad del nivel.
+;
+;	Si la columna de inicio se encuentra en el lado izquierdo de la pantalla, (posiciones $00-$0f), le sumaremos 2 unidades.
+;	Si por el contrario la columna tiene un valor comprendido entre ($10-$1f), le retaremos 2 unidades.
+
 ;	INPUT: A y D contienen un n° aleatorio ($00-$1f).
 ;
 ;	MODIFY: A y D
 ;
 ;	OUTPUT: A y D contienen un nuevo n° RND ($00-$1f).
+;			Flag "Z" activo.
 ;
-;	Se generan tres n° aleatorios ($00-$1f) como máximo, (3 clases de entidades diferentes como máximo por nivel).
-;
-;	(N° RND)-1, (N° RND) y (N° RND)+1 no pueden coincidir con el n° anterior, (2 entidades por nivel) o con los n°s anteriores_
-;	_, (3 entidades por nivel).
 
 Posicion_rep:
 
@@ -1344,14 +1369,25 @@ Situa_en_Tabla_Random:
 
 ; -----------------------------------------------------------
 ;
-;	7/7/26
+;	23/12/26
+;
+;	Sub. [Prepara_Cajas_Master].
+;
+
 
 Situa_Puntero_indice_mov:
 
-	call Calcula_salto_en_BC
+	jr $
+
+	ld a,(Tipo)
+	ld c,a
+
+	call Calcula_salto_en_BC	; v2. Ok.
+
 	ld hl,Indice_de_mov_segun_tipo_de_entidad
 	and a
 	adc hl,bc
+
 	call Extrae_address
 
 ; 	Hay que seleccionar una "danza izq. o derecha", dependiendo del lado de la pantalla desde el que se inicia la entidad.
@@ -1520,11 +1556,11 @@ Construye_movimientos_masticados_Amadeus
 ;
 ;	Nos situamos en el 1er .db de datos de la definición de este (Tipo) de entidad.
 ;
-;	INPUT: A y C contienen la (Clase) de la entidad para la que estamos generando esta Caja_Master.
+;	INPUT: C contiene la (Clase) de la entidad para la que estamos generando esta Caja_Master.
 
 Definicion_segun_tipo: 											
 
-	call Calcula_salto_en_BC										; Calcula el salto para situarnos en el puntero correcto del [Indice_de_definiciones_de_entidades].
+	call Calcula_salto_en_BC	; v2. Ok.							; Calcula el salto para situarnos en el puntero correcto del [Indice_de_definiciones_de_entidades].
 
 	ld hl,Indice_de_definiciones_de_entidades
 
@@ -1695,7 +1731,7 @@ Amarillo ld a,%01000110
 ;
 ;	Sub. [Definicion_segun_tipo].
 ;
-;	INPUTS:	C contiene el (Tipo) de entidad. 
+;	INPUTS:	C contiene la (Clase)) de la entidad.
 ;
 ;	MODIFY: BC
 ;
@@ -1729,7 +1765,7 @@ Calcula_salto_en_BC:
 Definicion_de_entidad_a_Variables:
 
 	ld de,Tipo
-	ld bc,11
+	ld bc,9
 	ldir
 
 	ret

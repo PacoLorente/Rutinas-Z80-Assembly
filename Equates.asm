@@ -195,6 +195,10 @@ Primer_scan_de_pantalla equ $4120										; Cuando (Puntero_de_impresion) se en
 Primer_scan_Amadeus equ $50cf
 Almacen_de_movimientos_masticados_Amadeus equ $c800 					; ($c800 - $c9e3), 483 bytes. $1e3. Movimientos masticados de Amadeus.
 
+Posicion_de_inicio_entidades equ $4060
+Posicion_de_inicio_Amadeus equ $50c1
+
+
 ; Scanlines_album.
 
 ; 35 bytes por entidad, (7 entidades).

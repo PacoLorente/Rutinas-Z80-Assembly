@@ -233,12 +233,14 @@ Indice_de_digitos_score:
 
 Indice_de_definiciones_de_entidades:
 
-	defw Entidad_Tipo_Badsat 						; (Clase) 1
-	defw Entidad_Tipo_Badsat 						; (Clase) 2
-	defw Entidad_Tipo_Badsat 						; (Clase) 4
-	defw Entidad_Tipo_Badplate 						; (Clase) 5
-	defw Entidad_Tipo_Badplate 						; (Clase) 6
-	defw Entidad_Tipo_Badplate 						; (Clase) 7
+	defw Entidad_Tipo_Badsat 						; (Clase) 1,2 y 3
+    defw Entidad_Tipo_Badsat
+	defw Entidad_Tipo_Badsat
+
+	defw Entidad_Tipo_Badplate 						; (Clase) 4,5 y 6
+    defw Entidad_Tipo_Badplate
+    defw Entidad_Tipo_Badplate
+
 
 ; Entidades (Tipo) BADSAT. (Satélites poseidos).
 ; (Clase)s: 1,2 y 3
@@ -249,9 +251,7 @@ Entidad_Tipo_Badsat:
 	db 2											; (Contador_de_vueltas). "2": Sólo una vuelta lenta. "1" Dos vueltas lentas.
 	defw Indice_Badsat_der							; (Indice_Sprite_der).
 	defw Indice_Badsat_izq							; (Indice_Sprite_izq).
-	defw $4060		              					; (Posicion_inicio).
 	db %01000100 									; (Attr).
-
 
 ; Entidades (Tipo) BADPLATE. (Platillos volantes).
 ; (Clase)s: 4 y 5
@@ -262,7 +262,6 @@ Entidad_Tipo_Badplate:
 	db 2											; (Contador_de_vueltas). "2": Sólo una vuelta lenta. "1" Dos vueltas lentas.
 	defw Indice_Badplate_der						; (Indice_Sprite_der).
 	defw Indice_Badplate_izq						; (Indice_Sprite_izq).
-	defw $4060	                					; (Posicion_inicio).
 	db %01000100 									; (Attr).
 
 ;	Definición de Amadeus.
@@ -273,7 +272,6 @@ Definicion_Amadeus:
 	db 0
 	defw Indice_Amadeus_der							; (Indice_Sprite_der).
 	defw Indice_Amadeus_izq							; (Indice_Sprite_izq).
-	defw $50c1	                                    ; (Posicion_inicio).
 	db %01000101									; (Attr).
 
 ; ------------------------------------------------------------------------------------
@@ -297,6 +295,31 @@ Indice_de_cajas_de_entidades:
 
 	defw 0
 	defw 0
+
+; --------------------------------------------------------------------------------------------------------------
+; --------------------------------------------------------------------------------------------------------------
+; --------------------------------------------------------------------------------------------------------------
+; --------------------------------------------------------------------------------------------------------------
+; --------------------------------------------------------------------------------------------------------------
+
+; MOVIMIENTO:
+
+Indice_de_mov_segun_tipo_de_entidad:
+
+	defw Indice_mov_Baile_de_BadSat											;	(Tipo)="$81"
+	defw Indice_mov_Baile_de_Badplate 										;	(Tipo)="$82"
+; 	defw ...
+	defw 0
+
+
+
+
+
+
+
+
+
+
 
 
 

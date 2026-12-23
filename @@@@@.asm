@@ -10,10 +10,13 @@ Notas:
 ; ------------------------------------------------------------------------------------------------------- ;
 
 ;> call Prepara_Cajas_Master (Main.asm) > Prepara_Cajas_Master (Rutinas_de_inicio_y_niveles.asm) >
-;> call Determina_posicion_de_inicio > Determina_posicion_de_inicio (Rutinas_de_inicio_y_niveles.asm)
+;> call Situa_Puntero_indice_mov (Rutinas_de_inicio_y_niveles.asm) > Situa_Puntero_indice_mov (Rutinas_de_inicio_y_niveles.asm)
 
 Rutinas v2. Ok. :   ; v2. Ok.
 
+Definicion_segun_tipo:
+Definicion_de_entidad_a_Variables:
+Calcula_salto_en_BC:
 DELAY:
 calcula_tercio:
 make_stars:
@@ -121,6 +124,7 @@ Estas 2 variables sólo se utilizan en las pantallas de menú. Se pueden utiliza
 (Indice_Sprite_izq) defw 0 ..... [Prepara_Cajas_Master] ----- NO REINICIA !!!
 (Posicion_inicio) defw 0 ..... [Prepara_Cajas_Master] ----- NO REINICIA !!!										
 (Attr) db 0 ..... [Prepara_Cajas_Master] ----- NO REINICIA !!! 													
+(Posicion_inicio) defw 0 ..... [Prepara_Cajas_Master] ----- NO REINICIA !!!
 
 
 

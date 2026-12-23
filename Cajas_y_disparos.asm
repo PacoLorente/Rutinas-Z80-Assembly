@@ -31,12 +31,7 @@ Contador_general_de_mov_masticados_1 defw 0
 Contador_general_de_mov_masticados_2 defw 0
 Contador_general_de_mov_masticados_3 defw 0
 
-; -------------------------------------------------------------------------------------------------------
-
-Indice_de_mov_segun_tipo_de_entidad defw Indice_mov_Baile_de_BadSat			;	(Tipo)="$81"
-	defw Indice_mov_Baile_de_Badplate 										;	(Tipo)="$82"
-; 	defw ...
-	defw 0
+; ---------------------------------------------------------------------------------------------------
 
 ;* Caja del disparo de Amadeus y cajas de disparos de entidades.
 

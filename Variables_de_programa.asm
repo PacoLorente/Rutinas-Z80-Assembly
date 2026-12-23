@@ -42,11 +42,11 @@ Contador_de_vueltas db 0									; Contador de vueltas de entidades. Inicialment
 Indice_Sprite_der defw 0
 Indice_Sprite_izq defw 0
 
-Posicion_inicio defw 0										; Dirección de pantalla donde aparece el objeto. [DRAW]. 
-
 Attr db 0 													; Atributos de la entidad.
 
 ; --------------------------------------------------
+
+Posicion_inicio defw 0										; Dirección de pantalla donde se inician los movimientos procesados, (Memoria de pantalla donde aparece la entidad o Amadeus).
 
 Impacto db 0												; Si después del movimiento de la entidad, (Impacto) se coloca a "1", existen muchas posibilidades de_
 ;															  _ que esta entidad haya colisionado con Amadeus.
